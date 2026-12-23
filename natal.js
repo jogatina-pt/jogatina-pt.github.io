@@ -22,7 +22,7 @@
     "html.natal .hero .mascot{overflow:visible}"+
     /* mais cores de Natal: fundo verde, cartões em vermelho, verde, dourado e branco, riscas de bengala */
     "html.natal.nhub{--hub:#1f8a4c}"+
-    "html.natal.nhub:not([data-pp-theme=\"light\"]){--hub:#2aa35e}"+
+    "html.natal.nhub:not([data-pp-theme=\"light\"]){--hub:#2aa35e;--bg:#06190e}"+
     "html.natal.nhub .burst::before{background:repeating-conic-gradient(from 0deg at 50% 58%,rgba(255,255,255,.45) 0 7deg,transparent 7deg 18deg)}"+
     "html.natal.nhub .games .game:nth-of-type(4n+1){--gc:#ff8a80}"+
     "html.natal.nhub .games .game:nth-of-type(4n+2){--gc:#8fdc9a}"+
