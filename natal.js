@@ -20,6 +20,23 @@
     "html.natal .brand h1::after{content:\" 🎄\";font-size:.62em;vertical-align:.18em}"+
     "html.natal .bubble-say{border-color:#151515;background:#fff}"+
     "html.natal .hero .mascot{overflow:visible}"+
+    /* mais cores de Natal: fundo verde, cartões em vermelho, verde, dourado e branco, riscas de bengala */
+    "html.natal.nhub{--hub:#1f8a4c}"+
+    "html.natal.nhub:not([data-pp-theme=\"light\"]){--hub:#2aa35e}"+
+    "html.natal.nhub .burst::before{background:repeating-conic-gradient(from 0deg at 50% 58%,rgba(255,255,255,.45) 0 7deg,transparent 7deg 18deg)}"+
+    "html.natal.nhub .games .game:nth-of-type(4n+1){--gc:#ff8a80}"+
+    "html.natal.nhub .games .game:nth-of-type(4n+2){--gc:#8fdc9a}"+
+    "html.natal.nhub .games .game:nth-of-type(4n+3){--gc:#ffd76a}"+
+    "html.natal.nhub .games .game:nth-of-type(4n+4){--gc:#fff3e6}"+
+    "html.natal.nhub .games .game::before{content:\"\";position:absolute;left:0;right:0;top:0;height:7px;background:repeating-linear-gradient(-45deg,#d8322b 0 8px,#fff 8px 16px);border-bottom:2px solid #151515;z-index:2}"+
+    "html.natal.nhub .games .game{padding-top:13px!important}"+
+    "html.natal.nhub .sec{color:#fff;text-shadow:2px 2px 0 #151515;-webkit-text-stroke:1px #151515}"+
+    "html.natal.nhub .recs .lbl{color:#fff;text-shadow:1px 1px 0 #151515}"+
+    "html.natal.nhub #hubQ{border-color:#d8322b!important;box-shadow:3px 3px 0 #1f8a4c!important}"+
+    "html.natal.nhub .bubble-say{background:#fff;box-shadow:3px 3px 0 #d8322b}"+
+    "html.natal.nhub .tagline{color:#fff;text-shadow:1px 1px 0 #151515}"+
+    "html.natal.nhub .games .foot,html.natal.nhub .games .foot *{color:#eaf6ee}"+
+    "html.natal.nhub .brand h1{text-shadow:3px 3px 0 #1f8a4c}"+
     "html.natal .sec::after{content:\" ❄\";color:#8fc7ff;font-size:.8em}"+
     ".jg-luzes{position:fixed;left:0;right:0;top:0;height:30px;pointer-events:none;z-index:60}"+
     ".jg-luzes svg{width:100%;height:100%;display:block}"+
@@ -79,7 +96,7 @@
 
   /* ---------- ligar / desligar ---------- */
   function aplicar(on){
-    root.classList.toggle("natal",on);
+    root.classList.toggle("natal",on);root.classList.toggle("nhub",on&&hub);
     if(on){ligarNeve();if(hub){ligarLuzes();porGorros()}}
     else{if(neve){neve.tirar();neve=null}if(luzes){luzes.tirar();luzes=null}tirarGorros()}
     var b=document.getElementById("jgNatalBtn");if(b){b.classList.toggle("on",on);b.title=on?"Desligar o tema de Natal":"Ligar o tema de Natal";b.setAttribute("aria-pressed",String(on))}
