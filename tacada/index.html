@@ -1504,7 +1504,7 @@ function tick(){HT+=PDT;
   if(MODE==="online"){netAcc+=PDT;if(netAcc>=.1){netAcc=0;const p=PL[ME];ROOM.send({t:"b",x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),s:p.strokes,h:p.holed});if(isHost())ROOM.seats.forEach((s,k)=>{if(k>0)ROOM.sendTo(s,{t:"bb",b:PL.filter(q=>q.bot).map(q=>[q.i,+q.x.toFixed(2),+q.y.toFixed(2),+q.z.toFixed(2),q.strokes,q.holed])})})}}
   if(isHost()){const all=PL.every(p=>p.holed||p.gone),lim=FIRST!=null?FIRST+25:999;if(all||HT>lim||HT>110)endHole()}}
 function onHoled(p){if(p.fin)return;p.fin=1;const hio=p.strokes===1;const bm=BM[p.i];if(bm&&p.i===ME){const q=bm.g.position;p.hanim={t:0,x:q.x,z:q.z,a:Math.atan2(q.z-H.cup[1],q.x-H.cup[0])};DYN.cupFx=hio?2:1;DYN.cupT=0}
-  if(p.i===ME){setTimeout(()=>{SFXG.holed(hio);confetti()},380);toast(hio?"BURACO À PRIMEIRA!":nameScore(p.strokes,H.par),hio?"#e63946":"#2b2d42",1);if(hio&&MODE==="solo"){SAVE.hio++;saveS()}
+  if(p.i===ME){setTimeout(()=>{SFXG.holed(hio);confete3D()},380);toast(hio?"BURACO À PRIMEIRA!":nameScore(p.strokes,H.par),hio?"#e63946":"#2b2d42",1);if(hio&&MODE==="solo"){SAVE.hio++;saveS()}
     if(MODE==="online")ROOM.send({t:"in",s:p.strokes,h:HI})}
   if(isHost())hostFinish(p.i,p.strokes)}
 function hostFinish(i,s){if(FIN.some(f=>f[0]===i))return;if(FIRST==null)FIRST=HT;FIN.push([i,s]);const p=PL[i];if(p){p.holed=1}}
@@ -1555,7 +1555,7 @@ function render(dt){const now=performance.now()/1000;
     for(const q of FX.conf){q.v.y-=9.8*dt;q.m.position.addScaledVector(q.v,dt);q.m.rotation.x+=dt*6;q.m.rotation.y+=dt*5;q.t+=dt}FX.conf=FX.conf.filter(q=>{if(q.t>3){scene.remove(q.m);return false}return true})}
   else{const a=now*.08;camera.position.set(Math.sin(a)*34,20,Math.cos(a)*34-18);camera.lookAt(0,0,-16)}
   SKY.position.copy(camera.position);renderer.render(scene,camera)}
-function confetti(){const me=PL[ME];const cols=["#ff5d8f","#ffd23f","#06d6a0","#3a86ff","#9b5de5"];for(let i=0;i<60;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.12,.2),new THREE.MeshBasicMaterial({color:cols[i%5],side:THREE.DoubleSide}));m.position.set(H.cup[0],floorAt(H,H.cup[0],H.cup[1])+.3,H.cup[1]);scene.add(m);FX.conf.push({m,v:new THREE.Vector3((Math.random()-.5)*5,4+Math.random()*5,(Math.random()-.5)*5),t:0})}void me}
+function confete3D(){const me=PL[ME];const cols=["#ff5d8f","#ffd23f","#06d6a0","#3a86ff","#9b5de5"];for(let i=0;i<60;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.12,.2),new THREE.MeshBasicMaterial({color:cols[i%5],side:THREE.DoubleSide}));m.position.set(H.cup[0],floorAt(H,H.cup[0],H.cup[1])+.3,H.cup[1]);scene.add(m);FX.conf.push({m,v:new THREE.Vector3((Math.random()-.5)*5,4+Math.random()*5,(Math.random()-.5)*5),t:0})}void me}
 /* ---------- arrastar para trás para tacar ---------- */
 const FX={drag:null,aim:null,conf:[]};
 function dragAim(d){const len=Math.hypot(d.dx,d.dy),DM=Math.max(100,Math.min(CW,CHh)*.3),pw=Math.min(1,len/DM);if(len<12)return null;const fx=Math.sin(d.yaw),fz=-Math.cos(d.yaw),rx=-fz,rz=fx;/* puxar para baixo = tacar para a frente */

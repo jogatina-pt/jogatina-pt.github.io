@@ -14,7 +14,7 @@
   /* ---------- estilos ---------- */
   var css=document.createElement("style");
   css.textContent=
-    "html.natal{--accent:#d8322b;--accent-ink:#fff}"+
+    "html.natal.nhub{--accent:#d8322b;--accent-ink:#fff}"+
     "html.natal[data-pp-theme=\"light\"]{--bg:#f6efe4}"+
     "html.natal .brand h1 span{color:#d8322b}"+
     "html.natal .brand h1::after{content:\" 🎄\";font-size:.62em;vertical-align:.18em}"+

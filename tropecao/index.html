@@ -1280,7 +1280,7 @@ function tick(){T+=TDT;if(STATE==="count"){if(T>=0){STATE="race";SFXT.go();msg("
   /* fim (sozinho): quando eu acabo + todos os bots acabam, ou 25 s depois de mim */
   if(MODE==="solo"&&STATE!=="end"){const me=PAWNS[ME];if(me.fin&&(PAWNS.every(p=>p.fin)||T-me.fin>20))endRace()}
   if(MODE==="online"&&ROOM.role==="host"&&STATE!=="end"){const hs=PAWNS.filter(p=>!p.bot),allH=hs.every(p=>p.fin||p.gone),first=Math.min(...ORDER.map(o=>o[1]).concat([1e9]));if(allH||(T-first>30)||T>300)hostEnd()}}
-function finishMe(){const P=PAWNS[ME];SFXT.fin();if(MODE==="solo"){reportFin(ME,P.fin)}else ROOM.send({t:"fin",tm:P.fin});const pos=placeOf(ME);msg(pos===1?"🏆 1.º LUGAR!":"QUALIFICADO! "+pos+".º",2.4);confetti();STATE="done"}
+function finishMe(){const P=PAWNS[ME];SFXT.fin();if(MODE==="solo"){reportFin(ME,P.fin)}else ROOM.send({t:"fin",tm:P.fin});const pos=placeOf(ME);msg(pos===1?"🏆 1.º LUGAR!":"QUALIFICADO! "+pos+".º",2.4);confete3D();STATE="done"}
 function reportFin(i,tm){if(PAWNS[i]&&!PAWNS[i].fin)PAWNS[i].fin=tm||T;if(ORDER.some(o=>o[0]===i))return;ORDER.push([i,tm]);if(MODE==="online"&&ROOM.role==="host")ROOM.seats.forEach(s=>ROOM.sendTo(s,{t:"ord",o:ORDER}))}
 function placeOf(i){const k=ORDER.findIndex(o=>o[0]===i);if(k>=0)return k+1;/* por distância */const rest=PAWNS.filter(p=>!ORDER.some(o=>o[0]===p.i)).sort((a,b)=>a.z-b.z);return ORDER.length+rest.findIndex(p=>p.i===i)+1}
 function endRace(){STATE="end";showResults()}
@@ -1322,7 +1322,7 @@ function render(dt){const sky=scene.getObjectByName("sky");
     for(const q of DYN.conf){q.v.y-=9.8*dt;q.m.position.addScaledVector(q.v,dt);q.m.rotation.x+=dt*5;q.m.rotation.y+=dt*4;q.t+=dt}DYN.conf=DYN.conf.filter(q=>{if(q.t>4){WORLD.remove(q.m);return false}return true});
     hud()}
   renderer.render(scene,camera)}
-function confetti(){const P=PAWNS[ME];const cols=["#ff5d8f","#ffd23f","#06d6a0","#3a86ff","#9b5de5"];for(let i=0;i<70;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.18,.28),new THREE.MeshBasicMaterial({color:cols[i%5],side:THREE.DoubleSide}));m.position.set(P.x+(Math.random()-.5)*6,P.y+4+Math.random()*3,P.z+(Math.random()-.5)*4);WORLD.add(m);DYN.conf.push({m,v:new THREE.Vector3((Math.random()-.5)*4,Math.random()*4,(Math.random()-.5)*4),t:0})}}
+function confete3D(){const P=PAWNS[ME];const cols=["#ff5d8f","#ffd23f","#06d6a0","#3a86ff","#9b5de5"];for(let i=0;i<70;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.18,.28),new THREE.MeshBasicMaterial({color:cols[i%5],side:THREE.DoubleSide}));m.position.set(P.x+(Math.random()-.5)*6,P.y+4+Math.random()*3,P.z+(Math.random()-.5)*4);WORLD.add(m);DYN.conf.push({m,v:new THREE.Vector3((Math.random()-.5)*4,Math.random()*4,(Math.random()-.5)*4),t:0})}}
 /* ---------- HUD ---------- */
 const HC={};const setT=(id,v)=>{if(HC[id]!==v){HC[id]=v;$(id).textContent=v}};let msgT=0;
 function msg(t,d){const m=$("tmsg");m.textContent=t;m.hidden=false;m.classList.remove("pop");void m.offsetWidth;m.classList.add("pop");msgT=d||1.2;clearTimeout(msg.tt);msg.tt=setTimeout(()=>m.hidden=true,(d||1.2)*1000)}
