@@ -243,6 +243,10 @@ input{border:3px solid var(--stroke);box-shadow:3px 3px 0 var(--stroke)}
 :root:not([data-pp-theme="light"]) .panel .who button.on{background:#4a3d12}
 
 .brand h1.long{font-size:clamp(19px,5.4vw,30px)!important;line-height:.95}
+
+@media (max-width:520px){.wrap:has(#game:not([hidden])) .brand h1{display:none}.wrap:has(#game:not([hidden])) header.top{flex-wrap:nowrap}}
+.opts-lobby{display:flex;flex-direction:column;gap:6px;width:100%;max-width:440px}
+#game>#panel,#game #panel{background:none!important;border:0!important;box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -300,6 +304,7 @@ input{border:3px solid var(--stroke);box-shadow:3px 3px 0 var(--stroke)}
     <h2 id="lbCode" class="code">-----</h2>
     <p id="lbHelp"></p>
     <div class="choices"><button class="btn" id="shareBtn" type="button">Enviar link</button><button class="btn ghost" id="copyBtn" type="button">Copiar link</button></div>
+    <div class="opts-lobby" id="lbOpts"></div>
     <ul class="roster" id="roster"></ul>
     <div class="choices" id="hostCtl"><button class="btn ghost" id="addBot" type="button">+ Computador</button><button class="btn" id="startBtn" type="button">Começar</button></div>
     <p class="note" id="lbNote" role="status"></p>
@@ -1141,7 +1146,7 @@ function pickQuestions(n,seats){
 }
 function petaStart(seats){
   petaStop();
-  G={seats,n:seats.length,scores:seats.map(()=>0),fooled:seats.map(()=>0),found:seats.map(()=>0),round:0,qs:pickQuestions(ROUNDS,seats),timers:[],id:Math.random()};
+  G={seats,n:seats.length,scores:seats.map(()=>0),fooled:seats.map(()=>0),found:seats.map(()=>0),round:0,N:+cleanOpts(ROOM.opts).n,qs:pickQuestions(+cleanOpts(ROOM.opts).n,seats),timers:[],id:Math.random()};
   nextRound();
 }
 function petaStop(){if(G){for(const t of G.timers)clearTimeout(t);G.dead=true}G=null}
@@ -1149,8 +1154,8 @@ function later(ms,fn){const g=G;const t=setTimeout(()=>{if(G===g&&!g.dead)fn()},
 const active=()=>G.seats.map((s,i)=>i).filter(i=>G.seats[i].online!==false);
 function nextRound(){
   G.round++;
-  if(G.round>ROUNDS)return endGame();
-  Object.assign(G,{q:G.qs[G.round-1],phase:"write",answers:{},votes:{},err:{},options:null,reveal:null,final:G.round===ROUNDS});
+  if(G.round>G.N)return endGame();
+  Object.assign(G,{q:G.qs[G.round-1],phase:"write",answers:{},votes:{},err:{},options:null,reveal:null,final:G.round===G.N});
   G.deadline=Date.now()+TT(T_WRITE*1000);
   G.phaseT=later(TT(T_WRITE*1000)+300,toVote);
   /* os computadores escolhem uma das mentiras da casa */
@@ -1224,7 +1229,7 @@ function endGame(){
 }
 function viewFor(i){
   const g=G,ph=g.phase;
-  return{t:"v",gid:g.id,phase:ph,round:Math.min(g.round,ROUNDS),total:ROUNDS,final:!!g.final,me:i,host:i===0,
+  return{t:"v",gid:g.id,phase:ph,round:Math.min(g.round,g.N),total:g.N,final:!!g.final,me:i,host:i===0,
     players:g.seats.map((s,j)=>({name:s.name,score:g.scores[j],bot:s.kind==="bot",off:s.online===false,done:ph==="write"?g.answers[j]!=null:ph==="vote"?g.votes[j]!=null:false})),
     q:g.q?{c:g.q.c,q:g.q.q,id:g.q.id}:null,
     left:(ph==="write"||ph==="vote")?Math.max(0,g.deadline-Date.now()):0,
@@ -1304,14 +1309,14 @@ function panelWrite(v,fresh){
     <div id="sent" class="sent" hidden><div class="eyebrow">A tua peta</div><p id="sentTxt"></p><button class="btn ghost sm" type="button" id="changeBtn">Mudar</button></div>
     <p class="note" id="ansNote" role="status"></p><p class="wait" id="waitTxt"></p>`;
     $("ansForm").addEventListener("submit",e=>{e.preventDefault();const t=cleanAns($("ans").value);if(!t){$("ansNote").textContent="Escreve uma resposta.";return}unlockAudio();$("ansNote").textContent="";ROOM.send({t:"ans",text:t});playSfx("send")});
-    $("changeBtn").addEventListener("click",()=>{ROOM.send({t:"unans"});$("ans").value=UI.v.mine||"";$("sent").hidden=true;$("ansForm").hidden=false;setTimeout(()=>$("ans").focus(),30)});
+    $("changeBtn").addEventListener("click",()=>{ROOM.send({t:"unans"});$("ans").value=UI.v.mine||"";$("sent").hidden=true;$("ansForm").hidden=false;setTimeout(()=>{const a=$("ans");a&&a.focus()},30)});
     if(matchMedia("(min-width:760px)").matches)setTimeout(()=>{const a=$("ans");if(a)a.focus()},60);
   }
   const has=!!v.mine;
   $("ansForm").hidden=has;$("sent").hidden=!has;
   if(has)$("sentTxt").textContent=v.mine;
   $("ansNote").textContent=v.err||"";$("ansNote").classList.toggle("bad",!!v.err);
-  $("waitTxt").textContent=has?waitLine(v,"para votar."):"Inventa uma resposta falsa. Se alguém cair nela, ganhas pontos.";
+  $("waitTxt").textContent=has?waitLine(v,"para votar."):"";
 }
 function panelVote(v,fresh){
   const P=$("panel");
@@ -1370,12 +1375,16 @@ const RULES=`<ul>
   <li>Cada um escreve uma <b>peta</b>: uma resposta falsa que pareça verdade. Se escreveres a resposta certa, o jogo avisa-te para inventares outra.</li>
   <li>Depois aparecem todas as respostas misturadas com a verdadeira. <b>Vota na que achas verdadeira</b> (a tua não aparece).</li>
   <li><b>Acertar na verdade: +${PT_TRUTH}.</b> <b>Cada pessoa que cai na tua peta: +${PT_FOOL}.</b></li>
-  <li>São ${ROUNDS} perguntas e <b>a última vale a dobrar</b>. Ganha quem tiver mais pontos.</li>
+  <li>São ${ROUNDS} perguntas (ou 5 ou 10, escolhe-se na sala) e <b>a última vale a dobrar</b>. Ganha quem tiver mais pontos.</li>
   <li>Quando há poucos jogadores, o jogo junta umas petas "da casa" para baralhar.</li>
 </ul>`;
 const PRIVACY=privacyHTML(" e as perguntas que já te saíram, para não se repetirem");
 
-ROOM.game={id:"peta",title:"Peta",maxp:8,minp:2,maxBots:3,botNames:["Tia Rosa","Sr. Américo","Avó Lurdes"],
+function cleanOpts(o){const n=String((o||{}).n);return{n:["5","7","10"].includes(n)?n:String(ROUNDS)}}
+function renderOpts(el,o,host){o=cleanOpts(o);
+  el.innerHTML=`<span class="eyebrow">Perguntas</span><div class="seg" role="group">${[["5","5 (rápido)"],["7","7"],["10","10 (longo)"]].map(([v,l])=>`<button type="button" class="${o.n===v?"on":""}" data-v="${v}" ${host?"":"disabled"} aria-pressed="${o.n===v}">${l}</button>`).join("")}</div>`;
+  if(host)el.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{ROOM.opts=cleanOpts({n:b.dataset.v});lobbyBroadcast()})}
+ROOM.game={id:"peta",cleanOpts,renderOpts,title:"Peta",maxp:8,minp:2,maxBots:3,botNames:["Tia Rosa","Sr. Américo","Avó Lurdes"],
   lobbyHelpFew:"Envia o link aos teus amigos. Se fores só tu, junta o computador. Fica melhor com 3 ou mais pessoas.",
   helloExtra:()=>({seen:seenHere().slice(-300)}),
   start:petaStart,msg:petaMsg,client:petaClient,stop:()=>{petaStop();clearRev();stopTick()},
@@ -1385,6 +1394,7 @@ ROOM.game={id:"peta",title:"Peta",maxp:8,minp:2,maxBots:3,botNames:["Tia Rosa","
   onScreen(n){if(n!=="game"){clearRev();UI.key=null}}
 };
 
+ROOM.opts=cleanOpts(null);
 initUI({rules:RULES,privacy:PRIVACY});
 
 </script>
@@ -1424,6 +1434,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const row=document.getElementById("shareBtn")&&document.getElementById("shareBtn").parentNode;
   if(row){const b=document.createElement("button");b.className="btn ghost";b.type="button";b.id="qrBtn";b.textContent="QR code";b.addEventListener("click",show);row.appendChild(b)}
   window.showRoomQR=show;
+  /* ecrã grande (TV ou PC): o QR code fica logo à vista na sala, sem carregar em nada */
+  const lb=document.getElementById("lobby");
+  if(lb){const st=document.createElement("style");st.textContent="#bigQr{display:none}@media (min-width:900px) and (min-height:520px){#lobby{position:relative}#lobby:has(>#bigQr:not([hidden])){padding-right:calc(min(34vw,330px) + 28px);min-height:430px}#bigQr:not([hidden]){display:block;position:absolute;right:8px;top:0;width:min(34vw,330px);text-align:center;font:800 17px/1.35 Figtree,system-ui,sans-serif}#bigQr div{background:#fff;border:4px solid var(--stroke,#151515);border-radius:20px;padding:12px;box-shadow:6px 6px 0 var(--stroke,#151515);margin-bottom:12px}#bigQr svg{display:block;width:100%;height:auto}#qrBtn{display:none}}";document.head.appendChild(st);
+    const bq=document.createElement("div");bq.id="bigQr";bq.hidden=true;bq.innerHTML='<div></div>📷 Aponta a câmara do telemóvel para entrar';lb.appendChild(bq);let was="";
+    const upd=()=>{const c=(box.textContent||"").trim();if(!/^[A-Za-z0-9]{5}$/.test(c)){bq.hidden=true;return}if(c===was)return;was=c;try{const q=qrcode(0,"M");q.addData(url(c));q.make();bq.firstChild.innerHTML=q.createSvgTag({cellSize:6,margin:1,scalable:true});bq.hidden=false}catch(e){bq.hidden=true}};
+    upd();new MutationObserver(upd).observe(box,{childList:true,characterData:true,subtree:true})}
   /* durante a partida: o código da sala fica sempre à vista no cabeçalho */
   const tag=document.createElement("button");tag.type="button";tag.className="roomtag";tag.hidden=true;tag.title="Código da sala (toca para ver o QR code)";
   const h1=document.querySelector("header h1");if(h1)h1.parentNode.insertBefore(tag,h1.nextSibling);

@@ -254,6 +254,11 @@ input{border:3px solid var(--stroke);box-shadow:3px 3px 0 var(--stroke)}
 :root:not([data-pp-theme="light"]) .panel .who button.on{background:#4a3d12}
 
 .brand h1.long{font-size:clamp(19px,5.4vw,30px)!important;line-height:.95}
+
+@media (max-width:520px){.wrap:has(#game:not([hidden])) .brand h1{display:none}.wrap:has(#game:not([hidden])) header.top{flex-wrap:nowrap}}
+.sub.hid{color:transparent!important;background:repeating-linear-gradient(45deg,var(--accent) 0 9px,color-mix(in srgb,var(--accent) 78%,#000) 9px 18px)!important}.sub.hid *{color:transparent!important;border-color:transparent!important}
+.playbar{background:none!important;padding-top:0!important;z-index:3}.playbar .btn:disabled{opacity:1!important;background:color-mix(in srgb,var(--accent) 45%,var(--surface))!important}
+#game>#panel,#game #panel{background:none!important;border:0!important;box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -1801,8 +1806,11 @@ function drawSubs(v,meJudge){
   $("panel").innerHTML=`<div class="eyebrow">${meJudge?"Escolhe a mais engraçada":`${esc(v.players[v.judge].name)} está a escolher…`}</div>
     <div class="subs${meJudge?"":" view"}" id="subs">${v.subs.map(s=>`<button type="button" class="sub" data-id="${s.id}" ${meJudge?"":"disabled"}>${isQ(v.black)?`<span class="fillin">${esc(s.text.charAt(0).toUpperCase()+s.text.slice(1))}</span>`:fillHTML(v.black,s.text)}</button>`).join("")}</div>
     ${meJudge?'<button class="btn" type="button" id="pickBtn" disabled>Escolher esta</button>':'<p class="wait">As cartas aparecem sem nome. Faz figas!</p>'}`;
+  /* revela as respostas uma a uma, com um som em cada; quem entrar a meio vê logo todas */
+  {const els=[...$("subs").children],late=v.left!=null&&v.left<TT(36000),gap=TT(Math.min(1100,7000/Math.max(1,els.length)));
+   if(!late&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))els.forEach((b,i)=>{b.classList.add("hid");setTimeout(()=>{if(!b.isConnected)return;b.classList.remove("hid");fxPop(b);playSfx("tick")},gap*(i+.6))})}
   if(meJudge){
-    $("subs").addEventListener("click",e=>{const b=e.target.closest(".sub");if(!b)return;UI.jsel=+b.dataset.id;$("subs").querySelectorAll(".sub").forEach(x=>x.classList.toggle("sel",+x.dataset.id===UI.jsel));$("pickBtn").disabled=false});
+    $("subs").addEventListener("click",e=>{const b=e.target.closest(".sub");if(!b||b.classList.contains("hid"))return;UI.jsel=+b.dataset.id;$("subs").querySelectorAll(".sub").forEach(x=>x.classList.toggle("sel",+x.dataset.id===UI.jsel));$("pickBtn").disabled=false});
     $("pickBtn").addEventListener("click",()=>{if(UI.jsel==null)return;unlockAudio();ROOM.send({t:"pick",id:UI.jsel});$("pickBtn").disabled=true});
   }
 }
@@ -1888,6 +1896,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const row=document.getElementById("shareBtn")&&document.getElementById("shareBtn").parentNode;
   if(row){const b=document.createElement("button");b.className="btn ghost";b.type="button";b.id="qrBtn";b.textContent="QR code";b.addEventListener("click",show);row.appendChild(b)}
   window.showRoomQR=show;
+  /* ecrã grande (TV ou PC): o QR code fica logo à vista na sala, sem carregar em nada */
+  const lb=document.getElementById("lobby");
+  if(lb){const st=document.createElement("style");st.textContent="#bigQr{display:none}@media (min-width:900px) and (min-height:520px){#lobby{position:relative}#lobby:has(>#bigQr:not([hidden])){padding-right:calc(min(34vw,330px) + 28px);min-height:430px}#bigQr:not([hidden]){display:block;position:absolute;right:8px;top:0;width:min(34vw,330px);text-align:center;font:800 17px/1.35 Figtree,system-ui,sans-serif}#bigQr div{background:#fff;border:4px solid var(--stroke,#151515);border-radius:20px;padding:12px;box-shadow:6px 6px 0 var(--stroke,#151515);margin-bottom:12px}#bigQr svg{display:block;width:100%;height:auto}#qrBtn{display:none}}";document.head.appendChild(st);
+    const bq=document.createElement("div");bq.id="bigQr";bq.hidden=true;bq.innerHTML='<div></div>📷 Aponta a câmara do telemóvel para entrar';lb.appendChild(bq);let was="";
+    const upd=()=>{const c=(box.textContent||"").trim();if(!/^[A-Za-z0-9]{5}$/.test(c)){bq.hidden=true;return}if(c===was)return;was=c;try{const q=qrcode(0,"M");q.addData(url(c));q.make();bq.firstChild.innerHTML=q.createSvgTag({cellSize:6,margin:1,scalable:true});bq.hidden=false}catch(e){bq.hidden=true}};
+    upd();new MutationObserver(upd).observe(box,{childList:true,characterData:true,subtree:true})}
   /* durante a partida: o código da sala fica sempre à vista no cabeçalho */
   const tag=document.createElement("button");tag.type="button";tag.className="roomtag";tag.hidden=true;tag.title="Código da sala (toca para ver o QR code)";
   const h1=document.querySelector("header h1");if(h1)h1.parentNode.insertBefore(tag,h1.nextSibling);

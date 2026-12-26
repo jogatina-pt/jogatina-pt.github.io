@@ -436,6 +436,8 @@ body.touch .ctl{display:flex}
 .mbar{display:flex;align-items:center;gap:10px}.mhand{display:flex;gap:6px;flex:none}.mhand canvas{width:56px;height:56px;border-radius:8px;border:2.5px solid #151515;background:#2f5d3a;cursor:pointer}.mhand canvas.on{outline:4px solid #ffd23f;outline-offset:1px;transform:translateY(-3px)}.mhand canvas.no{opacity:.4}.mbar canvas{width:64px;height:64px;flex:none;border-radius:8px;border:2.5px solid #151515;background:#2f5d3a}.mbar .mst{text-align:left;font:800 15px/1.3 system-ui}
 .mbtns{display:flex;gap:8px}.mbtns .btn{flex:1;width:auto}.mbtns.wrap{flex-wrap:wrap}.mbtns.wrap .btn{flex:1 1 45%}
 .stage.tvg .pad{background:linear-gradient(160deg,#123524,#1e5a3b)}
+
+.pad .note{color:rgba(255,255,255,.85)!important}
 </style>
 </head>
 <body>
@@ -1229,6 +1231,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const row=document.getElementById("shareBtn")&&document.getElementById("shareBtn").parentNode;
   if(row){const b=document.createElement("button");b.className="btn ghost";b.type="button";b.id="qrBtn";b.textContent="QR code";b.addEventListener("click",show);row.appendChild(b)}
   window.showRoomQR=show;
+  /* ecrã grande (TV ou PC): o QR code fica logo à vista na sala, sem carregar em nada */
+  const lb=document.getElementById("lobby");
+  if(lb){const st=document.createElement("style");st.textContent="#bigQr{display:none}@media (min-width:900px) and (min-height:520px){#lobby{position:relative}#lobby:has(>#bigQr:not([hidden])){padding-right:calc(min(34vw,330px) + 28px);min-height:430px}#bigQr:not([hidden]){display:block;position:absolute;right:8px;top:0;width:min(34vw,330px);text-align:center;font:800 17px/1.35 Figtree,system-ui,sans-serif}#bigQr div{background:#fff;border:4px solid var(--stroke,#151515);border-radius:20px;padding:12px;box-shadow:6px 6px 0 var(--stroke,#151515);margin-bottom:12px}#bigQr svg{display:block;width:100%;height:auto}#qrBtn{display:none}}";document.head.appendChild(st);
+    const bq=document.createElement("div");bq.id="bigQr";bq.hidden=true;bq.innerHTML='<div></div>📷 Aponta a câmara do telemóvel para entrar';lb.appendChild(bq);let was="";
+    const upd=()=>{const c=(box.textContent||"").trim();if(!/^[A-Za-z0-9]{5}$/.test(c)){bq.hidden=true;return}if(c===was)return;was=c;try{const q=qrcode(0,"M");q.addData(url(c));q.make();bq.firstChild.innerHTML=q.createSvgTag({cellSize:6,margin:1,scalable:true});bq.hidden=false}catch(e){bq.hidden=true}};
+    upd();new MutationObserver(upd).observe(box,{childList:true,characterData:true,subtree:true})}
   /* durante a partida: o código da sala fica sempre à vista no cabeçalho */
   const tag=document.createElement("button");tag.type="button";tag.className="roomtag";tag.hidden=true;tag.title="Código da sala (toca para ver o QR code)";
   const h1=document.querySelector("header h1");if(h1)h1.parentNode.insertBefore(tag,h1.nextSibling);
