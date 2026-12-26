@@ -539,6 +539,12 @@ const ROOM={
   }
 };
 function netNote(id,t){const el=$(id);if(el)el.textContent=t||""}
+/* faixa por cima do jogo quando falta a ligação (a mim ou a quem criou a sala) */
+const NB={me:"",host:""};let NBT=null;
+function netBanner(k,t){NB[k]=t||"";let el=$("netBan");const m=ROOM.started||ROOM.role==="client"?NB.me||NB.host:"";
+  if(!el){if(!m)return;el=document.createElement("div");el.id="netBan";el.setAttribute("role","status");el.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9000;width:max-content;max-width:min(92vw,440px);box-sizing:border-box;background:#151515;color:#fff;border:2px solid #ffd23f;border-radius:14px;padding:9px 14px;font:700 14px/1.35 Figtree,system-ui,sans-serif;text-align:center;pointer-events:none";document.body.appendChild(el)}
+  el.textContent=m;el.hidden=!m}
+function meLink(ok){clearTimeout(NBT);if(ok)netBanner("me","");else NBT=setTimeout(()=>{if(ROOM.role&&!ROOM.leaving)netBanner("me","📶 Sem internet. A tentar voltar a ligar…")},1500)}
 function linkFor(code){return location.href.split("#")[0]+"#sala="+code}
 const onlineReady=()=>!!(window.firebase&&(FIREBASE_CONFIG||window.__fbMock));
 let FB=null;
@@ -618,6 +624,7 @@ async function hostRoom(reuse){
   };
   let first=true;
   sub(FB.db.ref(".info/connected"),"value",s=>{
+    if(!first)meLink(s.val()===true);
     if(s.val()!==true||ROOM.role!=="host"||ROOM.code!==code)return;
     if(first){first=false;return}
     roomRef("host").get().then(h=>{if(!h.exists())return roomRef("host").set(FB.uid)}).then(()=>{
@@ -642,7 +649,7 @@ function hostData(c,d){
     const name=cleanName(d.name)||"Amigo",token=String(d.token||"").replace(/[^a-z0-9]/gi,"").slice(0,40);
     let s=ROOM.seats.find(x=>x.kind==="remote"&&x.token&&x.token===token);
     if(ROOM.started){
-      if(s){s.conn=c;s.online=true;c._seat=s;c.send({t:"welcome",code:ROOM.code});G.back(s);return}
+      if(s){s.conn=c;s.online=true;c._seat=s;c.send({t:"welcome",code:ROOM.code});s.live=!!d.live;if(G.back)G.back(s,s.live);else c.send({t:"start"});return}
       c.send({t:"full",msg:"A partida já começou. Espera pela próxima e volta a entrar."});
       setTimeout(()=>c.close(),800);return;
     }
@@ -716,7 +723,7 @@ async function joinRoom(){
   const me=roomRef("clients",FB.uid),down=roomRef("down",FB.uid),up=roomRef("up");
   try{const old=await down.get();const jobs=[];old.forEach(ch=>{jobs.push(ch.ref.remove())});await Promise.all(jobs)}catch(e){}
   ROOM.conn={send(m){up.push({from:FB.uid,m:JSON.stringify(m)}).catch(()=>{})}};
-  const hello=()=>{me.set(true).catch(()=>{});me.onDisconnect().remove();ROOM.conn.send({t:"hello",name,token:FB.uid,extra:ROOM.game.helloExtra?ROOM.game.helloExtra():null})};
+  const hello=()=>{me.set(true).catch(()=>{});me.onDisconnect().remove();ROOM.conn.send({t:"hello",name,token:FB.uid,live:ROOM.role==="client"&&$("game")&&!$("game").hidden?1:0,extra:ROOM.game.helloExtra?ROOM.game.helloExtra():null})};
   sub(down,"child_added",s=>{
     const v=s.val();s.ref.remove().catch(()=>{});
     if(!v||typeof v.m!=="string")return;
@@ -725,6 +732,7 @@ async function joinRoom(){
   });
   let first=true;
   sub(FB.db.ref(".info/connected"),"value",s=>{
+    if(!first)meLink(s.val()===true);
     if(s.val()!==true)return;
     if(first){first=false;return}
     if(ROOM.role==="client"&&!ROOM.leaving)hello();
@@ -735,12 +743,13 @@ async function joinRoom(){
     if(s.exists()){
       if(!hadHost&&ROOM.role==="client"&&!ROOM.leaving)hello();
       if(ROOM.role!=="client"&&ROOM.noHost&&ROOM.code===code){ROOM.noHost=false;netNote("netNote","2/2 A entrar na sala…")}
-      hadHost=true;netNote("lbNote","");return;
+      hadHost=true;netNote("lbNote","");netBanner("host","");return;
     }
     hadHost=false;
     if(ROOM.role!=="client")return;
     netNote("lbNote","Quem criou a sala saiu do jogo por um momento. À espera que volte…");
     if(ROOM.game.hostLost)ROOM.game.hostLost(true);
+    if(!$("lost")&&!$("game").hidden)netBanner("host","⏸ Quem criou a sala saiu por um momento. À espera que volte…");
     ROOM.hostT=setTimeout(()=>{
       if(ROOM.leaving||ROOM.role!=="client")return;
       notice("Ligação perdida","Quem criou a sala saiu ou ficou sem internet.").then(()=>leaveRoom());
@@ -776,7 +785,7 @@ function clientData(d){
   }
 }
 function leaveRoom(){
-  ROOM.leaving=true;clearTimeout(ROOM.hostT);clearTimeout(ROOM.joinT);
+  ROOM.leaving=true;clearTimeout(ROOM.hostT);clearTimeout(ROOM.joinT);clearTimeout(NBT);netBanner("me","");netBanner("host","");
   const role=ROOM.role,code=ROOM.code;
   if(FB&&code){
     if(role==="client"){try{ROOM.conn.send({t:"leave"})}catch(e){}FB.db.ref(`rooms/${code}/clients/${FB.uid}`).remove().catch(()=>{})}
@@ -1169,7 +1178,12 @@ ROOM.game={id:"muralhas",title:"Muralhas!",maxp:6,minp:2,maxBots:4,botNames:BOTN
   msg(seat,d){if(!d||!G)return;const k=ROOM.seats.indexOf(seat);const pi=G.pl.findIndex(p=>p.seat===k);if(pi<0)return;if(d.t==="a")act(pi,String(d.a||""),d.arg)},
   client(d){if(!d)return;if(d.t==="go"){ME=d.me|0;MODE="pad";LOCAL=0;CAM.auto=true;showScreen("game");ov.hidden=true;S=null;pad.hidden=false;tv.hidden=true;pad.innerHTML=`<div class="pbig">🏰 A preparar o mapa…</div>`;return}
     if(d.t==="S"&&MODE==="pad"){const first=!S;recv(d.s);if(first)padStart();return}if(d.t==="lobby"){MODE=null;S=null}},
-  stop(){clearM();MODE=null},hostLost(){},drop(seat){if(!G)return;const k=ROOM.seats.indexOf(seat);const p=G.pl.find(p=>p.seat===k);if(p&&!p.bot){p.bot=true;p.n+=" 🤖";log(`${p.n} saiu: o computador joga por ele.`);publish();botTurn()}},
+  stop(){clearM();MODE=null},hostLost(){},
+  /* voltou a ligar-se: volta a jogar por si e recebe o jogo como está */
+  back(seat,live){if(!G)return;const k=ROOM.seats.indexOf(seat),i=G.pl.findIndex(p=>p.seat===k),p=G.pl[i];if(!p)return;
+    if(p.bot){p.bot=false;p.n=p.n.replace(/ 🤖$/,"");log(`${p.n} voltou.`)}
+    if(!live){ROOM.sendTo(seat,{t:"start"});ROOM.sendTo(seat,{t:"go",me:i})}publish()},
+  drop(seat){if(!G)return;const k=ROOM.seats.indexOf(seat);const p=G.pl.find(p=>p.seat===k);if(p&&!p.bot){p.bot=true;p.n+=" 🤖";log(`${p.n} saiu: o computador joga por ele.`);publish();botTurn()}},
   onScreen(n){if(n==="game"){if(!ROOM.code){$("exitBtn").hidden=true;$("reactBtn").hidden=true;$("hubLink").hidden=false;if(!MODE)menu()}setTimeout(layout,30)}}};
 initUI({rules:`<ul><li>O jogo começa sempre com a <b>nascente do rio</b>. As primeiras peças são todas de rio: cada uma tem de continuar o rio e ele não pode virar duas vezes seguidas para o mesmo lado. A última é o <b>lago</b>. No rio não se põe peão, mas nas estradas, castelos e mosteiros dessas peças sim.</li><li>Na tua vez tiras <b>uma peça</b> e pões-na encostada às outras, com os lados a bater certo: castelo com castelo, estrada com estrada, campo com campo. Os sítios possíveis ficam a amarelo; toca outra vez para <b>rodar</b>. Se a peça não couber em lado nenhum, fica de parte e tiras outra.</li><li>Depois podes pôr um dos teus <b>7 peões</b> numa parte dessa peça: castelo, estrada ou mosteiro. Não podes pôr num castelo ou estrada que já tenha peão (mas podes juntar dois que tinham!).</li><li><b>Pontos quando fica completo:</b> estrada = 1 por peça; castelo = 2 por peça e +2 por cada escudo 🛡️; mosteiro rodeado pelas 8 peças = 9. O peão volta para ti.</li><li>Se houver vários peões na mesma coisa, ganha quem tiver mais (empate: todos ganham).</li><li><b>No fim</b>, o que ficou por acabar vale metade: estrada e castelo 1 por peça (+1 por escudo), mosteiro 1 + peças à volta.</li><li>Arrasta o mapa com um dedo e usa dois dedos (ou a roda do rato) para o zoom.</li></ul>`,privacy:privacyHTML("")});
 $("soloBtn").hidden=true;

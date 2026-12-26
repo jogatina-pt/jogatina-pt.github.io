@@ -465,6 +465,12 @@ const ROOM={
   }
 };
 function netNote(id,t){const el=$(id);if(el)el.textContent=t||""}
+/* faixa por cima do jogo quando falta a ligação (a mim ou a quem criou a sala) */
+const NB={me:"",host:""};let NBT=null;
+function netBanner(k,t){NB[k]=t||"";let el=$("netBan");const m=ROOM.started||ROOM.role==="client"?NB.me||NB.host:"";
+  if(!el){if(!m)return;el=document.createElement("div");el.id="netBan";el.setAttribute("role","status");el.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9000;width:max-content;max-width:min(92vw,440px);box-sizing:border-box;background:#151515;color:#fff;border:2px solid #ffd23f;border-radius:14px;padding:9px 14px;font:700 14px/1.35 Figtree,system-ui,sans-serif;text-align:center;pointer-events:none";document.body.appendChild(el)}
+  el.textContent=m;el.hidden=!m}
+function meLink(ok){clearTimeout(NBT);if(ok)netBanner("me","");else NBT=setTimeout(()=>{if(ROOM.role&&!ROOM.leaving)netBanner("me","📶 Sem internet. A tentar voltar a ligar…")},1500)}
 function linkFor(code){return location.href.split("#")[0]+"#sala="+code}
 const onlineReady=()=>!!(window.firebase&&(FIREBASE_CONFIG||window.__fbMock));
 let FB=null;
@@ -544,6 +550,7 @@ async function hostRoom(reuse){
   };
   let first=true;
   sub(FB.db.ref(".info/connected"),"value",s=>{
+    if(!first)meLink(s.val()===true);
     if(s.val()!==true||ROOM.role!=="host"||ROOM.code!==code)return;
     if(first){first=false;return}
     roomRef("host").get().then(h=>{if(!h.exists())return roomRef("host").set(FB.uid)}).then(()=>{
@@ -568,7 +575,7 @@ function hostData(c,d){
     const name=cleanName(d.name)||"Amigo",token=String(d.token||"").replace(/[^a-z0-9]/gi,"").slice(0,40);
     let s=ROOM.seats.find(x=>x.kind==="remote"&&x.token&&x.token===token);
     if(ROOM.started){
-      if(s){s.conn=c;s.online=true;c._seat=s;c.send({t:"welcome",code:ROOM.code});G.back(s);return}
+      if(s){s.conn=c;s.online=true;c._seat=s;c.send({t:"welcome",code:ROOM.code});s.live=!!d.live;if(G.back)G.back(s,s.live);else c.send({t:"start"});return}
       c.send({t:"full",msg:"A partida já começou. Espera pela próxima e volta a entrar."});
       setTimeout(()=>c.close(),800);return;
     }
@@ -642,7 +649,7 @@ async function joinRoom(){
   const me=roomRef("clients",FB.uid),down=roomRef("down",FB.uid),up=roomRef("up");
   try{const old=await down.get();const jobs=[];old.forEach(ch=>{jobs.push(ch.ref.remove())});await Promise.all(jobs)}catch(e){}
   ROOM.conn={send(m){up.push({from:FB.uid,m:JSON.stringify(m)}).catch(()=>{})}};
-  const hello=()=>{me.set(true).catch(()=>{});me.onDisconnect().remove();ROOM.conn.send({t:"hello",name,token:FB.uid,extra:ROOM.game.helloExtra?ROOM.game.helloExtra():null})};
+  const hello=()=>{me.set(true).catch(()=>{});me.onDisconnect().remove();ROOM.conn.send({t:"hello",name,token:FB.uid,live:ROOM.role==="client"&&$("game")&&!$("game").hidden?1:0,extra:ROOM.game.helloExtra?ROOM.game.helloExtra():null})};
   sub(down,"child_added",s=>{
     const v=s.val();s.ref.remove().catch(()=>{});
     if(!v||typeof v.m!=="string")return;
@@ -651,6 +658,7 @@ async function joinRoom(){
   });
   let first=true;
   sub(FB.db.ref(".info/connected"),"value",s=>{
+    if(!first)meLink(s.val()===true);
     if(s.val()!==true)return;
     if(first){first=false;return}
     if(ROOM.role==="client"&&!ROOM.leaving)hello();
@@ -661,12 +669,13 @@ async function joinRoom(){
     if(s.exists()){
       if(!hadHost&&ROOM.role==="client"&&!ROOM.leaving)hello();
       if(ROOM.role!=="client"&&ROOM.noHost&&ROOM.code===code){ROOM.noHost=false;netNote("netNote","2/2 A entrar na sala…")}
-      hadHost=true;netNote("lbNote","");return;
+      hadHost=true;netNote("lbNote","");netBanner("host","");return;
     }
     hadHost=false;
     if(ROOM.role!=="client")return;
     netNote("lbNote","Quem criou a sala saiu do jogo por um momento. À espera que volte…");
     if(ROOM.game.hostLost)ROOM.game.hostLost(true);
+    if(!$("lost")&&!$("game").hidden)netBanner("host","⏸ Quem criou a sala saiu por um momento. À espera que volte…");
     ROOM.hostT=setTimeout(()=>{
       if(ROOM.leaving||ROOM.role!=="client")return;
       notice("Ligação perdida","Quem criou a sala saiu ou ficou sem internet.").then(()=>leaveRoom());
@@ -702,7 +711,7 @@ function clientData(d){
   }
 }
 function leaveRoom(){
-  ROOM.leaving=true;clearTimeout(ROOM.hostT);clearTimeout(ROOM.joinT);
+  ROOM.leaving=true;clearTimeout(ROOM.hostT);clearTimeout(ROOM.joinT);clearTimeout(NBT);netBanner("me","");netBanner("host","");
   const role=ROOM.role,code=ROOM.code;
   if(FB&&code){
     if(role==="client"){try{ROOM.conn.send({t:"leave"})}catch(e){}FB.db.ref(`rooms/${code}/clients/${FB.uid}`).remove().catch(()=>{})}
@@ -1025,9 +1034,18 @@ ROOM.game={id:"floki",title:"Floki!",maxp:6,minp:2,maxBots:0,botNames:[],cleanOp
     if(d.t==="go"){clearTimers();MODE="online";ME=d.me|0;mkPlayers((d.names||[]).map(cleanName),d.humans|0);showScreen("game");unlockAudio();if(ROOM.role==="host")startMatch();else{STATE="play";CN=0;ov.hidden=true;$("hud").hidden=false;$("chips").hidden=false;buildTable();clearMarks();showCard(null);chips()}return}
     if(MODE!=="online"||isHost())return;
     if(d.t==="card"){applyCard(d.n|0,d.s)}else if(d.t==="won"){if(CARD&&CARD.n===d.n)onWon(d)}else if(d.t==="bad"){if(CARD&&CARD.n===d.n)onBad(d)}else if(d.t==="none"){if(CARD&&CARD.n===d.n)onNone(d)}
-    else if(d.t==="end"){setSc(d.sc);showEnd(d.o||[])}else if(d.t==="gone"){const p=PL[d.i|0];if(p){p.gone=1;chips()}}},
-  stop(){STATE="menu";MODE=null;clearTimers()},hostLost(){clearTimers()},
-  drop(seat){const i=ROOM.seats.indexOf(seat);if(i>0&&PL[i]){PL[i].gone=1;bcast({t:"gone",i});chips()}},
+    else if(d.t==="end"){setSc(d.sc);showEnd(d.o||[])}else if(d.t==="gone"){const p=PL[d.i|0];if(p){p.gone=1;chips()}}
+    else if(d.t==="back"){const p=PL[d.i|0];if(p){p.gone=0;chips()}}
+    else if(d.t==="sync"){setSc(d.sc);if(d.s&&(!CARD||CARD.n!==d.n))applyCard(d.n|0,d.s);if(d.lk)LOCK[ME]=1;chips()}},
+  stop(){STATE="menu";MODE=null;clearTimers()},hostLost(on){if(on)clearTimers()},
+  /* voltou a ligar-se: recebe a mesa, os pontos e a carta que está virada */
+  back(seat,live){const i=ROOM.seats.indexOf(seat);if(!PL[i])return;PL[i].gone=0;bcast({t:"back",i});chips();
+    if(!live){ROOM.sendTo(seat,{t:"start"});ROOM.sendTo(seat,{t:"go",me:i,names:PL.map(p=>p.name),humans:PL.length})}
+    const sc=PL.map(p=>p.sc);ROOM.sendTo(seat,{t:"sync",sc,n:CARD?CARD.n:0,s:CARD&&WON<0?CARD.s:null,lk:LOCK[i]?1:0});
+    if(STATE==="end")ROOM.sendTo(seat,{t:"end",o:PL.slice().sort((a,b)=>b.sc-a.sc).map(p=>p.i),sc})},
+  drop(seat){const i=ROOM.seats.indexOf(seat);if(i>0&&PL[i]){PL[i].gone=1;bcast({t:"gone",i});chips();
+    /* era o único que ainda podia responder: a carta passa à frente */
+    if(CARD&&WON<0&&STATE==="play"&&PL.every(q=>q.gone||LOCK[q.i])){const m={t:"none",n:CARD.n,ans:CARD.ans};bcast(m);onNone(m);later(1700,nextCard)}}},
   onScreen(n){if(n==="game"&&!ROOM.code){$("exitBtn").hidden=true;$("reactBtn").hidden=true;$("hubLink").hidden=false;if(!MODE)menu()}}};
 initUI({rules:`<ul><li>Há 5 objetos na mesa, cada um com a sua cor: o <b>Floki branco</b>, o <b>sofá vermelho</b>, a <b>garrafa verde</b>, o <b>livro azul</b> e o <b>rato cinzento</b>.</li><li>Sai uma carta com dois desenhos. Todos ao mesmo tempo: <b>toca no objeto certo</b> primeiro (ou carrega 1 a 5 no teclado).</li><li><b>Regra 1:</b> se um dos desenhos está na sua cor verdadeira, é esse.</li><li><b>Regra 2:</b> se nenhum está na cor certa, é o objeto que <b>não aparece na carta</b>, nem como desenho nem como cor.</li><li>Acertar primeiro ganha a carta. Errar tira-te uma carta e ficas de fora até à próxima. Ao fim de ${DECK} cartas, ganha quem tiver mais.</li><li>O Floki é um gato a sério. 🐾</li></ul>`,privacy:privacyHTML(", as tuas vitórias")});
 $("addBot").hidden=true;

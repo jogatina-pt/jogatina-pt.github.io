@@ -438,6 +438,12 @@ const ROOM={
   }
 };
 function netNote(id,t){const el=$(id);if(el)el.textContent=t||""}
+/* faixa por cima do jogo quando falta a ligação (a mim ou a quem criou a sala) */
+const NB={me:"",host:""};let NBT=null;
+function netBanner(k,t){NB[k]=t||"";let el=$("netBan");const m=ROOM.started||ROOM.role==="client"?NB.me||NB.host:"";
+  if(!el){if(!m)return;el=document.createElement("div");el.id="netBan";el.setAttribute("role","status");el.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9000;width:max-content;max-width:min(92vw,440px);box-sizing:border-box;background:#151515;color:#fff;border:2px solid #ffd23f;border-radius:14px;padding:9px 14px;font:700 14px/1.35 Figtree,system-ui,sans-serif;text-align:center;pointer-events:none";document.body.appendChild(el)}
+  el.textContent=m;el.hidden=!m}
+function meLink(ok){clearTimeout(NBT);if(ok)netBanner("me","");else NBT=setTimeout(()=>{if(ROOM.role&&!ROOM.leaving)netBanner("me","📶 Sem internet. A tentar voltar a ligar…")},1500)}
 function linkFor(code){return location.href.split("#")[0]+"#sala="+code}
 const onlineReady=()=>!!(window.firebase&&(FIREBASE_CONFIG||window.__fbMock));
 let FB=null;
@@ -517,6 +523,7 @@ async function hostRoom(reuse){
   };
   let first=true;
   sub(FB.db.ref(".info/connected"),"value",s=>{
+    if(!first)meLink(s.val()===true);
     if(s.val()!==true||ROOM.role!=="host"||ROOM.code!==code)return;
     if(first){first=false;return}
     roomRef("host").get().then(h=>{if(!h.exists())return roomRef("host").set(FB.uid)}).then(()=>{
@@ -541,7 +548,7 @@ function hostData(c,d){
     const name=cleanName(d.name)||"Amigo",token=String(d.token||"").replace(/[^a-z0-9]/gi,"").slice(0,40);
     let s=ROOM.seats.find(x=>x.kind==="remote"&&x.token&&x.token===token);
     if(ROOM.started){
-      if(s){s.conn=c;s.online=true;c._seat=s;c.send({t:"welcome",code:ROOM.code});G.back(s);return}
+      if(s){s.conn=c;s.online=true;c._seat=s;c.send({t:"welcome",code:ROOM.code});s.live=!!d.live;if(G.back)G.back(s,s.live);else c.send({t:"start"});return}
       c.send({t:"full",msg:"A partida já começou. Espera pela próxima e volta a entrar."});
       setTimeout(()=>c.close(),800);return;
     }
@@ -615,7 +622,7 @@ async function joinRoom(){
   const me=roomRef("clients",FB.uid),down=roomRef("down",FB.uid),up=roomRef("up");
   try{const old=await down.get();const jobs=[];old.forEach(ch=>{jobs.push(ch.ref.remove())});await Promise.all(jobs)}catch(e){}
   ROOM.conn={send(m){up.push({from:FB.uid,m:JSON.stringify(m)}).catch(()=>{})}};
-  const hello=()=>{me.set(true).catch(()=>{});me.onDisconnect().remove();ROOM.conn.send({t:"hello",name,token:FB.uid,extra:ROOM.game.helloExtra?ROOM.game.helloExtra():null})};
+  const hello=()=>{me.set(true).catch(()=>{});me.onDisconnect().remove();ROOM.conn.send({t:"hello",name,token:FB.uid,live:ROOM.role==="client"&&$("game")&&!$("game").hidden?1:0,extra:ROOM.game.helloExtra?ROOM.game.helloExtra():null})};
   sub(down,"child_added",s=>{
     const v=s.val();s.ref.remove().catch(()=>{});
     if(!v||typeof v.m!=="string")return;
@@ -624,6 +631,7 @@ async function joinRoom(){
   });
   let first=true;
   sub(FB.db.ref(".info/connected"),"value",s=>{
+    if(!first)meLink(s.val()===true);
     if(s.val()!==true)return;
     if(first){first=false;return}
     if(ROOM.role==="client"&&!ROOM.leaving)hello();
@@ -634,12 +642,13 @@ async function joinRoom(){
     if(s.exists()){
       if(!hadHost&&ROOM.role==="client"&&!ROOM.leaving)hello();
       if(ROOM.role!=="client"&&ROOM.noHost&&ROOM.code===code){ROOM.noHost=false;netNote("netNote","2/2 A entrar na sala…")}
-      hadHost=true;netNote("lbNote","");return;
+      hadHost=true;netNote("lbNote","");netBanner("host","");return;
     }
     hadHost=false;
     if(ROOM.role!=="client")return;
     netNote("lbNote","Quem criou a sala saiu do jogo por um momento. À espera que volte…");
     if(ROOM.game.hostLost)ROOM.game.hostLost(true);
+    if(!$("lost")&&!$("game").hidden)netBanner("host","⏸ Quem criou a sala saiu por um momento. À espera que volte…");
     ROOM.hostT=setTimeout(()=>{
       if(ROOM.leaving||ROOM.role!=="client")return;
       notice("Ligação perdida","Quem criou a sala saiu ou ficou sem internet.").then(()=>leaveRoom());
@@ -675,7 +684,7 @@ function clientData(d){
   }
 }
 function leaveRoom(){
-  ROOM.leaving=true;clearTimeout(ROOM.hostT);clearTimeout(ROOM.joinT);
+  ROOM.leaving=true;clearTimeout(ROOM.hostT);clearTimeout(ROOM.joinT);clearTimeout(NBT);netBanner("me","");netBanner("host","");
   const role=ROOM.role,code=ROOM.code;
   if(FB&&code){
     if(role==="client"){try{ROOM.conn.send({t:"leave"})}catch(e){}FB.db.ref(`rooms/${code}/clients/${FB.uid}`).remove().catch(()=>{})}
@@ -1284,7 +1293,7 @@ function finishMe(){const P=PAWNS[ME];SFXT.fin();if(MODE==="solo"){reportFin(ME,
 function reportFin(i,tm){if(PAWNS[i]&&!PAWNS[i].fin)PAWNS[i].fin=tm||T;if(ORDER.some(o=>o[0]===i))return;ORDER.push([i,tm]);if(MODE==="online"&&ROOM.role==="host")ROOM.seats.forEach(s=>ROOM.sendTo(s,{t:"ord",o:ORDER}))}
 function placeOf(i){const k=ORDER.findIndex(o=>o[0]===i);if(k>=0)return k+1;/* por distância */const rest=PAWNS.filter(p=>!ORDER.some(o=>o[0]===p.i)).sort((a,b)=>a.z-b.z);return ORDER.length+rest.findIndex(p=>p.i===i)+1}
 function endRace(){STATE="end";showResults()}
-function hostEnd(){if(STATE==="end")return;const rest=PAWNS.filter(p=>!ORDER.some(o=>o[0]===p.i)).sort((a,b)=>a.z-b.z).map(p=>[p.i,0]);const full=ORDER.concat(rest);ROOM.seats.forEach(s=>ROOM.sendTo(s,{t:"end",o:full}))}
+function hostEnd(){if(STATE==="end")return;const rest=PAWNS.filter(p=>!ORDER.some(o=>o[0]===p.i)).sort((a,b)=>a.z-b.z).map(p=>[p.i,0]);const full=ROOM.__full=ORDER.concat(rest);ROOM.seats.forEach(s=>ROOM.sendTo(s,{t:"end",o:full}))}
 /* ---------- desenhar ---------- */
 let shake=0,CWp=300,CHp=300;
 function layout(){const r=stage.getBoundingClientRect();CWp=Math.max(100,r.width);CHp=Math.max(100,r.height);renderer.setSize(CWp,CHp,false);camera.aspect=CWp/CHp;camera.fov=CWp<CHp?72:58;camera.updateProjectionMatrix()}
@@ -1363,7 +1372,7 @@ function cleanOpts(o){o=o||{};const m=+o.map;return{map:m>=-1&&m<MAPS.length?m:-
 function renderOpts(el,o,host){o=cleanOpts(o);el.innerHTML=`<div class="optrow"><span class="eyebrow">Mapa</span><div class="seg" role="group" style="flex-wrap:wrap">${[[-1,"🎲 Aleatório"],...MAPS.map((m,i)=>[i,m.name])].map(([v,l])=>`<button type="button" class="${o.map===v?"on":""}" data-k="map" data-v="${v}" ${host?"":"disabled"}>${l}</button>`).join("")}</div></div>`;
   if(host)el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const nn=Object.assign({},o);nn[b.dataset.k]=b.dataset.v;ROOM.opts=cleanOpts(nn);lobbyBroadcast()})}
 function beginHost(seats){const humans=seats.length,names=seats.map(s=>cleanName(s.name)||"Jogador"),bn=BOTN.slice().sort(()=>Math.random()-.5);let k=0;while(names.length<8)names.push(bn[k++]);
-  const cols=names.map((_,i)=>COLS[(i*3+1)%COLS.length]);const seed=(Math.random()*1e9)|0;let map=cleanOpts(ROOM.opts).map;if(map<0)map=Math.floor(Math.random()*MAPS.length);ROOM.__ended=0;seats.forEach((s,i)=>ROOM.sendTo(s,{t:"go",seed,me:i,names,humans,cols,map}))}
+  const cols=names.map((_,i)=>COLS[(i*3+1)%COLS.length]);const seed=(Math.random()*1e9)|0;let map=cleanOpts(ROOM.opts).map;if(map<0)map=Math.floor(Math.random()*MAPS.length);ROOM.__ended=0;ROOM.__go={t:"go",seed,names,humans,cols,map};seats.forEach((s,i)=>ROOM.sendTo(s,{...ROOM.__go,me:i}))}
 ROOM.game={id:"tropecao",title:"Tropeção!",maxp:8,minp:2,maxBots:0,botNames:[],cleanOpts,renderOpts,lobbyHelpFew:"Precisas de pelo menos mais uma pessoa. Os lugares que sobram ficam com bonecos.",
   start(seats){beginHost(seats)},
   msg(seat,d){if(!d)return;const i=ROOM.seats.indexOf(seat);if(i<0)return;
@@ -1373,15 +1382,19 @@ ROOM.game={id:"tropecao",title:"Tropeção!",maxp:8,minp:2,maxBots:0,botNames:[]
     if(i===0&&d.t==="lobby"){STATE="menu";MODE=null;ROOM.backToLobby();return}
     if(d.t==="react")relayReact(ROOM.seats,seat,d)},
   client(d){if(!d)return;if(d.t==="react"){bubble(d.from,d.r);return}
-    if(d.t==="go"){MODE="online";NAMES=(d.names||[]).map(cleanName);showScreen("game");unlockAudio();for(const k in RP)delete RP[k];setupRace(d.seed|0,NAMES,d.me|0,d.humans|0,d.cols||COLS,d.map|0);msg(MAPS[d.map|0].name,1.5);return}
+    if(d.t==="go"){MODE="online";NAMES=(d.names||[]).map(cleanName);showScreen("game");unlockAudio();for(const k in RP)delete RP[k];setupRace(d.seed|0,NAMES,d.me|0,d.humans|0,d.cols||COLS,d.map|0);if(+d.at>0){T=+d.at;STATE="race";(d.doors||[]).forEach(k=>{if(C.doors[k])C.doors[k].open=true,C.doors[k].sent=1});ORDER=d.o||[]}msg(MAPS[d.map|0].name,1.5);return}
     if(MODE!=="online"||!C)return;
     if(d.t==="ps"){RP[d.i]=d;return}
     if(d.t==="bs"){for(const b of d.b||[])RP[b[0]]={x:b[1],y:b[2],z:b[3],yaw:b[4],dv:b[5],st:b[6]};return}
     if(d.t==="door"){if(C.doors[d.k])C.doors[d.k].open=true,C.doors[d.k].sent=1;return}
     if(d.t==="ord"){ORDER=d.o||[];return}
     if(d.t==="end"){ORDER=d.o||ORDER;showResults(d.o);return}
-    if(d.t==="gone"){const p=PAWNS[d.i|0];if(p){p.gone=1}}},
+    if(d.t==="gone"){const p=PAWNS[d.i|0];if(p){p.gone=1}}
+    if(d.t==="back"){const p=PAWNS[d.i|0];if(p)p.gone=0}},
   stop(){STATE="menu";MODE=null},hostLost(){},
+  /* voltou a ligar-se: entra outra vez na corrida, a partir da partida e com o relógio certo */
+  back(seat,live){const i=ROOM.seats.indexOf(seat),p=PAWNS[i];if(!p||!C||!ROOM.__go)return;p.gone=0;ROOM.seats.forEach(s=>ROOM.sendTo(s,{t:"back",i}));
+    if(live)return;ROOM.sendTo(seat,{t:"start"});ROOM.sendTo(seat,{...ROOM.__go,me:i,at:T,o:ORDER,doors:C.doors.map((d,k)=>d.open?k:-1).filter(k=>k>=0)});if(STATE==="end")ROOM.sendTo(seat,{t:"end",o:ROOM.__full||ORDER})},
   drop(seat){const i=ROOM.seats.indexOf(seat);if(i>0){const p=PAWNS[i];if(p)p.gone=1;ROOM.seats.forEach(s=>ROOM.sendTo(s,{t:"gone",i}))}},
   onScreen(n){if(n==="game"){if(!ROOM.code){$("exitBtn").hidden=true;$("reactBtn").hidden=true;$("hubLink").hidden=false;if(!MODE)menu()}setTimeout(layout,30)}}};
 initUI({rules:`<ul><li>Chega à <b>meta</b> antes dos outros! Há 6 mapas: <b>Ilha dos Tombos</b>, <b>Fábrica de Doces</b>, <b>Montanha Gelada</b>, <b>Vulcão</b>, <b>Parque Aquático</b> e <b>Super Escorrega</b> (um escorrega gigante até à piscina: vira nas curvas, cuidado no troço sem paredes!), com varredoras, martelos, chão que cai, discos que rodam, portas (só algumas se partem!), empurradores, bolas a rolar, gelo, pads de salto e jatos de fogo.</li><li>As barras <b>altas</b> (amarelas) passam-se a <b>mergulhar</b>; as baixas, a <b>saltar</b>.</li><li><b>Telemóvel:</b> arrasta no lado esquerdo do ecrã para andar; botões à direita para <b>saltar</b> e <b>mergulhar</b>. <b>Computador:</b> WASD ou setas, espaço salta, Shift mergulha.</li><li>Se caíres, voltas ao último <b>ponto de controlo</b>.</li><li><b>Com amigos:</b> até 8 na mesma corrida, cada um no seu telemóvel; os lugares que sobram ficam com bonecos.</li></ul>`,privacy:privacyHTML(", as tuas vitórias")});

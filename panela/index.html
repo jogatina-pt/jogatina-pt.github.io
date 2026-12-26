@@ -1591,38 +1591,47 @@ async function hostRoom(){
   for(let i=0;i<6&&!code;i++){
     const c=Array.from({length:5},()=>ALPH[Math.floor(Math.random()*ALPH.length)]).join("");
     const hr=FB.db.ref(`rooms/${c}/host`);
-    try{const s=await hr.get();if(s.exists())continue;await hr.set(FB.uid);code=c}catch(e){if(i===5){netNote("netNote",fbErr(e));return}}
+    try{const s=await hr.get();if(s.exists())continue;await hr.set(FB.uid);code=c;await FB.db.ref(`rooms/${c}`).update({up:null,clients:null,down:null}).catch(()=>{})}catch(e){if(i===5){netNote("netNote",fbErr(e));return}}
   }
   if(!code){netNote("netNote","Não consegui criar a sala. Tenta outra vez.");return}
   unsubAll();
   NET.role="host";NET.code=code;NET.started=false;NET.leaving=false;NET.conns={};
   NET.seats=[{kind:"local",name}];
-  const room=roomRef();
-  room.onDisconnect().remove();
-  /* depois de uma quebra de rede, volta a marcar a sala como ativa */
+  /* se a ligação cair (ex.: foi enviar o link pelo WhatsApp) só se tira o "host": a sala e os pedidos para entrar ficam guardados até voltar */
+  roomRef("host").onDisconnect().remove();
+  let offs=[];
+  const listen=()=>{
+    for(const f of offs)try{f()}catch(e){}offs=[];
+    const L=(ref,ev,fn)=>{ref.on(ev,fn,e=>console.warn(ev,e&&e.message));const off=()=>ref.off(ev,fn);offs.push(off);NET.subs.push(off)};
+    L(roomRef("clients"),"child_removed",s=>{
+      const uid=s.key;
+      /* espera um pouco: numa página recarregada a pessoa volta logo */
+      setTimeout(()=>{
+        if(NET.role!=="host"||NET.code!==code)return;
+        roomRef("clients",uid).get().then(x=>{
+          if(x.exists())return;
+          const c=NET.conns[uid];if(c&&!c.closed){c.close();hostClose(c)}
+        }).catch(()=>{});
+      },2500);
+    });
+    L(roomRef("up"),"child_added",s=>{
+      const v=s.val();s.ref.remove().catch(()=>{});
+      if(!v||typeof v.m!=="string"||typeof v.from!=="string")return;
+      let d;try{d=JSON.parse(v.m)}catch(e){return}
+      hostData(connFor(v.from),d);
+    });
+  };
+  /* depois de uma quebra de rede, volta a marcar a sala como ativa e a ouvir os pedidos */
   let first=true;
   sub(FB.db.ref(".info/connected"),"value",s=>{
     if(s.val()!==true||NET.role!=="host"||NET.code!==code)return;
     if(first){first=false;return}
-    roomRef("host").set(FB.uid).catch(()=>{});room.onDisconnect().remove();
-  });
-  sub(roomRef("clients"),"child_removed",s=>{
-    const uid=s.key;
-    /* espera um pouco: numa página recarregada a pessoa volta logo */
-    setTimeout(()=>{
+    roomRef("host").get().then(h=>{if(!h.exists())return roomRef("host").set(FB.uid)}).then(()=>{
       if(NET.role!=="host"||NET.code!==code)return;
-      roomRef("clients",uid).get().then(x=>{
-        if(x.exists())return;
-        const c=NET.conns[uid];if(c&&!c.closed){c.close();hostClose(c)}
-      }).catch(()=>{});
-    },2500);
+      roomRef("host").onDisconnect().remove();listen();if(!NET.started)lobbyBroadcast();
+    }).catch(()=>{});
   });
-  sub(roomRef("up"),"child_added",s=>{
-    const v=s.val();s.ref.remove().catch(()=>{});
-    if(!v||typeof v.m!=="string"||typeof v.from!=="string")return;
-    let d;try{d=JSON.parse(v.m)}catch(e){return}
-    hostData(connFor(v.from),d);
-  });
+  listen();
   netNote("netNote","");
   showScreen("lobby");lobbyBroadcast();
 }
@@ -1713,9 +1722,9 @@ async function joinRoom(){
   NET.leaving=false;NET.code=code;NET.myName=name;NET.role=null;
   try{
     const h=await roomRef("host").get();
-    if(!h.exists()){netNote("netNote","Não encontrei essa sala. Confirma o código e se quem a criou ainda tem o jogo aberto.");return}
+    NET.noHost=!h.exists();
   }catch(e){netNote("netNote",fbErr(e));return}
-  netNote("netNote","2/2 A entrar na sala…");
+  netNote("netNote",NET.noHost?`À espera da sala ${code}… Se quem a criou foi enviar o link, tem de voltar ao jogo.`:"2/2 A entrar na sala…");
   const me=roomRef("clients",FB.uid),down=roomRef("down",FB.uid),up=roomRef("up");
   /* limpa mensagens antigas desta caixa */
   try{const old=await down.get();const jobs=[];old.forEach(ch=>{jobs.push(ch.ref.remove())});await Promise.all(jobs)}catch(e){}
@@ -1740,6 +1749,7 @@ async function joinRoom(){
     clearTimeout(NET.hostT);
     if(s.exists()){
       if(!hadHost&&NET.role==="client"&&!NET.leaving)hello();
+      if(NET.role!=="client"&&NET.noHost&&NET.code===code){NET.noHost=false;netNote("netNote","2/2 A entrar na sala…")}
       hadHost=true;netNote("lbNote","");return;
     }
     hadHost=false;
@@ -1749,9 +1759,9 @@ async function joinRoom(){
     NET.hostT=setTimeout(()=>{
       if(NET.leaving||NET.role!=="client")return;
       info("Ligação perdida","Quem criou a sala saiu ou ficou sem internet.",[{label:"Voltar ao menu",value:1}]).then(()=>leaveRoom());
-    },30000);
+    },180000);
   });
-  NET.joinT=setTimeout(()=>{if(NET.role!=="client"&&NET.code===code)netNote("netNote","A sala não respondeu. Confirma que quem a criou tem o jogo aberto e tenta outra vez.")},15000);
+  NET.joinT=setTimeout(()=>{if(NET.role!=="client"&&NET.code===code)netNote("netNote",NET.noHost?`Ainda não encontrei a sala ${code}. Confirma o código (continuo à espera).`:"A sala ainda não respondeu. Quem a criou tem de ter o jogo aberto no ecrã (continuo à espera).")},15000);
   hello();
 }
 function clientData(d){
