@@ -1,0 +1,9 @@
+Rua de teste — origem dos materiais
+
+Carro (carro.glb, carro2.glb): "Car Concept", modelo e texturas de Eric Chadwick, (c) 2024 Darmstadt Graphics Group GmbH,
+  licença CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Alterado: simplificado, sem logótipos, matrícula nem parte do interior, e com outras cores.
+  Origem: https://github.com/KhronosGroup/glTF-Sample-Assets (Models/CarConcept)
+Poly Haven (https://polyhaven.com), CC0: asphalt_02, painted_plaster_wall, clay_roof_tiles_02, tree_small_02, street_lamp_02,
+  modular_street_seating, covered_car, planter_box_01 e os céus kloofendal_48d_partly_cloudy_puresky, kloppenheim_06_puresky, qwantani_night_puresky.
+ambientCG (https://ambientcg.com), CC0: PavingStones046, Tiles101, Facade018, Facade020.
+three.js: licença MIT.

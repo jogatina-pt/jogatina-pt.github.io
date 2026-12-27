@@ -1,0 +1,20 @@
+<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="robots" content="noindex"><title>Rua de teste</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:#11151a;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ui{position:fixed;z-index:3}button{font:600 14px system-ui,sans-serif;color:#fff;background:rgba(16,20,26,.52);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:10px 13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer;touch-action:none}
+button.on{background:#fff;color:#11151a}
+#top{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}#top>*{pointer-events:auto}#top .g{display:flex;gap:4px}#fps{font:600 13px system-ui;opacity:.85;text-shadow:0 1px 3px #000;margin-left:auto}
+#kmh{left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);font:700 30px system-ui;text-shadow:0 2px 8px rgba(0,0,0,.6);text-align:center;pointer-events:none}#kmh small{display:block;font:600 11px system-ui;opacity:.8}
+.pd{width:74px;height:74px;border-radius:50%;padding:0;font-size:24px;display:grid;place-items:center}.pd.dn{background:rgba(255,255,255,.55)}
+#esq,#dir{bottom:max(22px,env(safe-area-inset-bottom));left:max(18px,env(safe-area-inset-left))}#dir{left:calc(max(18px,env(safe-area-inset-left)) + 86px)}#gas,#tra{bottom:max(22px,env(safe-area-inset-bottom));right:max(18px,env(safe-area-inset-right))}#gas{height:96px;border-radius:26px;font-size:13px}#tra{right:calc(max(18px,env(safe-area-inset-right)) + 86px);font-size:13px}
+@media (pointer:fine){.pd{display:none}}
+#car{position:fixed;inset:0;z-index:9;background:#11151a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .6s;text-align:center;padding:20px}#car.f{opacity:0;pointer-events:none}#car b{font:700 24px system-ui}#car i{display:block;width:min(260px,70vw);height:4px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}#car u{display:block;height:100%;width:0;background:#fff;transition:width .2s}#car p{margin:0;opacity:.75;font-size:14px;max-width:340px}
+#cr{left:50%;transform:translateX(-50%);bottom:4px;font-size:10px;opacity:.55;white-space:nowrap;pointer-events:none}
+@media (max-width:700px) and (orientation:portrait){#kmh{bottom:128px}#cr{left:10px;right:10px;transform:none;white-space:normal;text-align:center;font-size:9px;bottom:2px}}
+</style></head><body><canvas id="c"></canvas>
+<div class="ui" id="top"><div class="g"><button data-h="dia" class="on">Dia</button><button data-h="tarde">Pôr do sol</button><button data-h="noite">Noite</button></div><button id="q">Gráficos: altos</button><span id="fps"></span></div>
+<div class="ui" id="kmh">0<small>km/h</small></div><button class="ui pd" id="esq" aria-label="Virar à esquerda">◀</button><button class="ui pd" id="dir" aria-label="Virar à direita">▶</button><button class="ui pd" id="tra">TRAVA</button><button class="ui pd" id="gas">ACELERA</button>
+<div class="ui" id="cr">Carro: «Car Concept», Eric Chadwick / DGG, CC BY 4.0 (alterado) · resto: Poly Haven e ambientCG, CC0</div>
+<div id="car"><b>A montar a rua…</b><i><u></u></i><p id="ct">Conduz com os botões ou com as setas. Arrasta o dedo no ecrã para olhar à volta.</p></div>
+<script type="module" src="rua.js"></script></body></html>
