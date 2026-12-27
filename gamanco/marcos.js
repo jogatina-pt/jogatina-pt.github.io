@@ -2,7 +2,7 @@
 import * as T from '../lib/three.module.min.js';
 import {GLTFLoader} from '../lib/GLTFLoader.js';
 import * as BGU from '../lib/BufferGeometryUtils.js';
-const U=.25,V='?v=8',PI=Math.PI;
+const U=.25,V='?v=9',PI=Math.PI;
 export function criarMarcos({W,D,man}){
 const A={},{TL,MW,MH,TS,SERRA,DOCK,SEA,DIAG,serraH,roadD,SROAD,SROAD2,LANDM,inBand}=D,{quad,MT,patch,tex,cvt,pick,reg,GLOWT,v2}=W.kit,root=W.root,GL=new GLTFLoader(man),TX=new T.TextureLoader(man);
 let sd=41;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;const MC={};
@@ -31,7 +31,7 @@ W.relevo=(x,y)=>{const u=(x-X0)*2,v=(y-Y0)*2,i=Math.floor(u),j=Math.floor(v);if(
   diffuseColor.rgb*=mix(mix(gr,rk,RM),vec3(.93,.95,1.),sn);`).replace('#include <normal_fragment_maps>',`{vec3 t=(texture2D(uN,vP.xz*.085).xyz*w.y+texture2D(uN,vP.zy*.085).xyz*w.x+texture2D(uN,vP.xy*.085).xyz*w.z)*2.-1.;normal=normalize(normal+(viewMatrix*vec4(t.x,0.,-t.y,0.)).xyz*(.35+.75*RM));}`)};
  const q=new T.Mesh(g,m);q.receiveShadow=true;q.castShadow=true;root.add(q);W.assa(q);A.serra=q}
 /* ================= estradas curvas ================= */
-const asf=new T.MeshStandardMaterial({map:W.M.asf.map,normalMap:W.M.asf.normalMap,roughnessMap:W.M.asf.roughnessMap,vertexColors:true,normalScale:v2(.9)});asf.color.setScalar(1.45);patch(asf,{n:.5,sc:.035});const calc=new T.MeshStandardMaterial({map:W.M.cal.map,normalMap:W.M.cal.normalMap,roughnessMap:W.M.cal.roughnessMap,color:0xe9e4da,vertexColors:true});patch(calc,{n:.35,sc:.06});const tinta=new T.MeshStandardMaterial({color:0xe9e6da,roughness:.7,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),lanc=new T.MeshStandardMaterial({color:0xc9c3b7,roughness:.8});
+const asf=new T.MeshStandardMaterial({map:W.M.asf.map,normalMap:W.M.asf.normalMap,roughnessMap:W.M.asf.roughnessMap,vertexColors:true,normalScale:v2(.9)});asf.color.setScalar(1.45);patch(asf,{n:.5,sc:.035,mol:1});const calc=new T.MeshStandardMaterial({map:W.M.cal.map,normalMap:W.M.cal.normalMap,roughnessMap:W.M.cal.roughnessMap,color:0xe9e4da,vertexColors:true});patch(calc,{n:.35,sc:.06});const tinta=new T.MeshStandardMaterial({color:0xe9e6da,roughness:.7,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),lanc=new T.MeshStandardMaterial({color:0xc9c3b7,roughness:.8});
 /* suaviza os cantos de uma linha quebrada */
 const suave=(L,r=1.9)=>{const o=[L[0]];for(let i=1;i<L.length-1;i++){const [ax,ay]=L[i-1],[bx,by]=L[i],[cx,cy]=L[i+1],d1=Math.hypot(ax-bx,ay-by),d2=Math.hypot(cx-bx,cy-by),k=Math.min(r,d1*.45,d2*.45),p=[bx+(ax-bx)/d1*k,by+(ay-by)/d1*k],q=[bx+(cx-bx)/d2*k,by+(cy-by)/d2*k];for(let t=0;t<=8;t++){const u=t/8,v=1-u;o.push([v*v*p[0]+2*u*v*bx+u*u*q[0],v*v*p[1]+2*u*v*by+u*u*q[1]])}}o.push(L[L.length-1]);const f=[];for(let i=0;i<o.length-1;i++){const [a,b]=o[i],[c,d]=o[i+1],l=Math.hypot(c-a,d-b),n=Math.max(1,Math.ceil(l/.5));for(let t=0;t<n;t++)f.push([a+(c-a)*t/n,b+(d-b)*t/n])}f.push(o[o.length-1]);return f};
 /* fita ao longo de uma linha, entre dois afastamentos laterais (metros) */
