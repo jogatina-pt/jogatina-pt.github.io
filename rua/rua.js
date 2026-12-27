@@ -215,7 +215,7 @@ function lights(){const f=V.set(Math.sin(camA+lk.y),0,Math.cos(camA+lk.y)),e=SUN
  SPOT.position.set(car.x+Math.sin(car.a)*2.3,.75+car.y,car.z+Math.cos(car.a)*2.3);SPOT.target.position.set(car.x+Math.sin(car.a)*16,.1,car.z+Math.cos(car.a)*16);return upd}
 /* ---------- ciclo ---------- */
 let last=0;const FQ={n:0,s:0,w:2};let userQ=0;
-let cpu=0;function frame(t){const t0=performance.now(),ms=t-last;let dt=Math.min(.05,ms/1000||.016);last=t;step(dt);camera(dt);const upd=lights();cam.updateMatrixWorld();if(upd){cull(true);cullT=0;R.shadowMap.needsUpdate=true}else if(--cullT<0){cullT=4;cull()}if(leafM&&leafM.userData.t)leafM.userData.t.value=t/1000;
+let cpu=0;function frame(t){const t0=performance.now(),ms=t-last;let dt=Math.min(.05,ms/1000||.016);last=t;step(dt);camera(dt);const upd=lights();R.info.render.frame++;cam.updateMatrixWorld();if(upd){cull(true);cullT=0;R.shadowMap.needsUpdate=true}else if(--cullT<0){cullT=4;cull()}if(leafM&&leafM.userData.t)leafM.userData.t.value=t/1000;
  if(Q===3)EC.render();else R.render(S,cam);cpu+=performance.now()-t0;$('kmh').firstChild.nodeValue=Math.round(Math.abs(car.v)*3.6);
  if(!document.hidden&&ms<500){if(FQ.w>0)FQ.w-=ms/1000;else{FQ.n++;FQ.s+=ms;if(FQ.s>1500){const f=1000*FQ.n/FQ.s;$('fps').textContent=Math.round(f)+' fps · '+(cpu/FQ.n).toFixed(0)+' ms';cpu=0;FQ.n=0;FQ.s=0;if(f<54){if(PR>PMIN()+.02){PCAP=PR-.05;PR=Math.max(PMIN(),PR*(f<35?.82:.9));size()}else if(f<28&&Q>0&&!userQ)setQ(Q-1)}else if(f>57&&PR<PMAX()-.05&&PR+.1<=PCAP){PR=Math.min(PMAX(),PR+.1);size()}}}}
  requestAnimationFrame(frame)}
