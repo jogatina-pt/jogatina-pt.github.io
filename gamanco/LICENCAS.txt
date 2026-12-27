@@ -1,0 +1,36 @@
+Gamanço! (versão nova) — origem dos materiais
+
+Carro (carro.glb, carro2.glb): "Car Concept", modelo e texturas de Eric Chadwick, (c) 2024 Darmstadt Graphics Group GmbH,
+  licença CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Alterado: simplificado, sem logótipos, matrícula nem parte do interior, e com outras cores.
+  Origem: https://github.com/KhronosGroup/glTF-Sample-Assets (Models/CarConcept)
+Poly Haven (https://polyhaven.com), CC0: asphalt_02, painted_plaster_wall, clay_roof_tiles_02, tree_small_02, street_lamp_02,
+  modular_street_seating, covered_car, planter_box_01 e os céus kloofendal_48d_partly_cloudy_puresky, kloppenheim_06_puresky, qwantani_night_puresky.
+ambientCG (https://ambientcg.com), CC0: PavingStones046, Tiles101, Facade018, Facade020.
+three.js: licença MIT.
+
+ambientCG, CC0: também Grass001.
+Carros de rua (coupe_dengo, hatchback_*, minivan_pudim, wagon_rapadura): "Rally cars low poly 3D models", de kayquer, CC0. Alterados: sem interior e com pintura neutra.
+Mobília e armas: Kenney (https://kenney.nl) e Quaternius (https://quaternius.com), CC0.
+
+Pessoas e animações: Microsoft Rocketbox Avatar Library (https://github.com/microsoft/Microsoft-Rocketbox), licença MIT. Alteradas: simplificadas e comprimidas.
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
