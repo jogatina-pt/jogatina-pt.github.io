@@ -129,7 +129,7 @@ const skyU={t:{value:null},k:{value:1},f:{value:new T.Color},q:{value:new T.Colo
 const SUN=new T.DirectionalLight(0xffffff,5);SUN.castShadow=true;SUN.shadow.camera.near=1;SUN.shadow.camera.far=170;SUN.shadow.radius=1.6;SUN.shadow.bias=-.0004;SUN.shadow.normalBias=.06;S.add(SUN,SUN.target);
 const PM=new T.PMREMGenerator(R);const ENV={},SKY={};
 /* ---------- modelos ---------- */
-const gl=n=>GL.loadAsync('a/'+n+'.glb').then(g=>g.scene);
+const gl=n=>GL.loadAsync('a/'+n+'.glb?v=2').then(g=>g.scene);
 const need=Promise.all([gl('carro'),gl('carro2'),gl('cand'),gl('tapado'),gl('vaso'),gl('banco'),gl('tronco'),fetch('a/copa.json').then(r=>r.json()),TL.loadAsync('a/folhas.webp'),...['dia','tarde','noite'].map(h=>Promise.all([HL.loadAsync('a/env_'+h+'.hdr'),TL.loadAsync('a/ceu_'+h+'.webp')]).then(([e,s])=>{e.mapping=T.EquirectangularReflectionMapping;ENV[h]=PM.fromEquirectangular(e).texture;e.dispose();s.colorSpace=T.SRGBColorSpace;s.wrapS=T.RepeatWrapping;s.generateMipmaps=false;s.minFilter=T.LinearFilter;SKY[h]=s}))]);
 let CAR,WH=[],BRK=[],HEAD=[],LPT=[],GLOW,POOL,CONE,LM,TREES=[],leafM;const NPC=[];
 /* junta um modelo numa malha por material (menos trabalho para a placa gráfica) */
