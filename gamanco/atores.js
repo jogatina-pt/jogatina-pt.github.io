@@ -3,8 +3,8 @@ import * as T from '../lib/three.module.min.js';
 import {GLTFLoader} from '../lib/GLTFLoader.js';
 import {mergeGeometries} from '../lib/BufferGeometryUtils.js';
 import * as SKU from '../lib/SkeletonUtils.js';
-import {interior,carroceria,pintura,roda,rodaLonge,materialRoda,LIBRE,LETRAS} from './carroc.js?v=6';
-const U=.25,V='?v=6';
+import {interior,carroceria,pintura,roda,rodaLonge,materialRoda,LIBRE,LETRAS} from './carroc.js?v=7';
+const U=.25,V='?v=7';
 export function criarAtores({W,man,cam,MODELS,TS}){
 const A={},GL=new GLTFLoader(man),TX=new T.TextureLoader(man),M4=4/TS;
 /* ---------- carros ---------- */
@@ -132,11 +132,16 @@ function mole(g,dt,down){const u=g.userData,N=u.N,m=u.ml||(u.ml=Array.from({leng
  gira(N.Bip01_L_UpperArm,-(.9+.8*m[4]+.7*w2)*k-.2*l);gira(N.Bip01_R_UpperArm,-(.8+.8*m[5]-.7*w)*k-.2*l);gira(N.Bip01_L_Forearm,-(.5+.4*m[6])*k);gira(N.Bip01_R_Forearm,-(.6+.4*m[7])*k);gira(N.Bip01_Spine1,(.12*m[1]+.15*w)*k+.55*l);gira(N.Bip01_Neck,.2*m[2]*k)}
 /* gestos: abrir a porta, partir o vidro, puxar alguém */
 function faz(g,a){const N=g.userData.N;g.updateMatrixWorld(true);g.getWorldQuaternion(qg);const p=a.p,s=Math.sin(Math.min(1,p)*Math.PI),M=a.m||'R',q=M==='L'?1:-1;if(a.k==='abre'){arm(g,N['Bip01_'+M+'_UpperArm'],q*.2,-.62,.75,s);arm(g,N['Bip01_'+M+'_Forearm'],q*.05,-.02,1-.7*p,s)}else if(a.k==='vidro'){torce(N.Bip01_Spine1,-q*.9*(s-.35*Math.sin(p*Math.PI*2)));arm(g,N['Bip01_'+M+'_UpperArm'],q*.75,.05,.65,s);arm(g,N['Bip01_'+M+'_Forearm'],-q*.95,.05,.2,s);gira(N.Bip01_Spine,.12*s)}else if(a.k==='puxa'){const e=Math.min(1,p*3)*Math.min(1,(1-p)*3.5),r=Math.max(0,p-.35)/.65;gira(N.Bip01_Spine1,.42*(1-r)*e-.12*r);torce(N.Bip01_Spine1,q*.9*r*e);for(const t of ['L','R']){const o=t==='L'?1:-1;arm(g,N['Bip01_'+t+'_UpperArm'],o*.12+q*.5*r,-.5+.1*r,.9-.25*r,e);arm(g,N['Bip01_'+t+'_Forearm'],-o*.15+q*.4*r,-.1,1-.45*r,e)}punho(g.userData,.8)}else if(a.k==='saido'){for(const t of ['L','R']){const o=t==='L'?1:-1;arm(g,N['Bip01_'+t+'_UpperArm'],o*.4,.25,.8,s);arm(g,N['Bip01_'+t+'_Forearm'],o*.2,.6,.7,s)}gira(N.Bip01_Spine1,.5*s)}else if(a.k==='empurra'){for(const t of ['L','R']){const o=t==='L'?1:-1;arm(g,N['Bip01_'+t+'_UpperArm'],o*.2,-.15,1,s);arm(g,N['Bip01_'+t+'_Forearm'],-o*.05,.12,1,s)}}}
+/* nadar: crol quando avança, a boiar quando está parado, e mergulho */
+function nadar(g,dt,q){const u=g.userData,N=u.N,k=u.nk=(u.nk||0)+(ss(.35,1.5,u.vs)-(u.nk||0))*Math.min(1,dt*4),f=q.fd||0,t=k*(1.36+.16*f),H=.93,s=Math.sin(t),c=Math.cos(t);u.nf=(u.nf||0)+dt*(1.5+u.vs*2.1);const a=u.nf,hy=(-.62+.05*Math.sin(a*.9))*(1-k)-.16*k-1.5*f;u.o.rotation.set(t,0,Math.sin(a)*.22*k);u.o.position.y=(hy-H*c)*U;u.o.position.z=-H*s*U;g.updateMatrixWorld(true);g.getWorldQuaternion(qg);
+ for(const [L,o,p] of [['L',1,0],['R',-1,Math.PI]]){const b=a+p,cr=k,y1=Math.sin(b),z1=Math.cos(b),pa=-.18+.16*Math.sin(a*1.4+p);arm(g,N['Bip01_'+L+'_UpperArm'],o*(.30*cr+.85*(1-cr)),y1*cr+pa*(1-cr),z1*cr+.45*(1-cr));arm(g,N['Bip01_'+L+'_Forearm'],o*(.02*cr+.35*(1-cr)),Math.sin(b-.55*Math.max(0,y1))*cr+(pa-.05)*(1-cr),Math.cos(b-.55*Math.max(0,y1))*cr+.9*(1-cr));const e=Math.sin(a*3+p);gira(N['Bip01_'+L+'_Thigh'],.24*e*cr-(.45+.35*e)*(1-cr));gira(N['Bip01_'+L+'_Calf'],.18*(1+e)*cr+(.75+.4*e)*(1-cr));gira(N['Bip01_'+L+'_Foot'],.7*cr)}
+ if(u.s)u.s.visible=false;gira(N.Bip01_Neck,-.35*k);gira(N.Bip01_Head,-.4*k);punho(u,.15)}
 A.passo=(g,dt,S,down,opt={})=>{const u=g.userData;if(g.parent&&!u.novo&&!opt.moto&&!(u.jz>0)&&g.scale.x<2){const d=eixo.setFromMatrixPosition(cam.matrixWorld).distanceToSquared(g.position)/(U*U),n=d>32*32?3:d>15*15?2:1;u.dta=(u.dta||0)+dt;if(n>1&&(u.salta=(u.salta||0)+1)%n)return;dt=Math.min(.14,u.dta);u.dta=0}const N=u.N,v=S*4;let k=down?'death':opt.k&&opt.k!=='jump'?opt.k:u.jz>0?'jump':'andar';u.act=k;const soco=k==='jab'||k==='cross',va=u.vs;mexe(u,dt,k,k==='jump'?v*.25:v,k==='andar'&&!opt.mira&&!(u.gd>0)&&!u.ag);
  /* corpo: inclina-se para dentro nas curvas e para a frente a arrancar */{const ry=g.rotation.y,d=u.ryA==null?0:Math.atan2(Math.sin(ry-u.ryA),Math.cos(ry-u.ryA));u.ryA=ry;const h=Math.max(dt,.004),q=Math.min(1,dt*7);u.lz+=((down||ALT[k]?0:Math.max(-.17,Math.min(.17,-d/h*u.vs*.0125)))-u.lz)*q;u.lx2+=((down||ALT[k]?0:Math.max(-.10,Math.min(.13,(u.vs-va)/h*.016)))-u.lx2)*q}
  {const al=u.alto||0;u.dn=down?Math.min(1,u.dn+dt*(al>.05?5:3.6)):Math.max(0,u.dn-dt*1.5);if(down&&al>.12)u.tb=(u.tb||0)+dt*(u.gb||(u.gb=(Math.random()<.5?-1:1)*(3+Math.random()*4)));else if(u.tb){u.tb=Math.atan2(Math.sin(u.tb),Math.cos(u.tb));u.tb*=Math.exp(-dt*9);if(Math.abs(u.tb)<.02){u.tb=0;u.gb=0}}const e=u.dn*u.dn*(3-2*u.dn),t=-e*Math.PI/2+u.lx2+(u.tb||0),H=.93,s=Math.sin(t),c=Math.cos(t);/* roda à volta da bacia */const hy=H*(1-e)+.15*e+(down?al:0);u.o.rotation.set(t,0,u.lz);u.o.position.y=(e>.001?hy-H*c:0)*U;u.o.position.z=(e>.001?-H*s-.8*e*0:0)*U}
  if(u.dn>.01)mole(g,dt,down);if(u.jz!=null&&!down)salto(g,dt);
  if(opt.moto){monta(g,opt.moto,opt.ped||0);return}
+ if(u.nada&&!down){nadar(g,dt,u.nada);return}if(u.s&&!u.s.visible&&u.nk){u.nk=0;u.s.visible=true}
  /* agachar-se para entrar no carro */if(u.ag>0&&!down){const a=u.ag;g.updateMatrixWorld(true);g.getWorldQuaternion(qg);gira(N.Bip01_Spine1||N.Bip01_Spine,.55*a);for(const s of ['L','R']){gira(N['Bip01_'+s+'_Thigh'],-1.15*a);gira(N['Bip01_'+s+'_Calf'],1.5*a);gira(N['Bip01_'+s+'_Foot'],-.35*a)}u.o.position.y-=.36*a*U}
  if(!(u.gd>0)&&!soco)punho(u,opt.mira?.75:down?.2:.22+.4*ss(1.2,3.5,u.vs));
  if(u.ac&&!down)faz(g,u.ac);
