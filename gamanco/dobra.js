@@ -30,10 +30,18 @@ function H0(x,z){let h=1.15*(1+S(.052*x+.6)*S(.048*z+1.9))+.55*(1+S(.031*x-.026*
  if(x<-3)h+=ram(-3,-46,x)*5*(1+.5*S(z*.09));if(z<-3&&x<186)h+=ram(-3,-46,z)*5*(1+.5*S(x*.08))*ram(3,20,dr);return h}
 let HL=null;
 export function H(x,z){if(HL==null)HL=H0(...LAGO);const d=Math.hypot(x-LAGO[0],z-LAGO[1]),h=H0(x,z);return d<20?h+(HL-h)*ram(20,7,d):h}
+/* ---------- mar alto: ilhas fora da quadrícula (têm de ficar para lá de x=282 ou z=258, onde o terreno já segue a direito) ---------- */
+export const ILHAS=[{x:306,y:150,r:15,n:'Ilha das Gaivotas',p:0},{x:64,y:284,r:17,n:'Ilha do Baú',p:1.7},{x:176,y:322,r:13,n:'Ilhéu do Náufrago',p:3.1},{x:330,y:268,r:22,n:'Ilha Grande',p:4.4},{x:-58,y:312,r:13,n:'Ilhéu do Silêncio',p:5.3}],MAR={x0:-140,x1:430,y0:-50,y1:430};
+export const ilha=(x,z)=>{for(const i of ILHAS)if(Math.abs(x-i.x)<i.r+16&&Math.abs(z-i.y)<i.r+16)return i;return null};
+/* distância à margem da ilha: negativa em terra */
+export function ilhaD(x,z){const i=ilha(x,z);if(!i)return 99;const dx=x-i.x,dz=z-i.y,a=Math.atan2(dz,dx);return Math.hypot(dx,dz)-i.r*(1+.11*S(2*a+i.p)+.08*S(3*a+i.p*2.3)+.045*S(5*a-i.p))}
+/* perfil da praia, em metros: do fundo do mar até à areia seca */
+export function ilhaY(d){const P=[[-2,.14],[0,.06],[.62,.03],[1.25,-.12],[2.15,-.4],[4.5,-1.1]];if(d<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(d<=P[i][0]){const[a,p]=P[i-1],[b,q]=P[i];return p+(q-p)*(d-a)/(b-a)}return -1.1}
+const ilhaA=(x,z)=>{const d=ilhaD(x,z);if(d>-2.5)return 0;const i=ilha(x,z);return i.r*.055*ram(0,i.r*.62,-d-2.5)*(1+.18*S(x*.35+i.p)*S(z*.31))};
 /* tabela com a altura, de 2 em 2 quadrados e bem alisada */
 const GX=-54,GZ=-54,GN=168,GM=156;let HG=null;const faz=()=>{let A=new Float32Array(GN*GM);for(let j=0;j<GM;j++)for(let i=0;i<GN;i++)A[j*GN+i]=H(GX+i*2,GZ+j*2);for(let p=0;p<6;p++){const B=new Float32Array(GN*GM),dx=p%2?GN:1;for(let j=0;j<GM;j++)for(let i=0;i<GN;i++){const n=j*GN+i;let s=0,k=0;for(let r=-2;r<=2;r++){const u=p%2?j+r:i+r;if(u<0||u>=(p%2?GM:GN))continue;s+=A[n+r*dx];k++}B[n]=s/k}A=B}HG=A};
 const cu=(a,b,c,d,t)=>{const t2=t*t,t3=t2*t;return(a*(1-3*t+3*t2-t3)+b*(4-6*t2+3*t3)+c*(1+3*t+3*t2-3*t3)+d*t3)/6},cd=(a,b,c,d,t)=>(a*(-1+2*t-t*t)+b*(-4*t+3*t*t)+c*(1+2*t-3*t*t)+d*t*t)/2;
-const L4=[0,0,0,0],D4=[0,0,0,0];export function alt(x,z,q){if(!HG)faz();const u=(x-GX)/2,v=(z-GZ)/2,i=Math.floor(u),j=Math.floor(v);if(i<1||j<1||i>=GN-2||j>=GM-2){if(q){q.H=0;q.hx=q.hz=0}return 0}const f=u-i,g=v-j;for(let k=0;k<4;k++){const n=(j+k-1)*GN+i;L4[k]=cu(HG[n-1],HG[n],HG[n+1],HG[n+2],f);if(q)D4[k]=cd(HG[n-1],HG[n],HG[n+1],HG[n+2],f)}const h=cu(...L4,g);if(q){q.H=h;q.hx=cu(...D4,g)/2;q.hz=cd(...L4,g)/2}return h}
+const L4=[0,0,0,0],D4=[0,0,0,0];export function alt(x,z,q){if(!HG)faz();const u=(x-GX)/2,v=(z-GZ)/2,i=Math.floor(u),j=Math.floor(v);if(i<1||j<1||i>=GN-2||j>=GM-2){const h=ilhaA(x,z);if(q){q.H=h;if(h){q.hx=(ilhaA(x+.2,z)-ilhaA(x-.2,z))*2.5;q.hz=(ilhaA(x,z+.2)-ilhaA(x,z-.2))*2.5}else q.hx=q.hz=0}return h}const f=u-i,g=v-j;for(let k=0;k<4;k++){const n=(j+k-1)*GN+i;L4[k]=cu(HG[n-1],HG[n],HG[n+1],HG[n+2],f);if(q)D4[k]=cd(HG[n-1],HG[n],HG[n+1],HG[n+2],f)}const h=cu(...L4,g);if(q){q.H=h;q.hx=cu(...D4,g)/2;q.hz=cd(...L4,g)/2}return h}
 /* de volta: de um ponto do mapa dobrado para a quadrícula */
 const tq={...o};export function inv(X,Z){let x=X,z=Z;for(let i=0;i<9;i++){F(x,z,tq);x+=(X-tq.X)*.8;z+=(Z-tq.Z)*.8}return[x,z]}
 /* direção: para onde aponta um ângulo depois da dobra */
