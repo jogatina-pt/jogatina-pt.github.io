@@ -3,8 +3,8 @@ import * as T from '../lib/three.module.min.js';
 import {GLTFLoader} from '../lib/GLTFLoader.js';
 import {mergeGeometries} from '../lib/BufferGeometryUtils.js';
 import * as SKU from '../lib/SkeletonUtils.js';
-import {interior,carroceria,pintura,roda,rodaLonge,materialRoda,LIBRE,LETRAS} from './carroc.js?v=9';
-const U=.25,V='?v=9';
+import {interior,carroceria,pintura,roda,rodaLonge,materialRoda,LIBRE,LETRAS} from './carroc.js?v=10';
+const U=.25,V='?v=10';
 export function criarAtores({W,man,cam,MODELS,TS}){
 const A={},GL=new GLTFLoader(man),TX=new T.TextureLoader(man),M4=4/TS;
 /* ---------- carros ---------- */
@@ -54,9 +54,9 @@ A.atualiza=(c,g,dt,eu,noite,sol,T0)=>{const u=g.userData;if(!u.b)return;if(lzN!=
 const LA={};function lado(u,s){const B=CB[u.mk],id=u.mk+s;const g=u.p.geometry,novo=u.p.userData.orig;if(!novo&&LA[id])return LA[id];const [i0,n]=B.nLado,ix=g.index.array,a=i0+(s>0?0:n),p=g.attributes.position,P0=B.porta,mp=new Map,I=[],V=[];for(let t=a;t<a+n;t+=3){const z=[0,1,2].map(k=>p.getZ(ix[t+k]));if(Math.max(...z)<P0[0]-.02||Math.min(...z)>P0[1]+.02)continue;for(let k=0;k<3;k++){const v=ix[t+k];if(!mp.has(v)){mp.set(v,V.length);V.push(v)}I.push(mp.get(v))}}const q=new T.BufferGeometry;let hx=0;for(const v of V)if(Math.abs(p.getZ(v)-P0[1])<.12)hx=Math.max(hx,Math.abs(p.getX(v)));hx=(hx-.05)*s;for(const [k,w] of [['position',3],['normal',3],['uv',2]]){const f=new Float32Array(V.length*w);V.forEach((v,i)=>{for(let j=0;j<w;j++)f[i*w+j]=g.attributes[k].getComponent(v,j)-(k==='position'?(j===0?hx:j===2?P0[1]:0):0)});q.setAttribute(k,new T.BufferAttribute(f,w))}q.setIndex(I);const o={g:q,h:new T.Vector3(hx,0,P0[1])};if(!novo)LA[id]=o;return o}
 const DM=new T.MeshStandardMaterial({color:0x101114,roughness:.95,side:1}),INT={};
 function abrePorta(c,u,dt){const s=c.ps||1,al=c.pa||0;u.po=(u.po||0)+Math.max(-dt*3.4,Math.min(dt*4.2,al-(u.po||0)));const v=u.po;
- if(u.con){if(!u.A1)return;const k=s;if(!u.dO||u.dO.s!==s){if(u.dO)tiraPorta(u);let a=HERO.abre('L');if(a.lado!==k)a=HERO.abre('R');const cp=new T.Group,pt=new T.Group;u.malhas(a.corpo,cp);u.malhas(a.porta,pt);pt.position.copy(a.h);u.A1.o.add(cp,pt);u.dO={s,con:1,cp,pt};u.id=null;A.pinta(c,u.g)}u.A1.bd.visible=v<=0;u.dO.cp.visible=u.dO.pt.visible=v>0;u.dO.pt.rotation.y=s*v*1.12;if(v<=0&&!al){tiraPorta(u);u.po=0}return}
+ if(u.con){if(!u.A1)return;const k=s;if(!u.dO||u.dO.s!==s){if(u.dO)tiraPorta(u);let a=HERO.abre('L');if(a.lado!==k)a=HERO.abre('R');const cp=new T.Group,pt=new T.Group;u.malhas(a.corpo,cp);u.malhas(a.porta,pt);pt.position.copy(a.h);u.A1.o.add(cp,pt);u.dO={s,con:1,cp,pt};u.id=null;A.pinta(c,u.g)}u.A1.bd.visible=v<=0;u.dO.cp.visible=u.dO.pt.visible=v>0;u.dO.pt.rotation.y=-s*v*1.12;if(v<=0&&!al){tiraPorta(u);u.po=0}return}
  const B=CB[u.mk];if(!B||!B.porta)return;if(!u.dO||u.dO.s!==s){if(u.dO)tiraPorta(u);const P0=B.porta,l=lado(u,s),mk=q=>{const m=W.brilha(pintura(T,B,u.pc[0],u.pc[1],q),1.15);luzes.push(m);m.uD.value.set(P0[0],P0[1],P0[2],s);return m},mb=mk(0),mp=mk(1);mp.uH.value.copy(l.h);const pt=new T.Mesh(l.g,mp);pt.position.copy(l.h);pt.receiveShadow=true;const pai=u.p.parent,it=INT[u.mk]||(INT[u.mk]=[mergeGeometries(interior(T,B).map(plain)),plain(B.gl).scale(.955,.975,.97)]),i1=new T.Mesh(it[0],fundo),i2=new T.Mesh(it[1],DM);pai.add(pt,i1,i2);u.dO={s,mb,mp,pt,x:[pt,i1,i2]};u.p.material=mb}
- u.dO.pt.rotation.y=s*v*1.12;if(v<=0&&!al){tiraPorta(u);u.po=0}}
+ u.dO.pt.rotation.y=-s*v*1.12;if(v<=0&&!al){tiraPorta(u);u.po=0}}
 function tiraPorta(u){const d=u.dO;if(!d)return;u.dO=null;if(d.con){u.A1.o.remove(d.cp,d.pt);u.A1.bd.visible=true;const S=new Set;for(const g of [d.cp,d.pt])g.traverse(m=>S.add(m));u.pm=u.pm.filter(([q])=>!S.has(q));return}for(const m of d.x)m.parent&&m.parent.remove(m);u.p.material=u.pB;for(const m of [d.mb,d.mp]){const i=luzes.indexOf(m);if(i>=0)luzes.splice(i,1);const j=W.shiny.findIndex(q=>q[0]===m);if(j>=0)W.shiny.splice(j,1);m.dispose()}luzes.n=-1}
 /* amolgadelas: a chapa afunda onde bateu (cada carro fica com a sua cópia da forma) */
 const hs=(x,y,z)=>.5+.28*Math.sin(x*11.3+y*7.7+z*3.1)+.22*Math.sin(z*13.1-y*9.7+x*4.3);
