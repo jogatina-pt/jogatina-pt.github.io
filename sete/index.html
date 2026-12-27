@@ -889,17 +889,21 @@ const bot=i=>G.seats[i].kind==="bot";
 const fora=i=>G.seats[i].kind==="remote"&&G.seats[i].online===false;
 function novaMao(){
   G.hand++;G.phase="bet";G.bets=G.seats.map(()=>0);G.cards=G.seats.map(()=>[]);G.st=G.seats.map(()=>"");G.res=null;G.turn=-1;G.deck=baralho();G.rev=G.seats.map(()=>false);
+  /* a 1.ª carta sai antes das apostas: cada um vê a sua e só depois decide quanto aposta */
+  G.seats.forEach((s,i)=>{G.cards[i]=[G.deck.pop()]});
   G.deadline=Date.now()+TT(25000);broadcast();
-  G.seats.forEach((s,i)=>{if(i!==G.bank&&(bot(i)||fora(i)))setTimeout(()=>{if(G&&G.phase==="bet"&&!G.bets[i])apostar(i,bot(i)?APOSTAS[Math.floor(Math.random()*3)]:1)},TT(900+Math.random()*1800))});
+  G.seats.forEach((s,i)=>{if(i!==G.bank&&(bot(i)||fora(i)))setTimeout(()=>{if(G&&G.phase==="bet"&&!G.bets[i])apostar(i,bot(i)?botAposta(i):1)},TT(900+Math.random()*1800))});
   T(25000,()=>{G.seats.forEach((s,i)=>{if(i!==G.bank&&!G.bets[i])G.bets[i]=1});distribuir()});
 }
+/* o computador aposta conforme a carta que tem: 7, 6 e figuras são boas; 3, 4 e 5 são más */
+function botAposta(i){const c=G.cards[i][0],q=is2p(c)?3:c.r===7?2.4:c.r===6||isFig(c)?1.6:c.r<=2?1.1:.5;
+  return APOSTAS[Math.max(0,Math.min(3,Math.round(q+(Math.random()-.5)*1.6)))]}
 function apostar(i,v){if(G.phase!=="bet"||i===G.bank||G.bets[i])return;if(!APOSTAS.includes(v))return;G.bets[i]=v;
   if(G.seats.every((s,j)=>j===G.bank||G.bets[j]))distribuir();else broadcast()}
 const ordem=()=>{const n=G.seats.length,o=[];for(let k=1;k<n;k++)o.push((G.bank+k)%n);return o};
 function distribuir(){
   G.phase="play";
-  G.seats.forEach((s,i)=>{G.cards[i]=[G.deck.pop()]});
-  /* quem recebe o 2 de paus logo à primeira fica com 7 e meio */
+  /* apostas fechadas: quem tem o 2 de paus à primeira mostra-o agora (antes disso ninguém pode saber) */
   G.seats.forEach((s,i)=>{if(is2p(G.cards[i][0])){G.st[i]="7m";G.rev[i]=true}});
   proximo();
 }
@@ -1060,9 +1064,9 @@ function render(v){
         ${!me.pub?'<p class="hid">🤫 A carta tracejada só tu a vês.</p>':""}`;
     }
     if(v.phase==="bet"){
-      if(souBanca){setTask(waitFor(v.players.filter((p,j)=>j!==v.bank&&!p.bet).map(p=>p.name)),"wait");h+=`<p class="note">És a banca: não apostas, jogas contra todos.</p>`}
+      if(souBanca){setTask(waitFor(v.players.filter((p,j)=>j!==v.bank&&!p.bet).map(p=>p.name)),"wait");h+=`<p class="note">És a banca: não apostas, jogas contra todos. Eles também já viram a carta deles.</p>`}
       else if(me.bet){setTask(waitFor(v.players.filter((p,j)=>j!==v.bank&&!p.bet&&j!==v.me).map(p=>p.name)),"wait")}
-      else{setTask("🪙 Quanto apostas nesta mão?","do");h+=`<div class="bets">${APOSTAS.map(a=>`<button class="chip" data-bet="${a}" type="button">${a}</button>`).join("")}</div>`}
+      else{setTask(is2p(me.cards[0])?"🎉 2 de paus à primeira: tens 7 e meio! Quanto apostas?":"🪙 Já viste a tua carta: quanto apostas?","do");h+=`<div class="bets">${APOSTAS.map(a=>`<button class="chip" data-bet="${a}" type="button">${a}</button>`).join("")}</div>`}
     }else if(v.phase==="play"||v.phase==="bank"){
       const minhaVez=v.turn===v.me;
       if(minhaVez){setTask(v.phase==="bank"?"🏦 És a banca: pede cartas ou fica":"🃏 A tua vez: pedes carta ou ficas?","do");
@@ -1086,7 +1090,7 @@ $("eu").addEventListener("click",e=>{const b=e.target.closest("[data-s],[data-be
 const RULES=`<ul>
   <li>Joga-se com <b>40 cartas</b> (sem 8, 9 e 10). Do Ás ao 7, cada carta vale o seu número; <b>Valete, Dama e Rei valem meio</b>.</li>
   <li>O objetivo é chegar o mais perto possível de <b>7 e meio</b> sem passar. Toda a gente joga contra a <b>banca</b> 🏦.</li>
-  <li>No início de cada mão escolhes quanto apostas. Recebes uma carta escondida, que só tu vês.</li>
+  <li>No início de cada mão recebes uma carta escondida, que só tu vês. <b>Só depois de a veres é que escolhes quanto apostas.</b></li>
   <li>Na tua vez, <b>pedes carta</b> (sai virada para cima, todos a veem) ou <b>ficas</b>. Se passares de 7 e meio, <b>rebentas</b> e perdes logo a aposta.</li>
   <li>A banca joga no fim, já a ver as cartas viradas dos outros. Quem ficar mais perto do que a banca ganha o que apostou; quem ficar pior perde. Se a banca rebentar, ganham todos os que não rebentaram.</li>
   <li><b>2 de paus:</b> se for a tua primeira carta, tens logo <b>7 e meio</b>. Se sair depois, vale <b>2 ou meio</b>, o que for melhor para ti.</li>
