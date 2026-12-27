@@ -1491,7 +1491,7 @@ function impacto(c,px,py,nx,ny,o={}){const rx=px-c.x,ry=py-c.y,w=c.w||0,vn=(c.vx
   /* atrito ao longo da superfície */const tx=-ny,ty=nx,vt=c.vx*tx+c.vy*ty,f=Math.min(Math.abs(vt),-vn*.22*mo)*Math.sign(vt);c.vx-=f*tx;c.vy-=f*ty;return -vn}
 /* estragos: vida do carro, chapa amolgada, sons, faíscas e o condutor a sofrer */
 function estraga(c,imp,px,py,nx,ny,o={}){if(imp<22)return;const eu=c===P.car,ca=Math.cos(c.a),sa=Math.sin(c.a),X=px-c.x,Y=py-c.y,lz=(X*ca+Y*sa)*M4,lx=(X*sa-Y*ca)*M4,ln=(nx*ca+ny*sa),lt=(nx*sa-ny*ca);if(perto(c,500)&&T-(c.sT||-9)>.09){c.sT=T;(o.som&&SOM[o.som]||SOM.choque)(imp);if(o.som)SOM.choque(imp*.4)}
-  if(imp>55){c.hp-=(imp-40)*(eu?.05:.045)*(o.k||1);if(perto(c,600)){faisca(px,py,Math.min(14,imp/22|0),c.vx,c.vy);if(!MODELS[c.m].moto&&!MODELS[c.m].boat){c.dn=c.dn||[];const d=Math.min(.30,(imp-40)/760)*(o.k||1);if(d>.02&&c.dn.length<14&&T-(c.dT||-9)>.12){c.dT=T;c.dn.push([lx,lz,lt,ln,d])}if(imp>170)estilhaco(px,py,14)}}}
+  if(imp>55){c.hp-=(imp-40)*(eu?(MISSION?.028:.045):.045)*(o.k||1);if(perto(c,600)){faisca(px,py,Math.min(14,imp/22|0),c.vx,c.vy);if(!MODELS[c.m].moto&&!MODELS[c.m].boat){c.dn=c.dn||[];const d=Math.min(.30,(imp-40)/760)*(o.k||1);if(d>.02&&c.dn.length<14&&T-(c.dT||-9)>.12){c.dT=T;c.dn.push([lx,lz,lt,ln,d])}if(imp>170)estilhaco(px,py,14)}}}
   if(eu){shake(Math.min(.8,imp/330));fxBuzz(Math.min(60,imp/5|0));const frente=ln<-.6;if(MODELS[c.m].moto){if(imp>150)cuspido(c,imp)}else if(frente&&imp>(MISSION?350:295)&&Math.random()<.7)cuspido(c,imp);else if(imp>190)hurt((imp-150)*.05)}
   else if(c.drv&&imp>45&&(o.eu||P.car&&dist(P.car,c)<70)){if(c.lane){c.lane=null;c.ai="loose"}c.susto=(imp>110||c.hp<60?1:2);c.stopT=imp>110?1.1:1.7}
 }
