@@ -6,7 +6,7 @@ self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C
 self.addEventListener("activate",e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==C)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener("fetch",e=>{
   const r=e.request;if(r.method!=="GET")return;
-  const u=new URL(r.url);if(u.origin!==location.origin)return;
+  const u=new URL(r.url);if(u.origin!==location.origin||u.pathname.endsWith(".m4a"))return;
   /* páginas: pede sempre a versão nova ao servidor (sem usar a cópia do navegador), para as atualizações chegarem logo */
   const req=r.mode==="navigate"?new Request(r.url,{cache:"no-cache",credentials:"same-origin"}):r;
   e.respondWith(fetch(req).then(res=>{if(res.ok&&res.type==="basic"){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res})

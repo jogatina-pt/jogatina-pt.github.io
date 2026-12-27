@@ -16,6 +16,8 @@ Serra e praia, Poly Haven, CC0: rock_face_03, forrest_ground_01, aerial_beach_01
 Motas, bicicletas, barcos, roda gigante, carrosséis, gruas, farol, torre e navio: feitos para o jogo.
 Armas na mão: Quaternius (https://quaternius.com), CC0.
 
+Música da rádio (pasta r), CC0, cortada e com o volume igualado: HoliznaCC0 (City In The Rearview, Opinions, Windows Down, So Broke, Happy Dance, Love Love Love, Back In The 80s, Night Life, 50 Over The Speed Limit, We Used To Dance, Fires Uptown, Make Funk, Make Money, Eat) e Ragnar Random (Rock City Ransom, Downtown Destruction, Hammer of the Berserker, Cheap Speed Think Fast, Anarchy in the Toadstool Kingdom, Groovy Goblins) e Technomania101, todas do OpenGameArt; Funkeriffic, Sunday Dub, Sunny Rasta, Be Jammin, Pina Colada, BeBop for Joey, Bass Meant Jazz, Compy Jazz e A Good Bass for Gambling, do FreePD.
+
 Pessoas e animações: Microsoft Rocketbox Avatar Library (https://github.com/microsoft/Microsoft-Rocketbox), licença MIT. Alteradas: simplificadas e comprimidas.
 MIT License
 
