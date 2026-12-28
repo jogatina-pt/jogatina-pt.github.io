@@ -10,5 +10,6 @@ self.addEventListener("fetch",e=>{
   /* páginas: pede sempre a versão nova ao servidor (sem usar a cópia do navegador), para as atualizações chegarem logo */
   const req=r.mode==="navigate"?new Request(r.url,{cache:"no-cache",credentials:"same-origin"}):r;
   e.respondWith(fetch(req).then(res=>{if(res.ok&&res.type==="basic"){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res})
-    .catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||(r.mode==="navigate"?caches.match("./"):Response.error()))));
+    /* sem internet: primeiro a mesma versão do ficheiro; para código (.js) nunca serve uma versão diferente, que misturava jogos antigos com novos */
+    .catch(()=>caches.match(r).then(m=>m||(/\.js$/.test(u.pathname)&&u.search?Response.error():caches.match(r,{ignoreSearch:true}))).then(m=>m||(r.mode==="navigate"?caches.match("./"):Response.error()))));
 });

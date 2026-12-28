@@ -2,7 +2,7 @@
 import * as T from '../lib/three.module.min.js';
 import {GLTFLoader} from '../lib/GLTFLoader.js';
 import * as BGU from '../lib/BufferGeometryUtils.js';
-const U=.25,V='?v=33',PI=Math.PI;
+const U=.25,V='?v=34',PI=Math.PI;
 export function criarMarcos({W,D,man}){
 const A={},{TL,MW,MH,TS,SERRA,DOCK,SEA,DIAG,serraH,roadD,SROAD,SROAD2,LANDM,inBand}=D,{quad,MT,patch,tex,cvt,pick,reg,GLOWT,v2}=W.kit,root=W.root,GL=new GLTFLoader(man),TX=new T.TextureLoader(man);
 let sd=41;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;const MC={};
