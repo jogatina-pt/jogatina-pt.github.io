@@ -3,8 +3,8 @@ import * as T from '../lib/three.module.min.js';
 import {GLTFLoader} from '../lib/GLTFLoader.js';
 import {mergeGeometries} from '../lib/BufferGeometryUtils.js';
 import * as SKU from '../lib/SkeletonUtils.js';
-import {interior,carroceria,pintura,roda,rodaLonge,materialRoda,LIBRE,LETRAS} from './carroc.js?v=14';
-const U=.25,V='?v=14';
+import {interior,carroceria,pintura,roda,rodaLonge,materialRoda,LIBRE,LETRAS} from './carroc.js?v=15';
+const U=.25,V='?v=15';
 export function criarAtores({W,man,cam,MODELS,TS}){
 const A={},GL=new GLTFLoader(man),TX=new T.TextureLoader(man),M4=4/TS;
 /* ---------- carros ---------- */
@@ -115,7 +115,7 @@ function torce(b,a){if(!b)return;qa.setFromAxisAngle(UP,a);b.getWorldQuaternion(
 /* fecha a mão: 0 aberta, 1 punho (parte sempre da pose de repouso, para não acumular) */
 const EZ=new T.Vector3(0,0,1);function punho(u,w){if(Math.abs((u.pu??-1)-w)<.03)return;u.pu=w;if(!u.dd){u.dd=[];for(const n in u.N){const m=n.match(/^Bip01_([LR])_Finger([0-4])(\d?)$/);if(m)u.dd.push([u.N[n],u.N[n].quaternion.clone(),m[2]==='0'?.35:m[3]?1.35:1.2])}}for(const [b,q0,k] of u.dd)b.quaternion.copy(q0).multiply(qa.setFromAxisAngle(EZ,k*w))}
 /* salto: impulso, pernas encolhidas no ar e joelhos a amortecer na queda */
-function salto(g,dt){const u=g.userData,N=u.N,z=u.jz||0;if(u.dn>.01)return;if(z>0){u.jt=(u.jt||0)+dt;u.jh=z/1.08;u.jr=u.jv==null||u.jv>=0;u.queda=0}else if(u.jt){u.jt=0;u.queda=.24}if(u.queda>0)u.queda-=dt;const ar=Math.min(1,Math.max(0,(u.jt||0)/.1)),q=u.queda>0?Math.sin(Math.min(1,(.24-u.queda)/.24)*Math.PI)*(u.sp>.35?.5:1):0;u.sj=(u.sj||0)+((z>0?1:0)-(u.sj||0))*Math.min(1,dt*20);const k=u.sj;if(k<.02&&q<.02){u.o.position.y=u.dn*.13*U;if(u.s)u.s.scale.set(.95*U,1,.95*U);return}
+function salto(g,dt){const u=g.userData,N=u.N,z=u.jz||0;if(u.dn>.01)return;if(z>0){u.jt=(u.jt||0)+dt;u.jh=Math.min(1.05,z/1.08);u.jr=u.jv==null||u.jv>=0;u.queda=0}else if(u.jt){u.jt=0;u.queda=.24}if(u.queda>0)u.queda-=dt;const ar=Math.min(1,Math.max(0,(u.jt||0)/.1)),q=u.queda>0?Math.sin(Math.min(1,(.24-u.queda)/.24)*Math.PI)*(u.sp>.35?.5:1):0;u.sj=(u.sj||0)+((z>0?1:0)-(u.sj||0))*Math.min(1,dt*20);const k=u.sj;if(k<.02&&q<.02){u.o.position.y=u.dn*.13*U;if(u.s)u.s.scale.set(.95*U,1,.95*U);return}
  g.updateMatrixWorld(true);g.getWorldQuaternion(qg);const h=u.jh||0,co=u.sp>.35?1:.45,sb=u.jr?1:0;
  gira(N.Bip01_Spine1||N.Bip01_Spine,.12+.1*co,k);gira(N.Bip01_L_Thigh,-(.35+.75*h*co+.25*h),k);gira(N.Bip01_L_Calf,.45+.95*h,k);gira(N.Bip01_L_Foot,.35,k);gira(N.Bip01_R_Thigh,.1+.35*co*h-.45*h*(1-co),k);gira(N.Bip01_R_Calf,.35+.9*h,k);gira(N.Bip01_R_Foot,.45,k);gira(N.Bip01_L_UpperArm,.35*co-.55*h*(1-co)*sb,k);gira(N.Bip01_R_UpperArm,-(.22+.30*h),k);gira(N.Bip01_L_Forearm,-.55,k);gira(N.Bip01_R_Forearm,-.95,k);
  if(q>.02){gira(N.Bip01_Spine1||N.Bip01_Spine,.22,q);for(const s of ['L','R']){gira(N['Bip01_'+s+'_Thigh'],-.62,q);gira(N['Bip01_'+s+'_Calf'],1.12,q);gira(N['Bip01_'+s+'_Foot'],-.5,q)}}
@@ -147,6 +147,8 @@ function faz(g,a){const N=g.userData.N;g.updateMatrixWorld(true);g.getWorldQuate
  else if(a.k==='recarrega'){const e=Math.min(1,p*6)*Math.min(1,(1-p)*6),b=Math.sin(p*Math.PI*3);arm(g,N.Bip01_R_UpperArm,-.12,-.5,.75,e);arm(g,N.Bip01_R_Forearm,.2,.25,1,e);arm(g,N.Bip01_L_UpperArm,.1,-.65,.6+.2*b,e);arm(g,N.Bip01_L_Forearm,-.42,.2+.45*b,.8,e);gira(N.Bip01_Neck,.25*e)}
  else if(a.k==='fuma'){const e=p<.35?p/.35:p<1.2?1:p<1.7?1-(p-1.2)/.5:0,k=e*e*(3-2*e);arm(g,N.Bip01_R_UpperArm,-.16,-.9+.28*k,.18+.5*k,.9);arm(g,N.Bip01_R_Forearm,.12+.3*k,-.45+1.35*k,.8-.35*k,.9)}
  else if(a.k==='guarda'){arm(g,N.Bip01_R_UpperArm,-.12,-.8,.42,1);arm(g,N.Bip01_R_Forearm,.03,.75,.62,1);punho(g.userData,.85)}
+ else if(a.k==='trepa'){const f=p*Math.PI*2/.32;for(const t of ['L','R']){const o=t==='L'?1:-1,v=Math.sin(f+(o>0?0:Math.PI));arm(g,N['Bip01_'+t+'_UpperArm'],o*.16,.28+.52*v,.72,1);arm(g,N['Bip01_'+t+'_Forearm'],-o*.06,.80+.12*v,.52,1);gira(N['Bip01_'+t+'_Thigh'],-(.82-.42*v));gira(N['Bip01_'+t+'_Calf'],1.25-.42*v);gira(N['Bip01_'+t+'_Foot'],-.15)}gira(N.Bip01_Neck,-.2);punho(g.userData,.85)}
+ else if(a.k==='agarra'){const e=Math.min(1,p*5),b=ss(.32,.72,p),h=ss(.80,1,p),w=e*(1-h);for(const t of ['L','R']){const o=t==='L'?1:-1;arm(g,N['Bip01_'+t+'_UpperArm'],o*.2,.72-1.4*b,.62-.12*b,w);arm(g,N['Bip01_'+t+'_Forearm'],-o*.05,.95-1.25*b,.34+.36*b,w)}const k=Math.sin(Math.min(1,Math.max(0,(p-.25)/.7))*Math.PI);gira(N.Bip01_Spine,.38*k);gira(N.Bip01_L_Thigh,-1.45*k);gira(N.Bip01_L_Calf,1.55*k);gira(N.Bip01_R_Thigh,-.35*k);gira(N.Bip01_R_Calf,.75*k);punho(g.userData,.5)}
  else if(a.k==='empurra'){for(const t of ['L','R']){const o=t==='L'?1:-1;arm(g,N['Bip01_'+t+'_UpperArm'],o*.2,-.15,1,s);arm(g,N['Bip01_'+t+'_Forearm'],-o*.05,.12,1,s)}}}
 /* nadar: crol quando avança, a boiar quando está parado, e mergulho */
 function nadar(g,dt,q){const u=g.userData,N=u.N,k=u.nk=(u.nk||0)+(ss(.35,1.5,u.vs)-(u.nk||0))*Math.min(1,dt*4),f=q.fd||0,t=k*(1.36+.16*f),H=.93,s=Math.sin(t),c=Math.cos(t);u.nf=(u.nf||0)+dt*(1.5+u.vs*2.1);const a=u.nf,hy=(-.62+.05*Math.sin(a*.9))*(1-k)-.16*k-1.5*f;u.o.rotation.set(t,0,Math.sin(a)*.22*k);u.o.position.y=(hy-H*c)*U;u.o.position.z=-H*s*U;g.updateMatrixWorld(true);g.getWorldQuaternion(qg);

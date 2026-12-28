@@ -4,8 +4,8 @@ import * as T from '../lib/three.module.min.js';
 import {GLTFLoader} from '../lib/GLTFLoader.js';
 import {mergeGeometries} from '../lib/BufferGeometryUtils.js';
 import {RGBELoader} from '../lib/post/RGBELoader.js';
-import {F as DF,alt,rapido,mat,rioD,rioX,rioY,ponte,RCOL,PONTES,ROT,rotD,ILHAS,MAR,ilha,ilhaD,ilhaY,ESTR,PISTA,CASAST,estD,pistaD,casaD} from './dobra.js?v=14';
-const U=.25,V='?v=14';
+import {F as DF,alt,rapido,mat,rioD,rioX,rioY,ponte,RCOL,PONTES,ROT,rotD,ILHAS,MAR,ilha,ilhaD,ilhaY,ESTR,PISTA,CASAST,estD,pistaD,casaD} from './dobra.js?v=15';
+const U=.25,V='?v=15';
 /* sombras com 6 amostras */
 {const k='shadowmap_pars_fragment',c=T.ShaderChunk[k],a=c.indexOf('#if defined( SHADOWMAP_TYPE_PCF )'),b=c.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )');if(a>0&&b>a&&!c.includes('mat2 rm'))T.ShaderChunk[k]=c.slice(0,a)+`#if defined( SHADOWMAP_TYPE_PCF )
  vec2 ts=shadowRadius/shadowMapSize;
@@ -232,7 +232,10 @@ function comPeca(d){const x=d.x*M4,z=d.y*M4;if(d.k==='bus'){const a=d.a;return p
  if(d.k==='canopy'){decor(d);for(const [u,v] of [[.1,.2],[.9,.2],[.1,.8],[.9,.8]])OBS.push({x:x+d.w*M4*u,z:z+d.h*M4*v,t:'fixo',r:.18});return}const f=FEITIO[d.k];if(!f)return decor(d);const o={...f,x:x+(f.ox||0),z};if(d.k==='container'&&d.a){o.hx=f.hz;o.hz=f.hx}if(d.k==='umbrella'&&d.x>=194*TS)o.r=.12;peca(o,()=>decor(d))}
 /* passa para o mapa dobrado tudo o que foi construído desde a última vez. Os edifícios ficam nivelados pela altura do seu ponto (ANC); o resto segue o chão */
 let ANC=null;const RQ=new Float64Array(6),MQ=new T.Matrix4;
-function dobrar(){const h0=ANC?alt(ANC[0],ANC[1]):null,q=RQ;for(const n in B){const b=B[n],p=b.p,N=b.n,L=p.length,ch=n==='pool';for(let i=b.w||0;i<L;i+=3){rapido(p[i]*U,p[i+2]*U,q);p[i]=q[0]*4;p[i+1]=p[i+1]*q[2]+(h0==null||ch?q[5]:h0)*4;p[i+2]=q[1]*4;const a=N[i],c=N[i+2];N[i]=a*q[3]-c*q[4];N[i+2]=a*q[4]+c*q[3]}b.w=L}
+/* mapa de alturas dos telhados (meio metro por quadradinho), feito das peças dos prédios antes de as dobrar às ruas */
+const TT=new Int16Array(MW*8*MH*8);W.teto=(px,py)=>{const i=Math.floor(px/TS*8),j=Math.floor(py/TS*8);if(i<0||j<0||i>=MW*8||j>=MH*8)return 0;const v=TT[j*MW*8+i];return v?(v/100-.15)/4:0};
+function altTelhado(){for(const n in B){if(n==='pool'||n==='grd'||n==='vid'||n==='sg')continue;const b=B[n],p=b.p,N=b.n;for(let q=(b.w||0);q+11<p.length;q+=12){const ny=N[q+1];if(ny<.4)continue;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y1=-9;for(let k=0;k<4;k++){const x=p[q+k*3],y=p[q+k*3+1],z=p[q+k*3+2];if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z;if(y>y1)y1=y}if(y1<2.4||(x1-x0)*(z1-z0)<.2)continue;const nx=N[q],nz=N[q+2],X=p[q],Y=p[q+1],Z=p[q+2];const i0=Math.max(0,Math.floor(x0*2)),i1=Math.min(MW*8-1,Math.ceil(x1*2)-1),j0=Math.max(0,Math.floor(z0*2)),j1=Math.min(MH*8-1,Math.ceil(z1*2)-1);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=Math.max(x0,Math.min(x1,(i+.5)/2)),z=Math.max(z0,Math.min(z1,(j+.5)/2)),h=Math.round((Y-(nx*(x-X)+nz*(z-Z))/ny)*100),o=j*MW*8+i;if(h>TT[o])TT[o]=Math.min(32000,h)}}}}
+function dobrar(){altTelhado();const h0=ANC?alt(ANC[0],ANC[1]):null,q=RQ;for(const n in B){const b=B[n],p=b.p,N=b.n,L=p.length,ch=n==='pool';for(let i=b.w||0;i<L;i+=3){rapido(p[i]*U,p[i+2]*U,q);p[i]=q[0]*4;p[i+1]=p[i+1]*q[2]+(h0==null||ch?q[5]:h0)*4;p[i+2]=q[1]*4;const a=N[i],c=N[i+2];N[i]=a*q[3]-c*q[4];N[i+2]=a*q[4]+c*q[3]}b.w=L}
  const w=IT.w||(IT.w={});for(const n of ['cand','vaso','banco','arv','pin','ped']){const L=IT[n];for(let i=w[n]||0;i<L.length;i++){const m=Array.isArray(L[i])?L[i][0]:L[i],e=m.elements;mat(e[12]*U,e[14]*U,4,0,0,MQ,h0);if(n==='arv'||n==='pin'){MQ.elements[1]=MQ.elements[9]=0;MQ.elements[13]=(h0??alt(e[12]*U,e[14]*U))*4}m.premultiply(MQ)}w[n]=L.length}
  for(let i=w.luz||0;i<IT.luz.length;i++){const v=IT.luz[i];rapido(v.x*U,v.z*U,q);v.set(q[0]*4,v.y*q[2]+(h0??q[5])*4,q[1]*4)}w.luz=IT.luz.length;ANC=null}
 /* objetos soltos do cenário: ficam no seu sítio, já dobrados */
