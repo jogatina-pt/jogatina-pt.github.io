@@ -1,8 +1,8 @@
 /* Gamanço! — interiores. Aqui 1 unidade = 1 metro; o eixo y do mapa da sala é o z. Cada sala só é carregada quando é precisa. */
 import * as T from '../lib/three.module.min.js';
 import {GLTFLoader} from '../lib/GLTFLoader.js';
-import {fachada} from './fundo.js?v=17';
-const V='?v=17',PI=Math.PI;
+import {fachada} from './fundo.js?v=18';
+const V='?v=18',PI=Math.PI;
 export function criarInteriores({W,AT,SALAS,R,cam}){
 const I={},GL=new GLTFLoader,TL=new T.TextureLoader,AN=Math.min(8,R.capabilities.getMaxAnisotropy()),MC={},TC={},MM={};
 /* ---------- materiais ---------- */
@@ -67,12 +67,15 @@ I.salas={};
 const TXS=['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap','alphaMap'],USO=[];
 I.usa=k=>{const i=USO.indexOf(k);if(i>=0)USO.splice(i,1);USO.push(k)};
 const recursos=(sc,S)=>{sc.traverse(o=>{if(o.isSkinnedMesh||!o.geometry||!o.material)return;S.add(o.geometry);for(const m of [].concat(o.material)){S.add(m);for(const t of TXS)if(m[t])S.add(m[t])}});return S};
-I.poda=(max,fica)=>{for(const k in SALAS)if(SALAS[k].carga&&!I.salas[k])return;/* há uma sala a carregar */const L=USO.filter(k=>I.salas[k]);while(L.length>max){const k=L.find(q=>q!==fica);if(!k)return;L.splice(L.indexOf(k),1);const C=I.salas[k],vivo=new Set([I.fundo,I.passeio,I.canto,I.canto.map,I.dia,I.noite,FG]);for(const q of L)recursos(I.salas[q].sc,vivo);const mod=new Set(L.flatMap(q=>SALAS[q].mod));
- for(const n of SALAS[k].mod)if(!mod.has(n)&&MM[n]&&MM[n].o){for(const x of recursos(MM[n].o,new Set)){x.dispose();const b=x.isTexture&&x.source&&x.source.data;if(b&&b.close)b.close()}delete MM[n]}
+I.poda=(max,fica)=>{for(const k in SALAS)if(SALAS[k].carga&&!I.salas[k])return;/* há uma sala a carregar */while(TRZ.length>2){const i=TRZ.findIndex(q=>q!==fica);if(i<0)break;const k=TRZ.splice(i,1)[0];SALAS[k].tz=0;soltaMod(k,new Set([...USO.filter(q=>I.salas[q]),...TRZ].flatMap(q=>SALAS[q].mod)))}const L=USO.filter(k=>I.salas[k]);while(L.length>max){const k=L.find(q=>q!==fica);if(!k)return;L.splice(L.indexOf(k),1);const C=I.salas[k],vivo=new Set([I.fundo,I.passeio,I.canto,I.canto.map,I.dia,I.noite,FG]);for(const q of L)recursos(I.salas[q].sc,vivo);const mod=new Set([...L,...TRZ].flatMap(q=>SALAS[q].mod));soltaMod(k,mod);
  if(I.tira)I.tira(C);C.sc.traverse(o=>{if(o.isLight&&o.dispose)o.dispose()});
- const fora=recursos(C.sc,new Set);for(const x of fora)if(!vivo.has(x))x.dispose();for(const Q of [MC,TC])for(const id in Q)if(fora.has(Q[id])&&!vivo.has(Q[id]))delete Q[id];
+ /* os materiais ficam: deitá-los fora obrigava a compilar tudo outra vez da próxima vez que passasses à porta */const fora=recursos(C.sc,new Set);for(const x of fora)if(!vivo.has(x)&&!x.isMaterial)x.dispose();for(const Q of [MC,TC])for(const id in Q)if(fora.has(Q[id])&&!vivo.has(Q[id]))delete Q[id];
  delete I.salas[k];SALAS[k].carga=null;USO.splice(USO.indexOf(k),1)}};
+/* na rua só se vão buscar os modelos da porta mais próxima, um de cada vez e com folga: montar a sala fica para quando se entra, atrás do ecrã de espera */
+const TRZ=[],pausa=ms=>new Promise(r=>setTimeout(r,ms));let fila=Promise.resolve();
+I.traz=k=>{const S=SALAS[k];if(!S||S.carga||S.tz)return;S.tz=1;TRZ.push(k);fila=fila.then(async()=>{I.trz={a:1};for(const n of S.mod){if(S.carga||!S.tz)return;if(!MM[n]){await modelo(n).catch(()=>{delete MM[n]});await pausa(160)}}}).then(()=>{I.trz={a:0}})};
+const soltaMod=(k,usados)=>{for(const n of SALAS[k].mod)if(!usados.has(n)&&MM[n]&&MM[n].o){for(const x of recursos(MM[n].o,new Set)){if(!x.isMaterial)x.dispose();const b=x.isTexture&&x.source&&x.source.data;if(b&&b.close)b.close()}delete MM[n]}};
 /* pede o que a sala precisa; I.salas[k] fica pronta quando tudo chegou */
-I.pre=k=>{const S=SALAS[k];if(!S)return Promise.resolve();if(S.carga)return S.carga;return S.carga=(async()=>{WAIT=[];const w0=WAIT;await Promise.all(S.mod.map(modelo));LISTA[k]=1;const C=sala(k);await Promise.all(w0);C.novo=1;I.hora(C,W.noite||0,0);if(R.compileAsync&&cam)await R.compileAsync(C.sc,cam).catch(()=>{});C.novo=1;I.salas[k]=C;I.usa(k);return C})().catch(e=>{S.carga=null;console.error('sala',k,e);throw e})};
+I.pre=k=>{const S=SALAS[k];if(!S)return Promise.resolve();if(S.carga)return S.carga;return S.carga=(async()=>{WAIT=[];const w0=WAIT;await Promise.all(S.mod.map(modelo));{const i=TRZ.indexOf(k);if(i>=0)TRZ.splice(i,1);S.tz=0}await pausa(50);LISTA[k]=1;const C=sala(k);await Promise.all(w0);C.novo=1;I.hora(C,W.noite||0,0);if(R.compileAsync&&cam)await R.compileAsync(C.sc,cam).catch(()=>{});C.novo=1;I.salas[k]=C;I.usa(k);return C})().catch(e=>{S.carga=null;console.error('sala',k,e);throw e})};
 const K=I.K={mat,cor,metal,luz,vidro,espelho,xadrez,cv,rbg,bxg,MC,T,W,AT,PI};
 return I}
