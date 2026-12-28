@@ -35,6 +35,7 @@ function campoH(x,z){if(x>=0&&x<226&&z>=8)return 0;const d=-terraD(x,z);if(d<=0)
  let h=n*(1.5+1.5*S(.058*x+.6)*S(.049*z+1.2)+.8*S(.103*x-.061*z+2.1)+.35*S(.21*x+.17*z));h+=n*1.5*ram(-44,-86,z);/* sobe para o interior */
  const am=Math.atan2(z-MONTE.z,x-MONTE.x),m=Math.hypot(x-MONTE.x,z-MONTE.z)/MONTE.r/monR(am);if(m<1.25){const a=am,t=Math.max(0,1-m),e=MONTE.h*(.18*t+.82*Math.pow(t,1.28));h=h*ram(.55,1.1,m)+e*(1+.12*S(5*a+m*4)*4*t*(1-t)+.05*S(11*a-m*9)*4*t*(1-t));const rr=Math.hypot(x-MONTE.x,z-MONTE.z);if(rr<12)h+=(MONTE.h*.93-h)*ram(12,6.6,rr)}
  if(x>226)h+=1.1*ram(226,240,x)*(1+S(.09*z+x*.05))*ram(70,40,z);
+ if(x>104&&x<156&&z>-44&&z<2){const u=(x-130)/11,v=(z+18)/7.5;h+=6.4*Math.exp(-u*u*u*u-v*v)*ram(1,-5,z)}
  h*=ram(0,15,d)*ram(2,18,dr);if(dl<16){const v=ram(16,2,dl)*ram(-59.5,-65,z);h+=(NLAGO-h)*v}return h}
 let HL=null;
 export function H(x,z){if(HL==null)HL=H0(...LAGO);const d=Math.hypot(x-LAGO[0],z-LAGO[1]),h=H0(x,z);return d<20?h+(HL-h)*ram(20,7,d):h}
@@ -66,7 +67,7 @@ export const CASAS=[[34,-70,3,3,'casa',0],[38.5,-70.4,3,3,'casa',0],[43,-70.2,3,
 /* parques de estacionamento em asfalto: x0,y0,x1,y1 */
 export const LOTES=[[23,-16,29,-8],[188,-29,194,-20]],loteEm=(x,z)=>LOTES.some(l=>x>=l[0]&&x<l[2]&&z>=l[1]&&z<l[3]);
 /* terrenos cultivados: [centro x, centro y, largura, fundura, ângulo, tipo] */
-export const CAMPOS=[[2,-14,16,14,.05,'trigo'],[43,-12,14,13,-.05,'milho'],[60,-14,14,15,.05,'vinha'],[55,-42,11,10,.15,'lavra'],[4,-46,17,14,.12,'vinha'],[3,-64,18,11,-.1,'trigo'],[28,-40,12,13,-.25,'lavra'],[104,-12,1,1,0,'lavra'],[126,-10,17,12,.04,'trigo'],[160,-14,16,15,-.04,'milho'],[163,-42,14,9,.05,'lavra'],[132,-46,9,10,.1,'vinha'],[176,-34,11,14,.1,'trigo'],[178,-12,10,14,0,'vinha'],[70,-80,24,9,.05,'trigo'],[148,-80,18,11,-.05,'lavra']].filter(c=>c[2]>2);
+export const CAMPOS=[[2,-14,16,14,.05,'trigo'],[43,-12,14,13,-.05,'milho'],[60,-14,14,15,.05,'vinha'],[55,-42,11,10,.15,'lavra'],[4,-46,17,14,.12,'vinha'],[3,-64,18,11,-.1,'trigo'],[28,-40,12,13,-.25,'lavra'],[104,-12,1,1,0,'lavra'],[160,-14,16,15,-.04,'milho'],[163,-42,14,9,.05,'lavra'],[132,-46,9,10,.1,'vinha'],[176,-34,11,14,.1,'trigo'],[178,-12,10,14,0,'vinha'],[70,-80,24,9,.05,'trigo'],[148,-80,18,11,-.05,'lavra']].filter(c=>c[2]>2);
 export const campoEm=(x,z)=>{for(const c of CAMPOS){const u=x-c[0],v=z-c[1],a=C(c[4]),b=S(c[4]),p=u*a+v*b,q=-u*b+v*a;if(Math.abs(p)<c[2]/2&&Math.abs(q)<c[3]/2)return c}return null};
 /* contornos (sentido qualquer) */
 const POLIS=[{n:'Campos do Norte',v:[[-8,190],[-11,164],[-8,140],[-12,116],[-9,92],[-13,66],[-9,40],[-12,18],[-18,0],[-32,-14],[-39,-40],[-31,-68],[-9,-89],[24,-99],[60,-96],[92,-105],[126,-99],[160,-107],[198,-113],[234,-109],[264,-93],[282,-64],[286,-32],[278,-2],[264,24],[252,46],[243,60],[232,68],[216,66],[202,64],[202,190]]}];
@@ -91,6 +92,11 @@ export const pistaD=(x,z)=>retD(x,z,...PISTA),casaD=(x,z)=>{let b=99;for(const c
 /* tipo de chão fora da quadrícula: 0 estrada, 2 casa, 4 mar, 6 pista, 8 areia, 12 terra batida */
 export function terraT(x,z){if(estD(x,z)<0)return 0;const d=ilhaD(x,z);if(d>1.2)return 4;const k=ilK;if(k.des){if(pistaD(x,z)<0)return 6;if(casaD(x,z)<0)return 2;if(d<-7)return 12}if(k.terra&&d<-2.6){if(z>-60&&z<0&&x>70&&x<160&&rioD(x,z)<0)return 4;if(lagoD(x,z)<0)return 4;if(casaD(x,z)<0)return 2;if(loteEm(x,z))return 6;if(trilhoD(x,z)<0)return 12;if(Math.hypot(x-MONTE.x,z-MONTE.z)<MONTE.cume)return 6;return 3}return 8}
 export{MONTE};
+/* letras grandes na colina a norte: posição da letra n */
+export const LETRAS={rot:0,p:n=>[130+(n-3)*1.74,-11.2]};
+/* bairros da cidade, por quarteirão: cada um tem o seu estilo (ver bairros.js) */
+export const zonaB=(i,j)=>i<0||j<0||i>12||j>13?'':i>=4&&i<=5&&j>=6&&j<=7?'antigo':j===0||i<=1&&j<=2||i>=9&&j===1?'rico':i>=5&&i<=8&&j<=4||i===4&&j===3?'centro':i>=6&&i<=10&&j>=9?'ind':j>=10&&i<=5?'sul':i>=10?'praia':j===4||j===5?'avenida':'baixa';
+export const zonaC=(x,z)=>x<0||z<0||x>=186||z>=186?'':zonaB(Math.floor((x-2)/14)<0?0:Math.min(12,Math.floor((x-2)/14)),Math.floor((z-2)/14)<0?0:Math.min(12,Math.floor((z-2)/14)));
 /* perfil da praia, em metros: do fundo do mar até à areia seca */
 export function ilhaY(d){const P=[[-2,.14],[0,.06],[.62,.03],[1.25,-.12],[2.15,-.4],[4.5,-1.1]];if(d<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(d<=P[i][0]){const[a,p]=P[i-1],[b,q]=P[i];return p+(q-p)*(d-a)/(b-a)}return -1.1}
 const ilhaA0=(x,z)=>{const d=ilhaD(x,z);if(d>-2.5)return 0;const i=ilK;if(i.des){const m=ram(1,9,estD(x,z))*ram(1,10,pistaD(x,z))*ram(1,8,casaD(x,z)),b=ram(3,16,-d-2.5);return .8*ram(0,18,-d-2.5)+m*b*(1.5*Math.pow(.5+.5*S(x*.19+1.5*S(z*.11))*S(z*.16+.7),1.6)+3.6*Math.pow(Math.max(0,S(x*.071+2.1)*S(z*.083+.4)),4))}return i.r*.055*ram(0,i.r*.62,-d-2.5)*(1+.18*S(x*.35+i.p)*S(z*.31))};
