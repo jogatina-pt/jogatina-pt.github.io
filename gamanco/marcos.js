@@ -2,7 +2,7 @@
 import * as T from '../lib/three.module.min.js';
 import {GLTFLoader} from '../lib/GLTFLoader.js';
 import * as BGU from '../lib/BufferGeometryUtils.js';
-const U=.25,V='?v=18',PI=Math.PI;
+const U=.25,V='?v=19',PI=Math.PI;
 export function criarMarcos({W,D,man}){
 const A={},{TL,MW,MH,TS,SERRA,DOCK,SEA,DIAG,serraH,roadD,SROAD,SROAD2,LANDM,inBand}=D,{quad,MT,patch,tex,cvt,pick,reg,GLOWT,v2}=W.kit,root=W.root,GL=new GLTFLoader(man),TX=new T.TextureLoader(man);
 let sd=41;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;const MC={};
@@ -17,7 +17,7 @@ const arr=(w,h,d,r,n=4)=>{const g=new T.BoxGeometry(w,h,d,n,n,n),p=g.attributes.
 const molda=(g,f)=>{const p=g.attributes.position,v=new T.Vector3;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);f(v);p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g};
 /* ================= relevo da serra ================= */
 const X0=193.5,Y0=-3,NX=(MW+7-X0)*2,NY=(SERRA+4-Y0)*2,HM=new Float32Array((NX+1)*(NY+1));{const f=(x,y)=>Math.sin(x*2.1+Math.sin(y*1.3)*1.2)*Math.cos(y*1.9+Math.sin(x*.8))*.5+Math.sin(x*4.3+y*2.7)*Math.sin(y*4.9-x*1.7)*.28+Math.sin(x*8.3-y*6.1)*Math.cos(y*9.1+x*3.3)*.14;
- for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const x=X0+i*.5,y=Y0+j*.5,h=serraH(x,Math.max(0,y)),a=Math.max(0,Math.min(1,(h-1)/2.5));HM[j*(NX+1)+i]=h+a*f(x,y)*(.35+Math.min(1.5,h*.09))}}
+ for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const x=X0+i*.5,y=Y0+j*.5,h=serraH(x,Math.max(0,y)),a=Math.max(0,Math.min(1,(h-1)/2.5));HM[j*(NX+1)+i]=h+a*f(x,y)*(.32+Math.min(.62,h*.05))}}
 W.relevo=(x,y)=>{const u=(x-X0)*2,v=(y-Y0)*2,i=Math.floor(u),j=Math.floor(v);if(i<0||j<0||i>=NX||j>=NY)return -1;const a=u-i,b=v-j,o=j*(NX+1)+i;return(HM[o]*(1-a)+HM[o+1]*a)*(1-b)+(HM[o+NX+1]*(1-a)+HM[o+NX+2]*a)*b};
 {const g=new T.BufferGeometry,P=new Float32Array(HM.length*3),I=[];for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const o=j*(NX+1)+i;P.set([(X0+i*.5)*4,(HM[o]-.85)*4,(Y0+j*.5)*4],o*3)}for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const o=j*(NX+1)+i,q=o+NX+1;if(Math.max(HM[o],HM[o+1],HM[q],HM[q+1])<.8)continue;(i+j)%2?I.push(o,q,o+1,o+1,q,q+1):I.push(o,q,q+1,o,q+1,o+1)}
  g.setAttribute('position',new T.BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
@@ -124,7 +124,7 @@ A.pronto=Promise.all([W.ready,TX.loadAsync('t/pinho.webp'+V),GL.loadAsync('t/ped
  {/* ponta */for(let b=0;b<3;b++){const a=b/3*PI,o=P.length/3,w=.32,l=1.7;for(const [x,y,u,q] of [[-w,H-1.25,0,0],[w,H-1.25,1,0],[w,H-1.25+l,1,1],[-w,H-1.25+l,0,1]]){P.push(Math.cos(a)*x,y,Math.sin(a)*x);N.push(Math.cos(a)*x,1,Math.sin(a)*x);Q.push(u,q);C.push(1,1,1)}I.push(o,o+1,o+2,o,o+2,o+3)}}
  const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('uv',new T.Float32BufferAttribute(Q,2));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);const im=new T.InstancedMesh(g,m,420);im.setColorAt(0,new T.Color(1,1,1));im.castShadow=true;im.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:tp,alphaTest:.36});reg([im],'pin',420,300,9);
  const tg=new T.CylinderGeometry(.035,.2,H,7).translate(0,H/2,0),tr=new T.InstancedMesh(tg,cor('#5b4636',.95),300);tr.castShadow=true;reg([tr],'pin',300,130,9);
- const ps=W.flat(gp.scene).map(([ge,mm])=>{mm.metalness=0;mm.metalnessMap=null;mm.roughness=1;const i=new T.InstancedMesh(ge,mm,200);i.castShadow=true;return i});reg(ps,'ped',200,120,3)});
+ const ps=W.flat(gp.scene).map(([ge,mm])=>{mm.metalness=0;mm.metalnessMap=null;mm.roughness=1;mm.color.setRGB(1.1,.98,1.02);const i=new T.InstancedMesh(ge,mm,200);i.castShadow=true;return i});reg(ps,'ped',200,120,3)});
 /* a cada imagem */
 A.quadro=(t,noite,px,pz)=>{const perto=(x,z,d)=>Math.hypot(x*4-px*4,z*4-pz*4)<d;for(const f of A.mar)f(t,noite);for(const m of A.luzes||[])m.opacity=noite*.95;A.esp.forEach((q,k)=>{const f=(t*.11+k*.5)%1,s=Math.sin(f*PI);q.position.x=-s*4.4;q.position.y=-.31+s*.17;q.material.opacity=Math.pow(s,.8)*.85;q.material.color.setScalar(.95-.72*noite)});A.serra.visible=pz<SERRA+75&&px>MW-120};
 return A}

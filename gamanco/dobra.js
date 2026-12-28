@@ -12,7 +12,9 @@ export const ponte=z=>{for(const j of PONTES)if(z>=j*PIT&&z<j*PIT+4)return j;ret
 /* ---------- dobra ---------- */
 const ON=[[0,4.9,.064,.0571,4.5489],[1,4.4,.0645,.0556,1.5049],[0,1.6,-.036,.052,2.1],[1,1.6,.050,-.036,2.45]],A1=-.0002,A2=.0008,B1=-.000002,B2=-.0000035;
 const o={X:0,Z:0,a:1,b:0,c:0,d:1,s:1,t:0,H:0,hx:0,hz:0};
-export function F(x0,z0,q=o){/* fora destes limites o terreno segue a direito */const x=x0<-24?-24:x0>240?240:x0,z=z0<-24?-24:z0>214?214:z0;let X=x0,Z=z0,a=0,b=0,c=0,d=0;
+/* limite suave: fora da cidade a dobra vai parando aos poucos (sem quebra nas ruas e nas casas) */
+const lim=(v,a,b,c,d)=>{if(v>=b&&v<=c){SV=1;return v}let u;if(v<b){u=(v-a)/(b-a);if(u<=0){SV=0;return(a+b)/2}SV=u*u*(3-2*u);return(a+b)/2+(b-a)*u*u*u*(1-u/2)}u=(d-v)/(d-c);if(u<=0){SV=0;return(c+d)/2}SV=u*u*(3-2*u);return(c+d)/2-(d-c)*u*u*u*(1-u/2)};let SV=1;
+export function F(x0,z0,q=o){/* fora destes limites o terreno segue a direito */const x=lim(x0,-46,-2,228,252),sx=SV,z=lim(z0,-46,-2,200,228),sz=SV;let X=x0,Z=z0,a=0,b=0,c=0,d=0;
  /* ondas em diagonal: as ruas vão ondulando sem os cruzamentos se deformarem muito */
  for(const [w,k,kx,kz,f] of ON){const u=kx*x+kz*z+f,q1=k*S(u),q2=k*C(u);if(w){Z+=q1;c+=kx*q2;d+=kz*q2}else{X+=q1;a+=kx*q2;b+=kz*q2}}
  /* curva larga: a cidade abre em leque (mantém os ângulos) */
@@ -20,41 +22,90 @@ export function F(x0,z0,q=o){/* fora destes limites o terreno segue a direito */
  /* costa: praia com enseadas e cais em arco */
  if(x>196){const r=ram(196,232,x),w=5*S(.056*z+1.2);X+=w*r;a+=w*dram(196,232,x);b+=5*.056*C(.056*z+1.2)*r}
  if(z>150){const r=ram(150,196,z),w=5*S(.05*x+.5);Z+=w*r;d+=w*dram(150,196,z);c+=5*.05*C(.05*x+.5)*r}
- if(x!==x0)a=c=0;if(z!==z0)b=d=0;a+=1;d+=1;
+ a*=sx;c*=sx;b*=sz;d*=sz;a+=1;d+=1;
  q.X=X;q.Z=Z;q.a=a;q.b=b;q.c=c;q.d=d;q.s=Math.sqrt(Math.max(.2,a*d-b*c));q.t=Math.atan2(c-b,a+d);return q}
 /* ---------- colinas (em quadrados) ---------- */
 const LAGO=[12,96.5];
 function H0(x,z){let h=1.15*(1+S(.052*x+.6)*S(.048*z+1.9))+.55*(1+S(.031*x-.026*z+2.4));
  const cid=ram(188,150,x)*ram(180,140,z);/* baixa para a autoestrada, a praia e o cais */
  const dr=Math.max(0,rioD(x,z));h*=cid*ram(2.5,40,dr);
- if(x<-3)h+=ram(-3,-46,x)*5*(1+.5*S(z*.09));if(z<-3&&x<186)h+=ram(-3,-46,z)*5*(1+.5*S(x*.08))*ram(3,20,dr);return h}
+ return h}
+/* relevo das terras novas, somado ao da cidade depois de alisado */
+function campoH(x,z){if(x>=0&&x<226&&z>=8)return 0;const d=-terraD(x,z);if(d<=0)return 0;const n=ram(4,-30,z),dr=z>-60?Math.max(0,rioD(x,z)):99,dl=lagoD(x,z);
+ let h=n*(1.5+1.5*S(.058*x+.6)*S(.049*z+1.2)+.8*S(.103*x-.061*z+2.1)+.35*S(.21*x+.17*z));h+=n*1.5*ram(-44,-86,z);/* sobe para o interior */
+ const am=Math.atan2(z-MONTE.z,x-MONTE.x),m=Math.hypot(x-MONTE.x,z-MONTE.z)/MONTE.r/monR(am);if(m<1.25){const a=am,t=Math.max(0,1-m),e=MONTE.h*(.18*t+.82*Math.pow(t,1.28));h=h*ram(.55,1.1,m)+e*(1+.12*S(5*a+m*4)*4*t*(1-t)+.05*S(11*a-m*9)*4*t*(1-t));const rr=Math.hypot(x-MONTE.x,z-MONTE.z);if(rr<12)h+=(MONTE.h*.93-h)*ram(12,6.6,rr)}
+ if(x>226)h+=1.1*ram(226,240,x)*(1+S(.09*z+x*.05))*ram(70,40,z);
+ h*=ram(0,15,d)*ram(2,18,dr);if(dl<16){const v=ram(16,2,dl)*ram(-59.5,-65,z);h+=(NLAGO-h)*v}return h}
 let HL=null;
 export function H(x,z){if(HL==null)HL=H0(...LAGO);const d=Math.hypot(x-LAGO[0],z-LAGO[1]),h=H0(x,z);return d<20?h+(HL-h)*ram(20,7,d):h}
 /* ---------- mar alto: ilhas fora da quadrícula (têm de ficar para lá de x=282 ou z=258, onde o terreno já segue a direito) ---------- */
-export const ILHAS=[{x:300,y:38,r:14,n:'Ilha das Gaivotas',p:0},{x:64,y:284,r:17,n:'Ilha do Baú',p:1.7},{x:176,y:322,r:13,n:'Ilhéu do Náufrago',p:3.1},{x:330,y:268,r:22,n:'Ilha Grande',p:4.4},{x:-58,y:312,r:13,n:'Ilhéu do Silêncio',p:5.3},{x:372,y:112,r:64,n:'Terra Quente',p:2.2,des:1}],MAR={x0:-140,x1:490,y0:-50,y1:430};
+export const ILHAS=[{x:300,y:38,r:14,n:'Ilha das Gaivotas',p:0},{x:64,y:284,r:17,n:'Ilha do Baú',p:1.7},{x:176,y:322,r:13,n:'Ilhéu do Náufrago',p:3.1},{x:330,y:268,r:22,n:'Ilha Grande',p:4.4},{x:-58,y:312,r:13,n:'Ilhéu do Silêncio',p:5.3},{x:372,y:112,r:64,n:'Terra Quente',p:2.2,des:1}],MAR={x0:-240,x1:490,y0:-220,y1:430};
+
+/* ================= terras novas (fora da quadrícula): campo e serra a norte, costa a oeste =================
+   Tudo em quadrados do mapa. Os contornos, as estradas e o relevo estão aqui; o desenho está em campo.js */
+const MONTE={x:236,z:-46,r:47,h:21,cume:5};
+/* o monte não é redondo: lóbulos e cristas */const monR=a=>1+.13*C(2*a-.7)+.07*C(3*a+1.1);
+/* suaviza uma linha de pontos (Catmull-Rom) */
+const curva=(P,e=2.4)=>{const o=[P[0]];for(let i=0;i<P.length-1;i++){const a=P[i-1]||P[i],b=P[i],c=P[i+1],d=P[i+2]||c,n=Math.max(1,Math.round(Math.hypot(c[0]-b[0],c[1]-b[1])/e));for(let k=1;k<=n;k++){const t=k/n,t2=t*t,t3=t2*t;o.push([0,1].map(j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t2+(3*b[j]-a[j]-3*c[j]+d[j])*t3)))}}return o};
+const subida=curva([[165,44],[143,40.5],[120,38],[98,35.5],[76,34],[54,33.5],[32,32.5],[10,31.5],[-14,31],[-36,30],[-52,28.6],[-62,26],[-60,23],[-46,21.6],[-24,20.8],[0,20],[24,19.4],[48,18.8],[72,18.4],[96,18],[120,17.4],[144,16.6],[166,15.8],[186,14.4],[196,12],[188,9.8],[166,9.2],[138,8.8],[108,8.2],[76,7],[40,5.4],[10,3.4]].map(([g,q])=>{const a=g*Math.PI/180;return[MONTE.x+C(a)*q*monR(a),MONTE.z+S(a)*q*monR(a)]}));
+/* w = meia largura; terra:1 = caminho de terra batida */
+export const VIAS=[
+ {n:'Estrada Nacional',w:1.75,p:curva([[30,.6],[30,-9],[26,-22],[15,-38],[20,-55],[40,-64],[62,-62],[84,-66],[112,-66],[132,-64],[148,-57],[166,-60],[183,-52],[190,-37],[189.5,-18],[189.5,.6]])},
+ {n:'Estrada da Ribeira',w:1.6,p:curva([[86,.6],[84,-14],[74,-30],[63,-45],[62,-62]])},
+ {n:'Estrada do Vale',w:1.6,p:curva([[142,.6],[144,-15],[136,-34],[148,-57]])},
+ {n:'Subida do Monte Bravo',w:1.6,p:[[190,-37],...subida]},
+ {n:'Caminho do Moinho',w:.95,terra:1,p:curva([[26,-22],[8,-27],[-12,-34],[-23,-54],[-12,-74],[14,-83],[40,-80],[40,-64]])},
+ {n:'Caminho da Azenha',w:.9,terra:1,p:curva([[74,-30],[90,-22],[97,-38],[92,-54],[84,-66]])},
+ {n:'Caminho das Vinhas',w:.9,terra:1,p:curva([[136,-34],[122,-24],[119,-42],[124,-54],[132,-64]])},
+ {n:'Trilho da Serra',w:.95,terra:1,p:curva([[166,-60],[170,-80],[192,-93],[216,-97],[240,-93],[254,-82],[256,-66]])}];
+/* casas soltas e aldeias: [x,y,largura,fundura,tipo,rumo]  tipo: casa, igreja, celeiro, tasca, moinho, silo, bomba, motel */
+export const CASAS=[[34,-70,3,3,'casa',0],[38.5,-70.4,3,3,'casa',0],[43,-70.2,3,3,'casa',0],[52,-69.4,3,3,'casa',0],[56.5,-68.6,3,3,'casa',0],[33,-60,3,3,'casa',2],[43.5,-59.6,3,3,'casa',2],[53.5,-58.4,3,3,'casa',2],[47,-73.5,3,5,'igreja',0],[48,-59,4,3,'tasca',2],
+ [154,-65.6,3,3,'casa',0],[158.5,-66.4,3,3,'casa',0],[172,-64.4,3,3,'casa',0],[156,-55,3,3,'casa',2],[161,-54.6,3,3,'casa',2],[171,-54,3,3,'casa',2],[166,-51,3,3,'casa',2],[176,-59.4,3,3,'casa',0],
+ [48,-32,6,4,'celeiro',1],[45,-26,3,3,'casa',1],[43.4,-32,1.6,1.6,'silo',0],[43.4,-30,1.6,1.6,'silo',0],[152,-36,6,4,'celeiro',3],[159,-36,3,3,'casa',2],[160,-31.6,1.6,1.6,'silo',0],
+ [-20,-44,2,2,'moinho',0],[-17,-63,2,2,'moinho',0],[2,-80,2,2,'moinho',0],[100.2,-30,4,3,'azenha',3],[18,-14,5,4,'motel',1],[194,-26,5,3,'bomba',3]];
+/* parques de estacionamento em asfalto: x0,y0,x1,y1 */
+export const LOTES=[[23,-16,29,-8],[188,-29,194,-20]],loteEm=(x,z)=>LOTES.some(l=>x>=l[0]&&x<l[2]&&z>=l[1]&&z<l[3]);
+/* terrenos cultivados: [centro x, centro y, largura, fundura, ângulo, tipo] */
+export const CAMPOS=[[2,-14,16,14,.05,'trigo'],[43,-12,14,13,-.05,'milho'],[60,-14,14,15,.05,'vinha'],[55,-42,11,10,.15,'lavra'],[4,-46,17,14,.12,'vinha'],[3,-64,18,11,-.1,'trigo'],[28,-40,12,13,-.25,'lavra'],[104,-12,1,1,0,'lavra'],[126,-10,17,12,.04,'trigo'],[160,-14,16,15,-.04,'milho'],[163,-42,14,9,.05,'lavra'],[132,-46,9,10,.1,'vinha'],[176,-34,11,14,.1,'trigo'],[178,-12,10,14,0,'vinha'],[70,-80,24,9,.05,'trigo'],[148,-80,18,11,-.05,'lavra']].filter(c=>c[2]>2);
+export const campoEm=(x,z)=>{for(const c of CAMPOS){const u=x-c[0],v=z-c[1],a=C(c[4]),b=S(c[4]),p=u*a+v*b,q=-u*b+v*a;if(Math.abs(p)<c[2]/2&&Math.abs(q)<c[3]/2)return c}return null};
+/* contornos (sentido qualquer) */
+const POLIS=[{n:'Campos do Norte',v:[[-8,190],[-11,164],[-8,140],[-12,116],[-9,92],[-13,66],[-9,40],[-12,18],[-18,0],[-32,-14],[-39,-40],[-31,-68],[-9,-89],[24,-99],[60,-96],[92,-105],[126,-99],[160,-107],[198,-113],[234,-109],[264,-93],[282,-64],[286,-32],[278,-2],[264,24],[252,46],[243,60],[232,68],[216,66],[202,64],[202,190]]}];
+const TX0=-200,TZ0=-190,TNX=251,TNZ=196;let TS_=null;const fazT=()=>{TS_=new Float32Array(TNX*TNZ);const E=[];for(const q of POLIS)for(let i=0;i<q.v.length;i++){const a=q.v[i],b=q.v[(i+1)%q.v.length];E.push([a[0],a[1],b[0],b[1],q])}for(let j=0;j<TNZ;j++)for(let i=0;i<TNX;i++){const x=TX0+i*2,z=TZ0+j*2;let b=1e9;for(const e of E){const u=e[2]-e[0],v=e[3]-e[1],t=Math.max(0,Math.min(1,((x-e[0])*u+(z-e[1])*v)/(u*u+v*v))),p=x-e[0]-u*t,q=z-e[1]-v*t,d=p*p+q*q;if(d<b)b=d}let dentro=0;for(const q of POLIS){let k=0;const V=q.v;for(let a=0,c=V.length-1;a<V.length;c=a++)if(V[a][1]>z!==V[c][1]>z&&x<(V[c][0]-V[a][0])*(z-V[a][1])/(V[c][1]-V[a][1])+V[a][0])k^=1;if(k)dentro=1}b=Math.sqrt(b);TS_[j*TNX+i]=dentro?-b:b}};
+/* distância à costa das terras novas: negativa em terra */
+export function terraD(x,z){const u=(x-TX0)/2,v=(z-TZ0)/2,i=Math.floor(u),j=Math.floor(v);if(i<0||j<0||i>=TNX-1||j>=TNZ-1)return 99;if(!TS_)fazT();const n=j*TNX+i,f=u-i,g=v-j,d=(TS_[n]*(1-f)+TS_[n+1]*f)*(1-g)+(TS_[n+TNX]*(1-f)+TS_[n+TNX+1]*f)*g;return Math.abs(d)<14?d+1.3*S(x*.21+z*.13)*S(z*.17-x*.09+1):d}
+const TERRA={x:90,y:-40,r:9,p:0,n:'Campos do Norte',terra:1};
+/* albufeira e barragem */
+export const NLAGO=2.3,lagoD=(x,z)=>{const u=(x-112)/29,v=(z+80)/11.5,q=Math.hypot(u,v)||1e-6,a=Math.atan2(v,u);return Math.max((q-1-.07*S(3*a+1)-.05*S(5*a))*Math.min(29,11.5/Math.max(.4,Math.abs(S(a)))),-z-0>0?z+68.4:9)};
 const ilD=(i,x,z)=>{const dx=x-i.x,dz=z-i.y,a=Math.atan2(dz,dx);return Math.hypot(dx,dz)-i.r*(1+(i.des?.6:1)*(.11*S(2*a+i.p)+.08*S(3*a+i.p*2.3)+.045*S(5*a-i.p)))};
 let ilK=null;/* distância à margem da ilha mais próxima: negativa em terra */
-export function ilhaD(x,z){let b=99;ilK=null;for(const i of ILHAS)if(Math.abs(x-i.x)<i.r*1.12+14&&Math.abs(z-i.y)<i.r*1.12+14){const d=ilD(i,x,z);if(d<b){b=d;ilK=i}}return b}
+export function ilhaD(x,z){let b=99;ilK=null;for(const i of ILHAS)if(Math.abs(x-i.x)<i.r*1.12+14&&Math.abs(z-i.y)<i.r*1.12+14){const d=ilD(i,x,z);if(d<b){b=d;ilK=i}}if(x<300&&z<205){const d=terraD(x,z);if(d<b){b=d;ilK=TERRA}}return b}
 export const ilha=(x,z)=>{ilhaD(x,z);return ilK};
 /* ---------- Terra Quente: estrada sobre o mar, estradas do deserto, pista de aviação e casas ---------- */
 const VOLTA=[[340,143],[332,128],[334,108],[343,88],[362,74],[386,72],[406,84],[414,104],[410,126],[396,142],[374,150],[352,149],[340,143]];
 export const ESTR=[{w:2,p:[[226,184],[286,184],[299,181],[311,172],[322,160],[332,150],[340,143]]},{w:1.8,p:VOLTA},{w:1.5,p:[[334,112],[350,112],[356,112]]},{w:1.4,p:[[362,74],[366,88],[364,100]]}],PISTA=[356,103,404,110],CASAST=[[345,96,4,3],[350,92,4,3],[356,88,3,3],[370,80,4,3],[376,79,3,3],[383,79,4,3],[371,87,4,3],[358,96,8,5]];
-export function estD(x,z){if(x<224||x>420)return 99;let b=99;for(const e of ESTR)for(let i=1;i<e.p.length;i++){const[a,c]=e.p[i-1],[f,g]=e.p[i],u=f-a,v=g-c,t=Math.max(0,Math.min(1,((x-a)*u+(z-c)*v)/(u*u+v*v))),d=Math.hypot(x-a-u*t,z-c-v*t)-e.w;if(d<b)b=d}return b}
+const EH=new Map,EHT=new Map;let EHok=0;const fazE=()=>{EHok=1;const mete=(L,M)=>{for(const e of L)for(let i=1;i<e.p.length;i++){const[a,c]=e.p[i-1],[f,g]=e.p[i],R=e.w+7;for(let v=Math.floor((Math.min(c,g)-R)/8);v<=Math.floor((Math.max(c,g)+R)/8);v++)for(let u=Math.floor((Math.min(a,f)-R)/8);u<=Math.floor((Math.max(a,f)+R)/8);u++){const k=u+v*1000;(M.get(k)||M.set(k,[]).get(k)).push([a,c,f-a,g-c,1/((f-a)**2+(g-c)**2||1),e.w,e,i])}}};mete([...ESTR,...VIAS.filter(e=>!e.terra)],EH);mete(VIAS.filter(e=>e.terra),EHT)};
+export let EQ=null,EQt=0;const segs=(M,x,z)=>{if(!EHok)fazE();const L=M.get(Math.floor(x/8)+Math.floor(z/8)*1000);let b=99;EQ=null;if(L)for(const e of L){const t=Math.max(0,Math.min(1,((x-e[0])*e[2]+(z-e[1])*e[3])*e[4])),d=Math.hypot(x-e[0]-e[2]*t,z-e[1]-e[3]*t)-e[5];if(d<b){b=d;EQ=e;EQt=t}}return b};
+export const estD=(x,z)=>segs(EH,x,z),trilhoD=(x,z)=>segs(EHT,x,z);
 const retD=(x,z,a,b,c,d)=>{const u=Math.max(a-x,x-c),v=Math.max(b-z,z-d);return u>0&&v>0?Math.hypot(u,v):Math.max(u,v)};
-export const pistaD=(x,z)=>retD(x,z,...PISTA),casaD=(x,z)=>{let b=99;for(const c of CASAST)b=Math.min(b,retD(x,z,c[0],c[1],c[0]+c[2],c[1]+c[3]));return b};
+export const pistaD=(x,z)=>retD(x,z,...PISTA),casaD=(x,z)=>{let b=99;for(const c of x>300?CASAST:CASAS)b=Math.min(b,retD(x,z,c[0],c[1],c[0]+c[2],c[1]+c[3]));return b};
 /* tipo de chão fora da quadrícula: 0 estrada, 2 casa, 4 mar, 6 pista, 8 areia, 12 terra batida */
-export function terraT(x,z){if(estD(x,z)<0)return 0;const d=ilhaD(x,z);if(d>1.2)return 4;if(ilK.des){if(pistaD(x,z)<0)return 6;if(casaD(x,z)<0)return 2;if(d<-7)return 12}return 8}
+export function terraT(x,z){if(estD(x,z)<0)return 0;const d=ilhaD(x,z);if(d>1.2)return 4;const k=ilK;if(k.des){if(pistaD(x,z)<0)return 6;if(casaD(x,z)<0)return 2;if(d<-7)return 12}if(k.terra&&d<-2.6){if(z>-60&&z<0&&x>70&&x<160&&rioD(x,z)<0)return 4;if(lagoD(x,z)<0)return 4;if(casaD(x,z)<0)return 2;if(loteEm(x,z))return 6;if(trilhoD(x,z)<0)return 12;if(Math.hypot(x-MONTE.x,z-MONTE.z)<MONTE.cume)return 6;return 3}return 8}
+export{MONTE};
 /* perfil da praia, em metros: do fundo do mar até à areia seca */
 export function ilhaY(d){const P=[[-2,.14],[0,.06],[.62,.03],[1.25,-.12],[2.15,-.4],[4.5,-1.1]];if(d<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(d<=P[i][0]){const[a,p]=P[i-1],[b,q]=P[i];return p+(q-p)*(d-a)/(b-a)}return -1.1}
 const ilhaA0=(x,z)=>{const d=ilhaD(x,z);if(d>-2.5)return 0;const i=ilK;if(i.des){const m=ram(1,9,estD(x,z))*ram(1,10,pistaD(x,z))*ram(1,8,casaD(x,z)),b=ram(3,16,-d-2.5);return .8*ram(0,18,-d-2.5)+m*b*(1.5*Math.pow(.5+.5*S(x*.19+1.5*S(z*.11))*S(z*.16+.7),1.6)+3.6*Math.pow(Math.max(0,S(x*.071+2.1)*S(z*.083+.4)),4))}return i.r*.055*ram(0,i.r*.62,-d-2.5)*(1+.18*S(x*.35+i.p)*S(z*.31))};
 /* tabela (de meio em meio quadrado) para não repetir as contas */const IA=new Map;const ilhaN=(i,j)=>{const k=i*4096+j;let v=IA.get(k);if(v===undefined){v=ilhaA0(i/2,j/2);if(IA.size>60000)IA.clear();IA.set(k,v)}return v};
 const ilhaA=(x,z)=>{if(!(x>280||z>256))return 0;const u=x*2,v=(z+200)*2,i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j;const n=(a,b)=>ilhaN(a,b-400);return(n(i,j)*(1-f)+n(i+1,j)*f)*(1-g)+(n(i,j+1)*(1-f)+n(i+1,j+1)*f)*g};
 /* tabela com a altura, de 2 em 2 quadrados e bem alisada */
-const GX=-54,GZ=-54,GN=168,GM=156;let HG=null;const faz=()=>{let A=new Float32Array(GN*GM);for(let j=0;j<GM;j++)for(let i=0;i<GN;i++)A[j*GN+i]=H(GX+i*2,GZ+j*2);for(let p=0;p<6;p++){const B=new Float32Array(GN*GM),dx=p%2?GN:1;for(let j=0;j<GM;j++)for(let i=0;i<GN;i++){const n=j*GN+i;let s=0,k=0;for(let r=-2;r<=2;r++){const u=p%2?j+r:i+r;if(u<0||u>=(p%2?GM:GN))continue;s+=A[n+r*dx];k++}B[n]=s/k}A=B}HG=A};
+const GX=-134,GZ=-124,GN=214,GM=192;let HG=null;const faz=()=>{let A=new Float32Array(GN*GM);for(let j=0;j<GM;j++)for(let i=0;i<GN;i++)A[j*GN+i]=H(GX+i*2,GZ+j*2);for(let p=0;p<6;p++){const B=new Float32Array(GN*GM),dx=p%2?GN:1;for(let j=0;j<GM;j++)for(let i=0;i<GN;i++){const n=j*GN+i;let s=0,k=0;for(let r=-2;r<=2;r++){const u=p%2?j+r:i+r;if(u<0||u>=(p%2?GM:GN))continue;s+=A[n+r*dx];k++}B[n]=s/k}A=B}for(let j=0;j<GM;j++)for(let i=0;i<GN;i++){const x=GX+i*2,z=GZ+j*2;A[j*GN+i]=A[j*GN+i]*(x<14||z<14||x>214?ram(0,11,-terraD(x,z)):1)+campoH(x,z)}HG=A;
+ /* as estradas talham o terreno: ao longo delas a altura é alisada, e de lado a lado fica direita */const N=new Float32Array(A);const PF=[];for(const e of VIAS){const h=e.p.map(q=>alt(q[0],q[1])),m=h.slice(),R=e.terra?2:e.p.length>70?3:4;for(let p=0;p<(e.terra?2:4);p++)for(let k=1;k<h.length-1;k++){let s=0,n=0;for(let u=-R;u<=R;u++){const w=Math.max(0,Math.min(h.length-1,k+u));s+=h[w];n++}m[k]=s/n;if(k===h.length-2)for(let u=1;u<h.length-1;u++)h[u]=m[u]}e.h=h;PF.push(e)}
+ for(let j=0;j<GM;j++)for(let i=0;i<GN;i++){const x=GX+i*2,z=GZ+j*2;if(x>=0&&x<224&&z>3)continue;let S0=0,W0=0,mx=0;for(const M of [EH,EHT]){segs(M,x,z);const L=M.get(Math.floor(x/8)+Math.floor(z/8)*1000);if(L)for(const e of L){const q=e[6];if(!q.h)continue;const t=Math.max(0,Math.min(1,((x-e[0])*e[2]+(z-e[1])*e[3])*e[4])),d=Math.hypot(x-e[0]-e[2]*t,z-e[1]-e[3]*t)-q.w,w=ram(q.terra?3:4.6,.6,d);if(w<=0)continue;const hh=q.h[e[7]-1]+(q.h[e[7]]-q.h[e[7]-1])*t,ww=w*w*w*(q.terra?.4:1);S0+=hh*ww;W0+=ww;if(w>mx)mx=w}}if(W0>0)N[j*GN+i]=A[j*GN+i]*(1-mx)+S0/W0*mx}
+ for(const c of CASAS){const x=c[0]+c[2]/2,z=c[1]+c[3]/2,h=alt(x,z),R=Math.max(c[2],c[3])/2;for(let j=Math.floor((z-GZ-R-4)/2);j<=(z-GZ+R+4)/2;j++)for(let i=Math.floor((x-GX-R-4)/2);i<=(x-GX+R+4)/2;i++){if(i<0||j<0||i>=GN||j>=GM)continue;const X=GX+i*2,Z=GZ+j*2,d=Math.max(Math.abs(X-x)-c[2]/2,Math.abs(Z-z)-c[3]/2),w=ram(3.4,.4,d)*ram(-1,3,estD(X,Z)+.4);N[j*GN+i]+=(h-N[j*GN+i])*w}}
+ HG=N};
 const cu=(a,b,c,d,t)=>{const t2=t*t,t3=t2*t;return(a*(1-3*t+3*t2-t3)+b*(4-6*t2+3*t3)+c*(1+3*t+3*t2-3*t3)+d*t3)/6},cd=(a,b,c,d,t)=>(a*(-1+2*t-t*t)+b*(-4*t+3*t*t)+c*(1+2*t-3*t*t)+d*t*t)/2;
-const L4=[0,0,0,0],D4=[0,0,0,0];export function alt(x,z,q){if(!HG)faz();const u=(x-GX)/2,v=(z-GZ)/2,i=Math.floor(u),j=Math.floor(v);if(i<1||j<1||i>=GN-2||j>=GM-2){const h=ilhaA(x,z);if(q){q.H=h;if(h){q.hx=(ilhaA(x+.2,z)-ilhaA(x-.2,z))*2.5;q.hz=(ilhaA(x,z+.2)-ilhaA(x,z-.2))*2.5}else q.hx=q.hz=0}return h}const f=u-i,g=v-j;for(let k=0;k<4;k++){const n=(j+k-1)*GN+i;L4[k]=cu(HG[n-1],HG[n],HG[n+1],HG[n+2],f);if(q)D4[k]=cd(HG[n-1],HG[n],HG[n+1],HG[n+2],f)}const h=cu(...L4,g);if(q){q.H=h;q.hx=cu(...D4,g)/2;q.hz=cd(...L4,g)/2}return h}
+const L4=[0,0,0,0],D4=[0,0,0,0];export function alt(x,z,q){if(!HG)faz();const u=(x-GX)/2,v=(z-GZ)/2,i=Math.floor(u),j=Math.floor(v);if(i<1||j<1||i>=GN-2||j>=GM-2||x>288&&z>-30){const h=ilhaA(x,z);if(q){q.H=h;if(h){q.hx=(ilhaA(x+.2,z)-ilhaA(x-.2,z))*2.5;q.hz=(ilhaA(x,z+.2)-ilhaA(x,z-.2))*2.5}else q.hx=q.hz=0}return h}const f=u-i,g=v-j;for(let k=0;k<4;k++){const n=(j+k-1)*GN+i;L4[k]=cu(HG[n-1],HG[n],HG[n+1],HG[n+2],f);if(q)D4[k]=cd(HG[n-1],HG[n],HG[n+1],HG[n+2],f)}const h=cu(...L4,g);if(q){q.H=h;q.hx=cu(...D4,g)/2;q.hz=cd(...L4,g)/2}return h}
 /* de volta: de um ponto do mapa dobrado para a quadrícula */
-const tq={...o};export function inv(X,Z){let x=X,z=Z;for(let i=0;i<9;i++){F(x,z,tq);x+=(X-tq.X)*.8;z+=(Z-tq.Z)*.8}return[x,z]}
+const tq={...o};export function inv(X,Z){let x=X,z=Z;for(let i=0;i<9;i++){F(x,z,tq);const e=X-tq.X,f=Z-tq.Z;if(Math.abs(e)+Math.abs(f)<.002)break;const D=Math.max(.3,tq.a*tq.d-tq.b*tq.c),u=(tq.d*e-tq.b*f)/D,v=(tq.a*f-tq.c*e)/D,l=Math.max(1,Math.hypot(u,v)/14);x+=u/l;z+=v/l}return[x,z]}
 /* direção: para onde aponta um ângulo depois da dobra */
 export function rumo(x,z,a){F(x,z,tq);const c=C(a),s=S(a);return Math.atan2(tq.c*c+tq.d*s,tq.a*c+tq.b*s)}
 /* nível da água do rio, em metros: vai subindo até ao do mar */
@@ -66,5 +117,5 @@ export const rotD=(x,z)=>{let b=99;for(const r of ROT)b=Math.min(b,Math.hypot(x-
 const mq={...o};export function mat(x,z,k,dx,dz,out,fixo){F(x,z,mq);let hx=0,hz=0,h;if(fixo!=null)h=fixo;else{alt(x,z,mq);h=mq.H;hx=mq.hx;hz=mq.hz}let t=mq.t;if(dx||dz)t=Math.atan2(mq.c*dx+mq.d*dz,mq.a*dx+mq.b*dz)-Math.atan2(dz,dx);const s=mq.s,c=C(t)*s,n=S(t)*s,px=x*k,pz=z*k,e=out.elements;
  e[0]=c;e[1]=hx;e[2]=n;e[3]=0;e[4]=0;e[5]=s;e[6]=0;e[7]=0;e[8]=-n;e[9]=hz;e[10]=c;e[11]=0;e[12]=mq.X*k-c*px+n*pz;e[13]=h*k-hx*px-hz*pz;e[14]=mq.Z*k-n*px-c*pz;e[15]=1;return out}
 /* tabela rápida para os vértices: X, Z, escala, cos, sen, altura */
-const VX=-54,VZ=-54,VN=640,VM=560;let VT=null;const vno=(i,j)=>{const n=(j*VN+i)*6;if(VT[n]!==VT[n]){const x=VX+i*.5,z=VZ+j*.5;F(x,z,tq);VT[n]=tq.X;VT[n+1]=tq.Z;VT[n+2]=tq.s;VT[n+3]=C(tq.t);VT[n+4]=S(tq.t);VT[n+5]=alt(x,z)}return n};
+const VX=-134,VZ=-124,VN=800,VM=700;let VT=null;const vno=(i,j)=>{const n=(j*VN+i)*6;if(VT[n]!==VT[n]){const x=VX+i*.5,z=VZ+j*.5;F(x,z,tq);VT[n]=tq.X;VT[n+1]=tq.Z;VT[n+2]=tq.s;VT[n+3]=C(tq.t);VT[n+4]=S(tq.t);VT[n+5]=alt(x,z)}return n};
 export function rapido(x,z,q){if(!VT)VT=new Float32Array(VN*VM*6).fill(NaN);let u=(x-VX)*2,v=(z-VZ)*2,i=Math.floor(u),j=Math.floor(v);if(i<0||j<0||i>=VN-1||j>=VM-1){F(x,z,tq);q[0]=tq.X;q[1]=tq.Z;q[2]=tq.s;q[3]=C(tq.t);q[4]=S(tq.t);q[5]=alt(x,z);return q}const f=u-i,g=v-j,A=vno(i,j),B=vno(i+1,j),D=vno(i,j+1),E=vno(i+1,j+1),a=(1-f)*(1-g),b=f*(1-g),c=(1-f)*g,d=f*g;for(let k=0;k<6;k++)q[k]=VT[A+k]*a+VT[B+k]*b+VT[D+k]*c+VT[E+k]*d;return q}
