@@ -3,8 +3,8 @@ import * as T from '../lib/three.module.min.js';
 import {GLTFLoader} from '../lib/GLTFLoader.js';
 import {mergeGeometries} from '../lib/BufferGeometryUtils.js';
 import * as SKU from '../lib/SkeletonUtils.js';
-import {interior,carroceria,pintura,roda,rodaLonge,materialRoda,LIBRE,LETRAS} from './carroc.js?v=32';
-const U=.25,V='?v=32';
+import {interior,carroceria,pintura,roda,rodaLonge,materialRoda,LIBRE,LETRAS} from './carroc.js?v=33';
+const U=.25,V='?v=33';
 export function criarAtores({W,man,cam,MODELS,TS}){
 const A={},GL=new GLTFLoader(man),TX=new T.TextureLoader(man),M4=4/TS;
 /* ---------- carros ---------- */
@@ -72,14 +72,14 @@ const DR={};function dress(m,hi){const n=m.name;let r;const S=o=>new T.MeshStand
 let HEROS,HEROS2,HERO2;
 /* ---------- pessoas ---------- */
 const AV={},CL={};A.nomes={skaterMaleA:'Male_Adult_12',criminalMaleA:'Male_Adult_04',skaterFemaleA:'Male_Adult_17',cyborgFemaleA:'Male_Adult_11',pol:'Police_Male_01',rosa:'Business_Female_02',ze:'Male_Adult_10',oscar:'Construction_Male_06',ines:'Female_Party_02',rui:'Male_Adult_13',nanda:'Female_Adult_05',tino:'Male_Adult_16',falcao:'Male_Adult_03',baltasar:'Business_Male_04'};
-A.gente=['Female_Adult_01','Male_Adult_08','Female_Adult_02','Male_Adult_01','Female_Adult_05','Male_Adult_03','Female_Adult_17','Male_Adult_16','Business_Male_04'];
+A.gente=['Female_Adult_01','Male_Adult_08','Female_Adult_02','Male_Adult_01','Female_Adult_05','Male_Adult_03','Female_Adult_17','Male_Adult_16','Business_Male_04'];/* o teu boneco não anda por aí a passear */A.naoEu=b=>{const n=A.eu=A.nomes[b]||b;A.gente=A.gente.map(k=>k===n?n==='Male_Adult_01'?'Male_Adult_03':'Male_Adult_01':k)};
 const fem=n=>/Female/.test(n);
 /* os bonecos vêm partidos em 7 a 14 bocados; juntos por material desenham-se em 2 ou 3 vezes */
 function unePele(o){const by=new Map;o.traverse(m=>{if(!m.isSkinnedMesh)return;const k=m.material.map?m.material.map.source.uuid:m.material.uuid;(by.get(k)||by.set(k,[]).get(k)).push(m)});for(const L of by.values()){if(L.length<2)continue;const G=L.map(m=>{const s=m.geometry,g=plain(s);g.deleteAttribute('color');for(const [k,A] of [['skinIndex',Uint16Array],['skinWeight',Float32Array]]){const a=s.attributes[k],f=new A(a.count*4);for(let i=0;i<a.count;i++)for(let j=0;j<4;j++)f[i*4+j]=a.getComponent(i,j);g.setAttribute(k,new T.BufferAttribute(f,4))}return g}),q=mergeGeometries(G);if(!q)continue;L[0].geometry=q;for(let i=1;i<L.length;i++)L[i].parent.remove(L[i])}}
 /* cada pessoa é lida uma só vez; as que não são precisas logo entram na rua aos poucos, depois de o jogo abrir */
 const LE={};A.le=n=>LE[n]||(LE[n]=GL.loadAsync('p/'+n+'.glb'+V).then(g=>{const o=g.scene;o.traverse(m=>{if(!m.isMesh)return;const op=/opacity/.test(m.material.name),q=new T.MeshStandardMaterial({name:m.material.name,map:m.material.map,roughness:.82,metalness:0});if(m.material.normalMap){q.normalMap=m.material.normalMap;q.normalScale.set(.8,.8);q.roughness=/head/.test(m.material.name)?.62:.8}if(m.material.map)m.material.map.anisotropy=4;if(op){q.alphaTest=.45;q.side=2}m.material=q;m.frustumCulled=false;m.castShadow=false;m.receiveShadow=true});unePele(o);AV[n]=o}).catch(e=>{console.warn('pessoa',n,e)}));A.tem=n=>!!AV[n];A.molde=n=>AV[n];
 A.extra=['Female_Adult_03','Male_Adult_07','Female_Adult_11','Male_Adult_14','Female_Adult_08','Male_Adult_06','Business_Female_04','Male_Adult_02','Female_Adult_15','Male_Adult_09','Business_Male_05','Female_Adult_04','Male_Adult_05','Female_Adult_12','Male_Adult_20','Delivery_Male_01','Construction_Male_08','Sports_Female_02'];
-A.mais=async(n,fila=[])=>{for(const k of fila){await A.le(k);await new Promise(r=>setTimeout(r,250))}const L=[...A.extra].sort(()=>Math.random()-.5).slice(0,n);for(const k of L){await A.le(k);if(AV[k]&&!A.gente.includes(k))A.gente.push(k);await new Promise(r=>setTimeout(r,700))}};
+A.mais=async(n,fila=[])=>{for(const k of fila){await A.le(k);await new Promise(r=>setTimeout(r,250))}const L=[...A.extra].sort(()=>Math.random()-.5).slice(0,n);for(const k of L){await A.le(k);if(AV[k]&&!A.gente.includes(k)&&k!==A.eu)A.gente.push(k);await new Promise(r=>setTimeout(r,700))}};
 /* a mesma pessoa com outra roupa: muda a cor da parte de cima (a pele fica igual) e um pouco a altura */
 const TINTAS=['#2b3a55','#6d2230','#56603a','#b98a2f','#2f6b6a','#d8cdb8','#33363b','#86a9c9','#c98a97','#7a4a2c'],VM={};
 function deCima(ge,B){if(ge.attributes.topo)return;const si=ge.attributes.skinIndex,sw=ge.attributes.skinWeight,n=si.count,a=new Float32Array(n);for(let i=0;i<n;i++){let t=0;for(let k=0;k<4;k++){const b=B[si.getComponent(i,k)];if(b&&/Spine|Clavicle|UpperArm|Forearm|Neck/.test(b.name))t+=sw.getComponent(i,k)}a[i]=t}ge.setAttribute('topo',new T.BufferAttribute(a,1))}
