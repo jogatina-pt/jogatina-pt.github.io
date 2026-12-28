@@ -3,8 +3,8 @@ import * as T from '../lib/three.module.min.js';
 import {GLTFLoader} from '../lib/GLTFLoader.js';
 import {mergeGeometries} from '../lib/BufferGeometryUtils.js';
 import * as SKU from '../lib/SkeletonUtils.js';
-import {interior,carroceria,pintura,roda,rodaLonge,materialRoda,LIBRE,LETRAS} from './carroc.js?v=15';
-const U=.25,V='?v=15';
+import {interior,carroceria,pintura,roda,rodaLonge,materialRoda,LIBRE,LETRAS} from './carroc.js?v=16';
+const U=.25,V='?v=16';
 export function criarAtores({W,man,cam,MODELS,TS}){
 const A={},GL=new GLTFLoader(man),TX=new T.TextureLoader(man),M4=4/TS;
 /* ---------- carros ---------- */
@@ -154,6 +154,9 @@ function faz(g,a){const N=g.userData.N;g.updateMatrixWorld(true);g.getWorldQuate
 function nadar(g,dt,q){const u=g.userData,N=u.N,k=u.nk=(u.nk||0)+(ss(.35,1.5,u.vs)-(u.nk||0))*Math.min(1,dt*4),f=q.fd||0,t=k*(1.36+.16*f),H=.93,s=Math.sin(t),c=Math.cos(t);u.nf=(u.nf||0)+dt*(1.5+u.vs*2.1);const a=u.nf,hy=(-.62+.05*Math.sin(a*.9))*(1-k)-.16*k-1.5*f;u.o.rotation.set(t,0,Math.sin(a)*.22*k);u.o.position.y=(hy-H*c)*U;u.o.position.z=-H*s*U;g.updateMatrixWorld(true);g.getWorldQuaternion(qg);
  for(const [L,o,p] of [['L',1,0],['R',-1,Math.PI]]){const b=a+p,cr=k,y1=Math.sin(b),z1=Math.cos(b),pa=-.18+.16*Math.sin(a*1.4+p);arm(g,N['Bip01_'+L+'_UpperArm'],o*(.30*cr+.85*(1-cr)),y1*cr+pa*(1-cr),z1*cr+.45*(1-cr));arm(g,N['Bip01_'+L+'_Forearm'],o*(.02*cr+.35*(1-cr)),Math.sin(b-.55*Math.max(0,y1))*cr+(pa-.05)*(1-cr),Math.cos(b-.55*Math.max(0,y1))*cr+.9*(1-cr));const e=Math.sin(a*3+p);gira(N['Bip01_'+L+'_Thigh'],.24*e*cr-(.45+.35*e)*(1-cr));gira(N['Bip01_'+L+'_Calf'],.18*(1+e)*cr+(.75+.4*e)*(1-cr));gira(N['Bip01_'+L+'_Foot'],.7*cr)}
  if(u.s)u.s.visible=false;gira(N.Bip01_Neck,-.35*k);gira(N.Bip01_Head,-.4*k);punho(u,.15)}
+/* em queda livre: de barriga para baixo, braços abertos e joelhos dobrados, a abanar com o vento */
+function planar(g,dt){const u=g.userData,N=u.N;u.pl=(u.pl||0)+((u.queda?1:0)-(u.pl||0))*Math.min(1,dt*(u.queda?3.2:6));const k=u.pl;if(k<.02){u.pl=0;return 0}u.pf=(u.pf||0)+dt;const a=u.pf,t=1.32*k+.05*Math.sin(a*2.3)*k,H=.93,s=Math.sin(t),c=Math.cos(t);u.o.rotation.set(t,0,.07*Math.sin(a*1.7)*k);u.o.position.y=(H-H*c)*U;u.o.position.z=-H*s*U;g.updateMatrixWorld(true);g.getWorldQuaternion(qg);
+ for(const [L,o] of [['L',1],['R',-1]]){const w=.05*Math.sin(a*9+o*2);arm(g,N['Bip01_'+L+'_UpperArm'],o*.9,.18+w,.3,k);arm(g,N['Bip01_'+L+'_Forearm'],o*.42,.3+w*1.6,.8,k);gira(N['Bip01_'+L+'_Thigh'],(.12+w)*k);gira(N['Bip01_'+L+'_Calf'],(.95+w*2)*k)}gira(N.Bip01_Neck,-.4*k);gira(N.Bip01_Head,-.35*k);punho(u,.1);return 1}
 /* põe um pé num ponto (metros), com peso k; plano = mantém a sola na horizontal */
 const q1=new T.Quaternion,q2=new T.Quaternion,q3=new T.Quaternion,q4=new T.Quaternion;
 function pePos(g,s,x,y,z,k,plano){const N=g.userData.N,a=N['Bip01_'+s+'_Thigh'],b=N['Bip01_'+s+'_Calf'],c=N['Bip01_'+s+'_Foot'];if(!a||!b||!c)return;q1.copy(a.quaternion);q2.copy(b.quaternion);q3.copy(c.quaternion);q4.copy(g.userData.fo[s]);ate(g,a,b,c,x,y,z,(s==='L'?1:-1)*.12,0,1);if(plano>0){const r=c.quaternion.clone();b.getWorldQuaternion(qa);q4.premultiply(qa.invert());c.quaternion.copy(r).slerp(q4,plano)}if(k<.99){a.quaternion.copy(q1.slerp(a.quaternion,k));b.quaternion.copy(q2.slerp(b.quaternion,k));c.quaternion.copy(q3.slerp(c.quaternion,k))}a.updateMatrixWorld(true)}
@@ -177,11 +180,14 @@ A.passo=(g,dt,S,down,opt={})=>{const u=g.userData;if(g.parent&&!u.novo&&!opt.mot
  if(u.dn>.01)mole(g,dt,down);if(u.jz!=null&&!down)salto(g,dt);
  if(opt.moto){monta(g,opt.moto,opt.ped||0);return}
  if(u.nada&&!down){nadar(g,dt,u.nada);return}if(u.s&&!u.s.visible&&u.nk){u.nk=0;u.s.visible=true}
+ if((u.queda||u.pl)&&!down&&planar(g,dt))return;
+ /* paraquedas aberto: mãos nas pegas, pernas a balançar */if(u.pega&&!down){u.pf=(u.pf||0)+dt;const b=Math.sin(u.pf*1.6);g.updateMatrixWorld(true);g.getWorldQuaternion(qg);for(const [L,o] of [['L',1],['R',-1]]){arm(g,N['Bip01_'+L+'_UpperArm'],o*.62,.62,.22,1);arm(g,N['Bip01_'+L+'_Forearm'],-o*.02,1,.12,1);gira(N['Bip01_'+L+'_Thigh'],-.22-.08*b*o);gira(N['Bip01_'+L+'_Calf'],.38+.1*b*o)}punho(u,.9);return}
  /* agachar-se para entrar no carro */if(u.ag>0&&!down){const a=u.ag;g.updateMatrixWorld(true);g.getWorldQuaternion(qg);gira(N.Bip01_Spine1||N.Bip01_Spine,.55*a);for(const s of ['L','R']){gira(N['Bip01_'+s+'_Thigh'],-1.15*a);gira(N['Bip01_'+s+'_Calf'],1.5*a);gira(N['Bip01_'+s+'_Foot'],-.35*a)}u.o.position.y-=.36*a*U}
  if(!(u.gd>0)&&!soco)punho(u,opt.mira?.75:down?.2:.22+.4*ss(1.2,3.5,u.vs));
  if(u.ac&&!down)faz(g,u.ac);
  if(!down&&!opt.mira&&(u.lu||u.gua||u.gw>.02)){luta(g,dt);return}
  /* murros: rodam o tronco e voltam à guarda */if(soco)u.gd=1.3;else if(u.gd>0)u.gd-=dt;if(!down&&(soco||u.gd>0&&!opt.mira&&!ALT[k])){g.updateMatrixWorld(true);g.getWorldQuaternion(qg);const p=!soco?0:u.os&&u.os.t>0?Math.max(0,Math.min(1,1-u.os.t/.35)):((u.sc=(u.sc||0)+dt)%.6)/.6,e=soco?Math.pow(Math.sin(Math.min(1,p*1.1)*Math.PI),.7):0,sd=k==='jab'?1:-1,w=soco?Math.min(1,.5+p*4):Math.min(1,u.gd*2.2);if(e>0){torce(N.Bip01_Spine,-sd*.30*e);torce(N.Bip01_Spine1,-sd*.38*e);gira(N.Bip01_Spine,.14*e)}for(const s of ['L','R']){const q=s==='L'?1:-1,x=q===sd?e:0;arm(g,N['Bip01_'+s+'_UpperArm'],q*(.34-.44*x),-.78+.80*x,.50+.5*x,w);arm(g,N['Bip01_'+s+'_Forearm'],-q*(.26-.16*x),.80-.78*x,.55+.45*x,w);}punho(u,w);return}
+ /* arma na mão, em descanso: apontada ao chão */u.bw=(u.bw||0)+((!down&&opt.baixa&&k==='andar'?1:0)-(u.bw||0))*Math.min(1,dt*9);if(u.bw>.02&&!opt.mira){g.updateMatrixWorld(true);const w=u.bw*(1-.55*ss(1.2,3,u.vs));arm(g,N.Bip01_R_UpperArm,-.14,-.95,.12,w);arm(g,N.Bip01_R_Forearm,.12,-.62,.72,w)}
  if(!down&&(opt.mira||k==='drive'||k==='pidle'||k==='pshoot')){g.updateMatrixWorld(true);const kick=k==='pshoot'||opt.tiro?.12:0;if(k==='drive'){for(const s of ['L','R']){const q=s==='L'?1:-1;arm(g,N['Bip01_'+s+'_UpperArm'],q*.25,-.55,.8);arm(g,N['Bip01_'+s+'_Forearm'],-q*.05,-.12,1)}}else{arm(g,N.Bip01_R_UpperArm,-.10,-.10+kick,1);arm(g,N.Bip01_R_Forearm,.06,.02+kick,1);arm(g,N.Bip01_L_UpperArm,-.22,-.22+kick,1);arm(g,N.Bip01_L_Forearm,-.5,.12+kick,1)}}};
 A.aquece=async(R,sc)=>{const g=new T.Group,vis=[];for(const k in CB){const B=CB[k];g.add(new T.Mesh(B.corpo,paint(k,'#808488')),new T.Mesh(B.longe,paint(k,'#808488')),new T.Mesh(B.baixo,fundo));for(const [a,m] of B.tm)g.add(new T.Mesh(a,m))}const c0={m:0,tp:'con',id:.1,hp:100,vx:0,vy:0,a:0,mine:1,col:'#a81512'},c1=A.carro(c0);c1.userData.mk1();g.add(c1);g.add(A.carro({m:6,id:.2,hp:100}),A.carro({m:6,k:'firetruck',id:.2,hp:100}));for(const n in AV)g.add(A.pessoa(n));g.traverse(m=>{m.frustumCulled=false;m.visible=true});g.position.set(0,-60,0);sc.add(g);const tx=new Set;g.traverse(m=>{if(m.material)for(const k of ['map','roughnessMap','emissiveMap','normalMap'])if(m.material[k])tx.add(m.material[k])});let i=0;for(const t of tx){R.initTexture(t);if(++i%6===0)await new Promise(r=>setTimeout(r))}try{await R.compileAsync(sc,cam)}catch(e){}R.render(sc,cam);sc.remove(g);g.traverse(m=>{if(m.isSkinnedMesh)m.skeleton.dispose()})};
 A.fora=g=>g.traverse(m=>{if(m.isSkinnedMesh)m.skeleton.dispose()});

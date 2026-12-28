@@ -1,8 +1,8 @@
 /* Gamanço! — interiores. Aqui 1 unidade = 1 metro; o eixo y do mapa da sala é o z. Cada sala só é carregada quando é precisa. */
 import * as T from '../lib/three.module.min.js';
 import {GLTFLoader} from '../lib/GLTFLoader.js';
-import {fachada} from './fundo.js?v=15';
-const V='?v=15',PI=Math.PI;
+import {fachada} from './fundo.js?v=16';
+const V='?v=16',PI=Math.PI;
 export function criarInteriores({W,AT,SALAS,R,cam}){
 const I={},GL=new GLTFLoader,TL=new T.TextureLoader,AN=Math.min(8,R.capabilities.getMaxAnisotropy()),MC={},TC={},MM={};
 /* ---------- materiais ---------- */
@@ -63,7 +63,16 @@ I.passeio=new T.MeshBasicMaterial({color:'#b5afa3',side:2});
 I.canto=new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:(()=>{const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');const L=(x0,y0,x1,y1,a)=>{const q=g.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,`rgba(20,12,6,${a})`);q.addColorStop(.35,`rgba(20,12,6,${a*.32})`);q.addColorStop(1,'rgba(20,12,6,0)');g.fillStyle=q;g.fillRect(0,0,256,128)};L(0,128,0,84,.42);L(0,0,0,36,.34);L(0,0,26,0,.36);L(256,0,230,0,.36);return new T.CanvasTexture(c)})()});
 I.hora=(C,noite,ch)=>{const k=noite.toFixed(2)+ch.toFixed(1);if(C.k===k&&!C.novo)return;C.k=k;C.novo=0;const d=1-noite,S=C.S,cl=S.clima||1,j=(S.jan||[]).length?1:.55;C.hemi.color.setRGB(.98,.95,.92).lerp(new T.Color(1,.86,.68),noite*.75);C.hemi.groundColor.setRGB(.62,.53,.44);C.hemi.intensity=(1.15*d*j+.72)*1.35*cl;C.sun.intensity=(S.jan||[]).length?11*d*(1-.85*ch):0;C.sun.color.setRGB(1,.9,.76);for(const p of C.pts)p.intensity=p.userData.k*(4.4+4.2*noite);I.fundo.map=I.dia||(I.dia=esp(fachada(T,0)));if(noite>.5)I.fundo.map=I.noite||(I.noite=esp(fachada(T,1)));I.fundo.color.setScalar(noite>.5?1:1.5*(1-.35*ch)*(1-noite*.8));I.passeio.color.set(noite>.5?'#191a1e':'#b9b3a6').multiplyScalar(noite>.5?1:1.35*(1-.35*ch));I.sombra=1};
 I.salas={};
+/* liberta as salas mais antigas, para a memória do telemóvel não encher; voltam a ser montadas se lá entrares outra vez */
+const TXS=['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap','alphaMap'],USO=[];
+I.usa=k=>{const i=USO.indexOf(k);if(i>=0)USO.splice(i,1);USO.push(k)};
+const recursos=(sc,S)=>{sc.traverse(o=>{if(o.isSkinnedMesh||!o.geometry||!o.material)return;S.add(o.geometry);for(const m of [].concat(o.material)){S.add(m);for(const t of TXS)if(m[t])S.add(m[t])}});return S};
+I.poda=(max,fica)=>{for(const k in SALAS)if(SALAS[k].carga&&!I.salas[k])return;/* há uma sala a carregar */const L=USO.filter(k=>I.salas[k]);while(L.length>max){const k=L.find(q=>q!==fica);if(!k)return;L.splice(L.indexOf(k),1);const C=I.salas[k],vivo=new Set([I.fundo,I.passeio,I.canto,I.canto.map,I.dia,I.noite,FG]);for(const q of L)recursos(I.salas[q].sc,vivo);const mod=new Set(L.flatMap(q=>SALAS[q].mod));
+ for(const n of SALAS[k].mod)if(!mod.has(n)&&MM[n]&&MM[n].o){for(const x of recursos(MM[n].o,new Set)){x.dispose();const b=x.isTexture&&x.source&&x.source.data;if(b&&b.close)b.close()}delete MM[n]}
+ if(I.tira)I.tira(C);C.sc.traverse(o=>{if(o.isLight&&o.dispose)o.dispose()});
+ const fora=recursos(C.sc,new Set);for(const x of fora)if(!vivo.has(x))x.dispose();for(const Q of [MC,TC])for(const id in Q)if(fora.has(Q[id])&&!vivo.has(Q[id]))delete Q[id];
+ delete I.salas[k];SALAS[k].carga=null;USO.splice(USO.indexOf(k),1)}};
 /* pede o que a sala precisa; I.salas[k] fica pronta quando tudo chegou */
-I.pre=k=>{const S=SALAS[k];if(!S)return Promise.resolve();if(S.carga)return S.carga;return S.carga=(async()=>{WAIT=[];const w0=WAIT;await Promise.all(S.mod.map(modelo));LISTA[k]=1;const C=sala(k);await Promise.all(w0);C.novo=1;I.hora(C,W.noite||0,0);if(R.compileAsync&&cam)await R.compileAsync(C.sc,cam).catch(()=>{});C.novo=1;I.salas[k]=C;return C})().catch(e=>{S.carga=null;console.error('sala',k,e);throw e})};
+I.pre=k=>{const S=SALAS[k];if(!S)return Promise.resolve();if(S.carga)return S.carga;return S.carga=(async()=>{WAIT=[];const w0=WAIT;await Promise.all(S.mod.map(modelo));LISTA[k]=1;const C=sala(k);await Promise.all(w0);C.novo=1;I.hora(C,W.noite||0,0);if(R.compileAsync&&cam)await R.compileAsync(C.sc,cam).catch(()=>{});C.novo=1;I.salas[k]=C;I.usa(k);return C})().catch(e=>{S.carga=null;console.error('sala',k,e);throw e})};
 const K=I.K={mat,cor,metal,luz,vidro,espelho,xadrez,cv,rbg,bxg,MC,T,W,AT,PI};
 return I}
