@@ -14,6 +14,7 @@ const ON=[[0,4.9,.064,.0571,4.5489],[1,4.4,.0645,.0556,1.5049],[0,1.6,-.036,.052
 const o={X:0,Z:0,a:1,b:0,c:0,d:1,s:1,t:0,H:0,hx:0,hz:0};
 /* limite suave: fora da cidade a dobra vai parando aos poucos (sem quebra nas ruas e nas casas) */
 const lim=(v,a,b,c,d)=>{if(v>=b&&v<=c){SV=1;return v}let u;if(v<b){u=(v-a)/(b-a);if(u<=0){SV=0;return(a+b)/2}SV=u*u*(3-2*u);return(a+b)/2+(b-a)*u*u*u*(1-u/2)}u=(d-v)/(d-c);if(u<=0){SV=0;return(c+d)/2}SV=u*u*(3-2*u);return(c+d)/2-(d-c)*u*u*u*(1-u/2)};let SV=1;
+const VRT=[-13,-57,-14,23,151,212,-8,12.5];
 export function F(x0,z0,q=o){/* fora destes limites o terreno segue a direito */const x=lim(x0,-46,-2,228,252),sx=SV,z=lim(z0,-46,-2,200,228),sz=SV;let X=x0,Z=z0,a=0,b=0,c=0,d=0;
  /* ondas em diagonal: as ruas vão ondulando sem os cruzamentos se deformarem muito */
  for(const [w,k,kx,kz,f] of ON){const u=kx*x+kz*z+f,q1=k*S(u),q2=k*C(u);if(w){Z+=q1;c+=kx*q2;d+=kz*q2}else{X+=q1;a+=kx*q2;b+=kz*q2}}
@@ -23,6 +24,8 @@ export function F(x0,z0,q=o){/* fora destes limites o terreno segue a direito */
  if(x>196){const r=ram(196,232,x),w=5*S(.056*z+1.2);X+=w*r;a+=w*dram(196,232,x);b+=5*.056*C(.056*z+1.2)*r}
  if(z>150){const r=ram(150,196,z),w=5*S(.05*x+.5);Z+=w*r;d+=w*dram(150,196,z);c+=5*.05*C(.05*x+.5)*r}
  a*=sx;c*=sx;b*=sz;d*=sz;a+=1;d+=1;
+ /* Cidade Velha: a ilha fica direita, só com umas curvas suaves nas ruas, em vez de herdar a dobra da cidade; a passagem faz-se no meio do rio */
+ if(x0<VRT[0]&&z0>VRT[2]&&z0<VRT[5]){const wx=ram(VRT[0],VRT[1],x0),wa=ram(VRT[2],VRT[3],z0),wb=ram(VRT[5],VRT[4],z0),w=wx*wa*wb,wX=dram(VRT[0],VRT[1],x0)*wa*wb,wZ=wx*(dram(VRT[2],VRT[3],z0)*wb+wa*dram(VRT[5],VRT[4],z0)),ex=x0+VRT[6]+2.7*S(.062*z0+1.3)-X,ez=z0+VRT[7]+2.3*S(.06*x0+.7)-Z;a=a*(1-w)+w+ex*wX;b=b*(1-w)+w*.1674*C(.062*z0+1.3)+ex*wZ;c=c*(1-w)+w*.138*C(.06*x0+.7)+ez*wX;d=d*(1-w)+w+ez*wZ;X+=ex*w;Z+=ez*w}
  q.X=X;q.Z=Z;q.a=a;q.b=b;q.c=c;q.d=d;q.s=Math.sqrt(Math.max(.2,a*d-b*c));q.t=Math.atan2(c-b,a+d);return q}
 /* ---------- colinas (em quadrados) ---------- */
 const LAGO=[12,96.5];
@@ -58,16 +61,19 @@ export const VIAS=[
  {n:'Caminho do Moinho',w:.95,terra:1,p:curva([[26,-22],[8,-27],[-12,-34],[-23,-54],[-12,-74],[14,-83],[40,-80],[40,-64]])},
  {n:'Caminho da Azenha',w:.9,terra:1,p:curva([[74,-30],[90,-22],[97,-38],[92,-54],[84,-66]])},
  {n:'Caminho das Vinhas',w:.9,terra:1,p:curva([[136,-34],[122,-24],[119,-42],[124,-54],[132,-64]])},
+ {n:'Caminho da Casa',w:.62,terra:1,p:[[24.5,-63],[24.5,-61.9],[24.6,-60.6],[24.9,-59]]},
  {n:'Trilho da Serra',w:.95,terra:1,p:curva([[166,-60],[170,-80],[192,-93],[216,-97],[240,-93],[254,-82],[256,-66]])},
  /* bocas do túnel do Monte Bravo (alt = altura da estrada, em quadrados) e estrada da costa, do lado de lá */
  {n:'Acesso ao túnel',w:1.6,alt:[2.1,2.2],p:curva([[187.4,-44.4],[194,-43.4],[201.5,-42.6]])},
  {n:'Estrada da Costa',w:1.6,alt:[1.35,null],p:curva([[278.5,-45],[281,-40],[281.8,-30],[277,-18],[267,-9],[252,-4],[234,-6],[216,-7],[203,-10],[190,-12.5]])}];
 /* casas soltas e aldeias: [x,y,largura,fundura,tipo,rumo]  tipo: casa, igreja, celeiro, tasca, moinho, silo, bomba, motel */
 export const CARRIL={w:1.15,n:'Elétrico',ele:1,anel:1,p:[]};{const X0=-106,X1=-70,Z0=64,Z1=108,r=1.6,q=[[X1,Z1,0],[X0,Z1,1],[X0,Z0,2],[X1,Z0,3]];/* volta: cantos redondos */const P=CARRIL.p;P.push([X1,86]);for(const [x,z,k] of q){const a0=k*Math.PI/2,cx=x+(x<-90?r:-r),cz=z+(z>86?-r:r);for(let i=0;i<=5;i++){const a=a0+i/5*Math.PI/2;P.push([cx+C(a)*r,cz+S(a)*r])}}P.push([X1,86])}
+/* o terreno da casa do jogador, na Aldeia de Cima: casa, quintal plano e entrada para o carro */
+export const MINHA=[19.4,-71.4,7.4,8.8];
 export const CASAS=[[34,-70,3,3,'casa',0],[38.5,-70.4,3,3,'casa',0],[43,-70.2,3,3,'casa',0],[52,-69.4,3,3,'casa',0],[56.5,-68.6,3,3,'casa',0],[33,-60,3,3,'casa',2],[43.5,-59.6,3,3,'casa',2],[53.5,-58.4,3,3,'casa',2],[47,-73.5,3,5,'igreja',0],[48,-59,4,3,'tasca',2],
  [154,-65.6,3,3,'casa',0],[158.5,-66.4,3,3,'casa',0],[172,-64.4,3,3,'casa',0],[156,-55,3,3,'casa',2],[161,-54.6,3,3,'casa',2],[171,-54,3,3,'casa',2],[166,-51,3,3,'casa',2],[176,-59.4,3,3,'casa',0],
  [48,-32,6,4,'celeiro',1],[45,-26,3,3,'casa',1],[43.4,-32,1.6,1.6,'silo',0],[43.4,-30,1.6,1.6,'silo',0],[152,-36,6,4,'celeiro',3],[159,-36,3,3,'casa',2],[160,-31.6,1.6,1.6,'silo',0],
- [-20,-44,2,2,'moinho',0],[-17,-63,2,2,'moinho',0],[2,-80,2,2,'moinho',0],[100.2,-30,4,3,'azenha',3],[18,-14,5,4,'motel',1],[194,-26,5,3,'bomba',3]];
+ [-20,-44,2,2,'moinho',0],[-17,-63,2,2,'moinho',0],[2,-80,2,2,'moinho',0],[100.2,-30,4,3,'azenha',3],[18,-14,5,4,'motel',1],[194,-26,5,3,'bomba',3],[21,-68,3,2,'minha',0]];
 /* parques de estacionamento em asfalto: x0,y0,x1,y1 */
 export const LOTES=[[23,-16,29,-8],[188,-29,194,-20]],loteEm=(x,z)=>LOTES.some(l=>x>=l[0]&&x<l[2]&&z>=l[1]&&z<l[3]);
 /* terrenos cultivados: [centro x, centro y, largura, fundura, ângulo, tipo] */
@@ -121,7 +127,7 @@ const ilhaA=(x,z)=>{if(!(x>280||z>256))return 0;const u=x*2,v=(z+200)*2,i=Math.f
 const GX=-190,GZ=-124,GN=242,GM=192;let HG=null;const faz=()=>{let A=new Float32Array(GN*GM);for(let j=0;j<GM;j++)for(let i=0;i<GN;i++)A[j*GN+i]=H(GX+i*2,GZ+j*2);for(let p=0;p<6;p++){const B=new Float32Array(GN*GM),dx=p%2?GN:1;for(let j=0;j<GM;j++)for(let i=0;i<GN;i++){const n=j*GN+i;let s=0,k=0;for(let r=-2;r<=2;r++){const u=p%2?j+r:i+r;if(u<0||u>=(p%2?GM:GN))continue;s+=A[n+r*dx];k++}B[n]=s/k}A=B}for(let j=0;j<GM;j++)for(let i=0;i<GN;i++){const x=GX+i*2,z=GZ+j*2;A[j*GN+i]=A[j*GN+i]*(x<14||z<14||x>214?ram(0,11,-terraD(x,z)):1)+campoH(x,z)}HG=A;
  /* as estradas talham o terreno: ao longo delas a altura é alisada, e de lado a lado fica direita */const N=new Float32Array(A);const PF=[];for(const e of VIAS){const h=e.p.map((q,i)=>{const a=alt(q[0],q[1]);if(!e.alt)return a;const n=e.p.length-1;if(e.alt[1]!=null)return e.alt[0]+(e.alt[1]-e.alt[0])*i/n;return e.alt[0]+(a-e.alt[0])*ram(0,9,i)}),m=h.slice(),R=e.terra?2:e.p.length>70?3:4;for(let p=0;p<(e.terra?2:4);p++)for(let k=1;k<h.length-1;k++){let s=0,n=0;for(let u=-R;u<=R;u++){const w=Math.max(0,Math.min(h.length-1,k+u));s+=h[w];n++}m[k]=s/n;if(k===h.length-2)for(let u=1;u<h.length-1;u++)h[u]=m[u]}e.h=h;PF.push(e)}
  for(let j=0;j<GM;j++)for(let i=0;i<GN;i++){const x=GX+i*2,z=GZ+j*2;if(x>=0&&x<224&&z>3)continue;let S0=0,W0=0,mx=0;for(const M of [EH,EHT]){segs(M,x,z);const L=M.get(Math.floor(x/8)+Math.floor(z/8)*1000);if(L)for(const e of L){const q=e[6];if(!q.h)continue;const t=Math.max(0,Math.min(1,((x-e[0])*e[2]+(z-e[1])*e[3])*e[4])),d=Math.hypot(x-e[0]-e[2]*t,z-e[1]-e[3]*t)-q.w,w=ram(q.terra?3:4.6,.6,d);if(w<=0)continue;const hh=q.h[e[7]-1]+(q.h[e[7]]-q.h[e[7]-1])*t,ww=w*w*w*(q.terra?.4:1);S0+=hh*ww;W0+=ww;if(w>mx)mx=w}}if(W0>0)N[j*GN+i]=A[j*GN+i]*(1-mx)+S0/W0*mx}
- for(const c of CASAS){const x=c[0]+c[2]/2,z=c[1]+c[3]/2,h=alt(x,z),R=Math.max(c[2],c[3])/2;for(let j=Math.floor((z-GZ-R-4)/2);j<=(z-GZ+R+4)/2;j++)for(let i=Math.floor((x-GX-R-4)/2);i<=(x-GX+R+4)/2;i++){if(i<0||j<0||i>=GN||j>=GM)continue;const X=GX+i*2,Z=GZ+j*2,d=Math.max(Math.abs(X-x)-c[2]/2,Math.abs(Z-z)-c[3]/2),w=ram(3.4,.4,d)*ram(-1,3,estD(X,Z)+.4);N[j*GN+i]+=(h-N[j*GN+i])*w}}
+ for(const c0 of CASAS){const c=c0[4]==='minha'?MINHA:c0,x=c[0]+c[2]/2,z=c[1]+c[3]/2,h=alt(x,z),R=Math.max(c[2],c[3])/2;for(let j=Math.floor((z-GZ-R-4)/2);j<=(z-GZ+R+4)/2;j++)for(let i=Math.floor((x-GX-R-4)/2);i<=(x-GX+R+4)/2;i++){if(i<0||j<0||i>=GN||j>=GM)continue;const X=GX+i*2,Z=GZ+j*2,d=Math.max(Math.abs(X-x)-c[2]/2,Math.abs(Z-z)-c[3]/2),w=ram(3.4,.4,d)*ram(-1,3,estD(X,Z)+.4);N[j*GN+i]+=(h-N[j*GN+i])*w}}
  HG=N};
 const cu=(a,b,c,d,t)=>{const t2=t*t,t3=t2*t;return(a*(1-3*t+3*t2-t3)+b*(4-6*t2+3*t3)+c*(1+3*t+3*t2-3*t3)+d*t3)/6},cd=(a,b,c,d,t)=>(a*(-1+2*t-t*t)+b*(-4*t+3*t*t)+c*(1+2*t-3*t*t)+d*t*t)/2;
 const L4=[0,0,0,0],D4=[0,0,0,0];let semP=0;export function alt(x,z,q){if(!HG)faz();if(x<PTE.x0&&x>PTE.x1&&z>82&&z<90){const h=pteH(x,z);if(h>0&&!semP){semP=1;const b=alt(x,z);semP=0;if(h>b){if(q){q.H=h;q.hx=(pteH(x+.3,z)-pteH(x-.3,z))/.6;q.hz=0}return h}}}const u=(x-GX)/2,v=(z-GZ)/2,i=Math.floor(u),j=Math.floor(v);if(i<1||j<1||i>=GN-2||j>=GM-2||x>288&&z>-30){const h=ilhaA(x,z);if(q){q.H=h;if(h){q.hx=(ilhaA(x+.2,z)-ilhaA(x-.2,z))*2.5;q.hz=(ilhaA(x,z+.2)-ilhaA(x,z-.2))*2.5}else q.hx=q.hz=0}return h}const f=u-i,g=v-j;for(let k=0;k<4;k++){const n=(j+k-1)*GN+i;L4[k]=cu(HG[n-1],HG[n],HG[n+1],HG[n+2],f);if(q)D4[k]=cd(HG[n-1],HG[n],HG[n+1],HG[n+2],f)}const h=cu(...L4,g);if(q){q.H=h;q.hx=cu(...D4,g)/2;q.hz=cd(...L4,g)/2}return h}

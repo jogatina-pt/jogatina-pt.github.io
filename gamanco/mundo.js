@@ -4,12 +4,12 @@ import * as T from '../lib/three.module.min.js';
 import {GLTFLoader} from '../lib/GLTFLoader.js';
 import {mergeGeometries} from '../lib/BufferGeometryUtils.js';
 import {RGBELoader} from '../lib/post/RGBELoader.js';
-import {F as DF,alt,rapido,mat,rioD,rioX,rioY,ponte,RCOL,PONTES,ROT,rotD,ILHAS,MAR,ilha,ilhaD,ilhaY,ESTR,PISTA,CASAST,estD,pistaD,casaD,terraD,trilhoD,lagoD,VIAS,campoEm,MONTE,zonaC,sorteEm,pteH,velha} from './dobra.js?v=30';
-import {criarCampo} from './campo.js?v=30';
-import {criarBairros} from './bairros.js?v=30';
-import {criarDeserto} from './deserto.js?v=30';
-import {criarVelha} from './velha.js?v=30';import {criarNiveis} from './niveis.js?v=30';import {criarParques} from './parques.js?v=30';
-const U=.25,V='?v=30';
+import {F as DF,alt,rapido,mat,rioD,rioX,rioY,ponte,RCOL,PONTES,ROT,rotD,ILHAS,MAR,ilha,ilhaD,ilhaY,ESTR,PISTA,CASAST,estD,pistaD,casaD,terraD,trilhoD,lagoD,VIAS,campoEm,MONTE,zonaC,sorteEm,pteH,velha} from './dobra.js?v=31';
+import {criarCampo} from './campo.js?v=31';
+import {criarBairros} from './bairros.js?v=31';
+import {criarDeserto} from './deserto.js?v=31';
+import {criarVelha} from './velha.js?v=31';import {criarNiveis} from './niveis.js?v=31';import {criarParques} from './parques.js?v=31';
+const U=.25,V='?v=31';
 /* sombras com 6 amostras */
 {const k='shadowmap_pars_fragment',c=T.ShaderChunk[k],a=c.indexOf('#if defined( SHADOWMAP_TYPE_PCF )'),b=c.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )');if(a>0&&b>a&&!c.includes('mat2 rm'))T.ShaderChunk[k]=c.slice(0,a)+`#if defined( SHADOWMAP_TYPE_PCF )
  vec2 ts=shadowRadius/shadowMapSize;
@@ -391,7 +391,7 @@ const ready=Promise.all([gl('cand'),gl('vaso'),gl('banco'),gl('tronco'),fetch('t
  reg([mk(leaves(copa,.36),240)],'arv',240,85,9);GRP[GRP.length-1].near=0;GRP[GRP.length-1].copa=1;reg([mk(leaves(copa.filter((_,i)=>i%4===0),.66),500)],'arv',500,330,9);GRP[GRP.length-1].near=85;GRP[GRP.length-1].copa=1;
  /* plantas dos vasos */{const p2=[],n2=[],u2=[],i2=[];for(let i=0;i<9;i++){const x=-.4+i*.1,t=(i%3-1)*.45,w=.17,h=.34,o=p2.length/3,k=i%4;for(const [a,b] of [[-1,0],[1,0],[1,1],[-1,1]]){p2.push(x+a*w*Math.cos(t),.3+b*h,.05+a*w*Math.sin(t)+b*.1);n2.push(0,.7,.7);u2.push((k%2)*.5+(a+1)*.25,(k>>1)*.5+b*.5)}i2.push(o,o+1,o+2,o,o+2,o+3)}const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(p2,3));g.setAttribute('normal',new T.Float32BufferAttribute(n2,3));g.setAttribute('uv',new T.Float32BufferAttribute(u2,2));g.setAttribute('color',new T.Float32BufferAttribute(p2.map(()=>1),3));g.setIndex(i2);const im=mk(g,80);im.castShadow=false;reg([im],'vaso',80,55,1)}
 });
-const PALZ={avenida:1,praia:.6,rico:.55,sul:.4},PALR={avenida:1,praia:1,rico:1,centro:.7,sul:.5},BR=criarBairros({M,quad,quad1,box,fz,gq,torno,rnd,seed,pick,K:PITCH,C3,MT,cvt,patch,tex,tl,sign,pole,reg,front,windowAt,dobrar,G,F,mx,brilha:W.brilha,OBS:()=>OBS,IT:()=>IT,peca:(o,f)=>peca(o,f),anc:(x,z)=>{ANC=[x,z]},luz:(x,y,z)=>IT.luz.push(new T.Vector3(x,y,z).applyMatrix4(MT)),moradias:(i,j)=>(BB[key(i,j)]||[]).some(b=>b.roof==='house'&&!b.label)}),DS=criarDeserto({M,quad,quad1,box,fz,gq,torno,rnd,seed,pick,K:PITCH,C3,MT,sign,windowAt,root,GLOWT,pole,palma:BR.palma,dobrar:()=>dobrar(),OBS:()=>OBS,anc:(x,z)=>{ANC=[x,z]},luz:(x,y,z)=>IT.luz.push(new T.Vector3(x,y,z).applyMatrix4(MT))});
+const PALZ={avenida:1,praia:.6,rico:.55,sul:.4},PALR={avenida:1,praia:1,rico:1,centro:.7,sul:.5},BR=criarBairros({M,quad,quad1,box,fz,gq,torno,rnd,seed,pick,K:PITCH,C3,MT,cvt,patch,tex,tl,sign,pole,reg,front,windowAt,dobrar,G,F,mx,brilha:W.brilha,OBS:()=>OBS,IT:()=>IT,arvore,peca:(o,f)=>peca(o,f),anc:(x,z)=>{ANC=x==null?null:[x,z]},luz:(x,y,z)=>IT.luz.push(new T.Vector3(x,y,z).applyMatrix4(MT)),moradias:(i,j)=>(BB[key(i,j)]||[]).some(b=>b.roof==='house'&&!b.label)}),DS=criarDeserto({M,quad,quad1,box,fz,gq,torno,rnd,seed,pick,K:PITCH,C3,MT,sign,windowAt,root,GLOWT,pole,palma:BR.palma,dobrar:()=>dobrar(),OBS:()=>OBS,anc:(x,z)=>{ANC=[x,z]},luz:(x,y,z)=>IT.luz.push(new T.Vector3(x,y,z).applyMatrix4(MT))});
 const NVL=criarNiveis({MT,M,quad,K:PITCH,GS,tl,cvt,seed,rnd,OBS:()=>OBS,IT:()=>IT});
 const PQ=criarParques({cone,quad,box,gq,pole,torno,rnd,seed,MT,K:PITCH,GS,tl,PISO:D.PISO,LOTC:D.LOTC,MW,MH,arvore,peca,zonaC,OBS:()=>OBS,luz:(x,y,z)=>IT.luz.push(new T.Vector3(x,y,z))});
 const VL=criarVelha({PQ,M,quad,quad1,box,fz,gq,corta,tampa,quartos,torno,cone,pole,house,sign,pinheiro,arvore,pedra,rnd,seed,pick,K:PITCH,C3,GS,MT,cvt,patch,muro,peca,mx,aguaT,dobrar:()=>dobrar(),OBS:()=>OBS,IT:()=>IT,anc:(x,z)=>{ANC=[x,z]},luz:(x,y,z)=>IT.luz.push(new T.Vector3(x,y,z).applyMatrix4(MT))});

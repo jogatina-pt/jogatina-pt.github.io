@@ -6,3 +6,12 @@ export function fachada(T,noite){const c=document.createElement('canvas');c.widt
  g.fillStyle=noite?'#191a1e':'#b9b3a6';g.fillRect(0,286,1024,24);g.fillStyle=noite?'#101114':'#6d6c6b';g.fillRect(0,306,1024,78);
  for(let i=0;i<5;i++){const tx=80+i*220+r()*50;g.fillStyle=noite?'#0f1210':'#5b4a38';g.fillRect(tx-3,215,6,78);g.fillStyle=noite?'#131a12':'#56713a';for(let k=0;k<14;k++){g.beginPath();g.arc(tx+(r()-.5)*70,196+(r()-.5)*52,14+r()*12,0,7);g.fill()}}
  const o=document.createElement('canvas');o.width=512;o.height=192;const f=o.getContext('2d');f.filter='blur(1.6px)';f.drawImage(c,0,0,512,192);const t=new T.CanvasTexture(o);t.colorSpace=T.SRGBColorSpace;return t}
+
+/* o campo que se vê das janelas da casa pequena */
+export function campoF(T,noite){const c=document.createElement('canvas');c.width=1024;c.height=384;const g=c.getContext('2d');let s=noite?91:53;const r=()=>(s=s*16807%2147483647)/2147483647;const q=g.createLinearGradient(0,0,0,240);if(noite){q.addColorStop(0,'#060a16');q.addColorStop(1,'#1c2436')}else{q.addColorStop(0,'#7fb0dc');q.addColorStop(1,'#e6eef0')}g.fillStyle=q;g.fillRect(0,0,1024,384);
+ if(noite){g.fillStyle='#dfe6f2';for(let i=0;i<70;i++)g.fillRect(r()*1024,r()*170,1.6,1.6)}
+ const mo=(y,a,k,c0)=>{g.fillStyle=c0;g.beginPath();g.moveTo(0,384);for(let x=0;x<=1024;x+=8)g.lineTo(x,y+a*Math.sin(x*k/1024*6.2832)+a*.5*Math.sin(x*k*2/1024*6.2832+1));g.lineTo(1024,384);g.fill()};mo(212,16,2,noite?'#121a22':'#9db58a');mo(236,10,3,noite?'#0f1a16':'#86a764');
+ for(let i=0;i<26;i++){const x=r()*1024,h=34+r()*46,y=262+r()*10;g.fillStyle=noite?'#0a120e':['#3f6a3a','#4a7440','#355c34'][Math.floor(r()*3)];g.beginPath();g.moveTo(x-h*.24,y);g.lineTo(x,y-h);g.lineTo(x+h*.24,y);g.fill()}
+ mo(270,5,2,noite?'#15201a':'#93b35c');g.fillStyle=noite?'#2a2718':'#d9b65a';g.fillRect(560,276,210,26);g.fillStyle=noite?'#1a1714':'#f0eadb';g.fillRect(180,222,92,46);g.fillStyle=noite?'#15100d':'#b5603c';g.beginPath();g.moveTo(170,224);g.lineTo(226,200);g.lineTo(282,224);g.fill();for(const x of [196,240]){g.fillStyle=noite?'#ffc56a':'#5d7180';g.fillRect(x,236,14,18)}
+ g.fillStyle=noite?'#101813':'#7da24c';g.fillRect(0,312,1024,72);g.fillStyle=noite?'#3a3f44':'#f1ede2';for(let x=0;x<1024;x+=17)g.fillRect(x,296,8,40);g.fillRect(0,304,1024,5);g.fillRect(0,322,1024,5);
+ const o=document.createElement('canvas');o.width=512;o.height=192;const f=o.getContext('2d');f.filter='blur(1.6px)';f.drawImage(c,0,0,512,192);const t=new T.CanvasTexture(o);t.colorSpace=T.SRGBColorSpace;return t}

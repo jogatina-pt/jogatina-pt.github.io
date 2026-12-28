@@ -1,8 +1,8 @@
 /* Gamanço! — interiores. Aqui 1 unidade = 1 metro; o eixo y do mapa da sala é o z. Cada sala só é carregada quando é precisa. */
 import * as T from '../lib/three.module.min.js';
 import {GLTFLoader} from '../lib/GLTFLoader.js';
-import {fachada} from './fundo.js?v=30';
-const V='?v=30',PI=Math.PI;
+import {fachada,campoF} from './fundo.js?v=31';
+const V='?v=31',PI=Math.PI;
 export function criarInteriores({W,AT,SALAS,R,cam}){
 const I={},GL=new GLTFLoader,TL=new T.TextureLoader,AN=Math.min(8,R.capabilities.getMaxAnisotropy()),MC={},TC={},MM={};
 /* ---------- materiais ---------- */
@@ -61,13 +61,13 @@ const TINT={};const tinge=(m,c)=>{const id=m.uuid+c;if(TINT[id])return TINT[id];
 I.fundo=new T.MeshBasicMaterial({color:'#fff',side:2,map:null});
 I.passeio=new T.MeshBasicMaterial({color:'#b5afa3',side:2});
 I.canto=new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:(()=>{const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');const L=(x0,y0,x1,y1,a)=>{const q=g.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,`rgba(20,12,6,${a})`);q.addColorStop(.35,`rgba(20,12,6,${a*.32})`);q.addColorStop(1,'rgba(20,12,6,0)');g.fillStyle=q;g.fillRect(0,0,256,128)};L(0,128,0,84,.42);L(0,0,0,36,.34);L(0,0,26,0,.36);L(256,0,230,0,.36);return new T.CanvasTexture(c)})()});
-I.hora=(C,noite,ch)=>{const k=noite.toFixed(2)+ch.toFixed(1);if(C.k===k&&!C.novo)return;C.k=k;C.novo=0;const d=1-noite,S=C.S,cl=S.clima||1,j=(S.jan||[]).length?1:.55;C.hemi.color.setRGB(.98,.95,.92).lerp(new T.Color(1,.86,.68),noite*.75);C.hemi.groundColor.setRGB(.62,.53,.44);C.hemi.intensity=(1.15*d*j+.72)*1.35*cl;C.sun.intensity=(S.jan||[]).length?11*d*(1-.85*ch):0;C.sun.color.setRGB(1,.9,.76);for(const p of C.pts)p.intensity=p.userData.k*(4.4+4.2*noite);I.fundo.map=I.dia||(I.dia=esp(fachada(T,0)));if(noite>.5)I.fundo.map=I.noite||(I.noite=esp(fachada(T,1)));I.fundo.color.setScalar(noite>.5?1:1.5*(1-.35*ch)*(1-noite*.8));I.passeio.color.set(noite>.5?'#191a1e':'#b9b3a6').multiplyScalar(noite>.5?1:1.35*(1-.35*ch));I.sombra=1};
+I.hora=(C,noite,ch)=>{const k=noite.toFixed(2)+ch.toFixed(1);if(C.k===k&&!C.novo&&I.quem===C)return;I.quem=C;C.k=k;C.novo=0;const d=1-noite,S=C.S,cl=S.clima||1,j=(S.jan||[]).length?1:.55;C.hemi.color.setRGB(.98,.95,.92).lerp(new T.Color(1,.86,.68),noite*.75);C.hemi.groundColor.setRGB(.62,.53,.44);C.hemi.intensity=(1.15*d*j+.72)*1.35*cl;C.sun.intensity=(S.jan||[]).length?11*d*(1-.85*ch):0;C.sun.color.setRGB(1,.9,.76);for(const p of C.pts)p.intensity=p.userData.k*(4.4+4.2*noite);if(S.campo)I.fundo.map=noite>.5?I.noiteC||(I.noiteC=esp(campoF(T,1))):I.diaC||(I.diaC=esp(campoF(T,0)));else{I.fundo.map=I.dia||(I.dia=esp(fachada(T,0)));if(noite>.5)I.fundo.map=I.noite||(I.noite=esp(fachada(T,1)))}I.fundo.color.setScalar(noite>.5?1:1.5*(1-.35*ch)*(1-noite*.8));I.passeio.color.set(S.campo?noite>.5?'#141c14':'#8fae5c':noite>.5?'#191a1e':'#b9b3a6').multiplyScalar(noite>.5?1:1.35*(1-.35*ch));I.sombra=1};
 I.salas={};
 /* liberta as salas mais antigas, para a memória do telemóvel não encher; voltam a ser montadas se lá entrares outra vez */
 const TXS=['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap','alphaMap'],USO=[];
 I.usa=k=>{const i=USO.indexOf(k);if(i>=0)USO.splice(i,1);USO.push(k)};
 const recursos=(sc,S)=>{sc.traverse(o=>{if(o.isSkinnedMesh||!o.geometry||!o.material)return;S.add(o.geometry);for(const m of [].concat(o.material)){S.add(m);for(const t of TXS)if(m[t])S.add(m[t])}});return S};
-I.poda=(max,fica)=>{for(const k in SALAS)if(SALAS[k].carga&&!I.salas[k])return;/* há uma sala a carregar */while(TRZ.length>2){const i=TRZ.findIndex(q=>q!==fica);if(i<0)break;const k=TRZ.splice(i,1)[0];SALAS[k].tz=0;soltaMod(k,new Set([...USO.filter(q=>I.salas[q]),...TRZ].flatMap(q=>SALAS[q].mod)))}const L=USO.filter(k=>I.salas[k]);while(L.length>max){const k=L.find(q=>q!==fica);if(!k)return;L.splice(L.indexOf(k),1);const C=I.salas[k],vivo=new Set([I.fundo,I.passeio,I.canto,I.canto.map,I.dia,I.noite,FG]);for(const q of L)recursos(I.salas[q].sc,vivo);const mod=new Set([...L,...TRZ].flatMap(q=>SALAS[q].mod));soltaMod(k,mod);
+I.poda=(max,fica)=>{for(const k in SALAS)if(SALAS[k].carga&&!I.salas[k])return;/* há uma sala a carregar */while(TRZ.length>2){const i=TRZ.findIndex(q=>q!==fica);if(i<0)break;const k=TRZ.splice(i,1)[0];SALAS[k].tz=0;soltaMod(k,new Set([...USO.filter(q=>I.salas[q]),...TRZ].flatMap(q=>SALAS[q].mod)))}const L=USO.filter(k=>I.salas[k]);while(L.length>max){const k=L.find(q=>q!==fica);if(!k)return;L.splice(L.indexOf(k),1);const C=I.salas[k],vivo=new Set([I.fundo,I.passeio,I.canto,I.canto.map,I.dia,I.noite,I.diaC,I.noiteC,FG]);for(const q of L)recursos(I.salas[q].sc,vivo);const mod=new Set([...L,...TRZ].flatMap(q=>SALAS[q].mod));soltaMod(k,mod);
  if(I.tira)I.tira(C);C.sc.traverse(o=>{if(o.isLight&&o.dispose)o.dispose()});
  /* os materiais ficam: deitá-los fora obrigava a compilar tudo outra vez da próxima vez que passasses à porta */const fora=recursos(C.sc,new Set);for(const x of fora)if(!vivo.has(x)&&!x.isMaterial)x.dispose();for(const Q of [MC,TC])for(const id in Q)if(fora.has(Q[id])&&!vivo.has(Q[id]))delete Q[id];
  delete I.salas[k];SALAS[k].carga=null;USO.splice(USO.indexOf(k),1)}};
