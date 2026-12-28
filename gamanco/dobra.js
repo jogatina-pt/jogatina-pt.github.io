@@ -132,7 +132,10 @@ export const rioY=z=>-1.6+1.25*ram(140,186,z);
 export const ROT=[{x:58,y:128},{x:30,y:128,ob:1},{x:170,y:114,ob:1}];
 export const rotD=(x,z)=>{let b=99;for(const r of ROT)b=Math.min(b,Math.hypot(x-r.x,z-r.y));return b};
 /* matriz que leva um objeto do mapa direito para o dobrado (escala, rumo, altura e inclinação do chão). k = tamanho de um quadrado nas unidades do objeto */
-const mq={...o};export function mat(x,z,k,dx,dz,out,fixo){F(x,z,mq);let hx=0,hz=0,h;if(fixo!=null)h=fixo;else{alt(x,z,mq);h=mq.H;hx=mq.hx;hz=mq.hz}let t=mq.t;if(dx||dz)t=Math.atan2(mq.c*dx+mq.d*dz,mq.a*dx+mq.b*dz)-Math.atan2(dz,dx);const s=mq.s,c=C(t)*s,n=S(t)*s,px=x*k,pz=z*k,e=out.elements;
+const mq={...o};/* modo 1: fica sempre direito (pessoas). modo 2: corpo rígido assente na encosta (carros), sem esticar */
+export function mat(x,z,k,dx,dz,out,fixo,modo){F(x,z,mq);let hx=0,hz=0,h;if(fixo!=null)h=fixo;else{alt(x,z,mq);h=mq.H;hx=mq.hx;hz=mq.hz}let t=mq.t;if(dx||dz)t=Math.atan2(mq.c*dx+mq.d*dz,mq.a*dx+mq.b*dz)-Math.atan2(dz,dx);const s=mq.s,c=C(t)*s,n=S(t)*s,px=x*k,pz=z*k,e=out.elements;
+ if(modo===1)hx=hz=0;else if(modo===2&&(hx*hx+hz*hz>.0009)){/* declive medido ao comprimento do carro, nos eixos do mapa dobrado */const E=.5,a=alt(x+E,z),b=alt(x-E,z),g=alt(x,z+E),f=alt(x,z-E);h=(a+b+g+f)/4;const u=(a-b)/(2*E),v=(g-f)/(2*E),D=mq.a*mq.d-mq.b*mq.c||1,gx=(u*mq.d-v*mq.c)/D,gz=(v*mq.a-u*mq.b)/D,L=1/Math.sqrt(1+gx*gx+gz*gz),X=-gx*L,Y=L,Z=-gz*L,q=1/(1+Y),r0=1-X*X*q,r2=-X*Z*q,s2=1-Z*Z*q;
+  e[0]=r0*c+r2*n;e[1]=-X*c-Z*n;e[2]=r2*c+s2*n;e[3]=0;e[4]=X*s;e[5]=Y*s;e[6]=Z*s;e[7]=0;e[8]=-r0*n+r2*c;e[9]=X*n-Z*c;e[10]=-r2*n+s2*c;e[11]=0;e[12]=mq.X*k-e[0]*px-e[8]*pz;e[13]=h*k-e[1]*px-e[9]*pz;e[14]=mq.Z*k-e[2]*px-e[10]*pz;e[15]=1;return out}
  e[0]=c;e[1]=hx;e[2]=n;e[3]=0;e[4]=0;e[5]=s;e[6]=0;e[7]=0;e[8]=-n;e[9]=hz;e[10]=c;e[11]=0;e[12]=mq.X*k-c*px+n*pz;e[13]=h*k-hx*px-hz*pz;e[14]=mq.Z*k-n*px-c*pz;e[15]=1;return out}
 /* tabela rápida para os vértices: X, Z, escala, cos, sen, altura */
 const VX=-190,VZ=-124,VN=912,VM=700;let VT=null;const vno=(i,j)=>{const n=(j*VN+i)*6;if(VT[n]!==VT[n]){const x=VX+i*.5,z=VZ+j*.5;F(x,z,tq);VT[n]=tq.X;VT[n+1]=tq.Z;VT[n+2]=tq.s;VT[n+3]=C(tq.t);VT[n+4]=S(tq.t);VT[n+5]=alt(x,z)}return n};
