@@ -1,7 +1,7 @@
 /* ================= Gamanço! — o campo e a serra a norte: chão, searas, vinhas, aldeias, moinhos e barragem =================
    Medidas em metros (1 quadrado do mapa = 4 m). A forma do terreno, das estradas e das casas vem de dobra.js */
 import * as T from '../lib/three.module.min.js';
-import {terraD,ilhaD,ilha,estD,trilhoD,lagoD,casaD,rioD,alt,CASAS,CAMPOS,VIAS,MONTE,campoEm,PISTA,loteEm,LOTES,zonaC} from './dobra.js?v=21';
+import {terraD,ilhaD,ilha,estD,trilhoD,lagoD,casaD,rioD,alt,CASAS,CAMPOS,VIAS,MONTE,campoEm,PISTA,loteEm,LOTES,zonaC} from './dobra.js?v=22';
 export function criarCampo(h){const {M,quad,quad1,box,fz,gq,corta,tampa,quartos,torno,cone,pole,house,sign,pinheiro,arvore,pedra,rnd,seed,pick,K,noRio,GS,C3}=h,MT=h.MT;const U1=[[0,0],[1,0],[1,1],[0,1]],S=Math.sin,C=Math.cos,ram=(a,b,x)=>{x=(x-a)/(b-a);return x<=0?0:x>=1?1:x*x*(3-2*x)},TAU=6.28319;
 const obs=o=>h.OBS().push(o),soT=(x,y)=>ilha(x,y)?.terra;
 const V=new T.Color,V2=new T.Color,lerp=(a,b,t)=>{V.set(a).lerp(V2.set(b),t);return[V.r,V.g,V.b]};
@@ -66,7 +66,7 @@ function barragem(){MT.identity();const z=-64.6*4,x0=93*4,x1=131*4;h.anc(112,-66
 function vaca(x,z,a){const M0=MT.clone();MT.makeRotationY(a).setPosition(x,.12,z);const c=rnd()<.5?'#f2eee4':'#7a4a2c',d=c==='#f2eee4'?'#2a2624':'#5d3620';box('cor',-.42,.42,.72,1.5,-1,.9,c,1,'');box('cor',-.43,.43,.85,1.51,-.35,.25,d,1,'');for(const u of [-.28,.28])for(const v of [-.8,.7])box('cor',u-.1,u+.1,0,.74,v-.1,v+.1,c,1,'d');box('cor',-.24,.24,1.0+(rnd()<.5?-.7:.25),1.42+(rnd()<.5?-.3:.3),.9,1.5,d,1,'');box('cor',-.04,.04,.6,1.35,-1.08,-1,d,1,'');MT.copy(M0);obs({x,z,t:'fixo',r:.8,h:1.5})}
 const PASTO=[[70,-8],[22,-28],[176,-22],[96,-10],[144,-26],[-2,-32]];
 function coisas(i,j){if((i+1)*K<-60||i*K>300||j*K>70&&i>=0||j*K>195)return;MT.identity();seed(i*71+j*913+77);
- for(let y=j*K;y<j*K+K;y++)for(let x=i*K;x<i*K+K;x++){const a=rnd(),b=rnd(),c=rnd(),d2=rnd();if(x>=0&&y>=0&&x<226)continue;const px=x+b,pz=y+c,d=terraD(px,pz);if(d>-4.2||!soT(px,pz))continue;if(Math.abs(px-130)<13&&pz>-19&&pz<-1||estD(px,pz)<1.15||trilhoD(px,pz)<.7||casaD(px,pz)<1.3||lagoD(px,pz)<1||loteEm(px,pz)||barr(px,pz)||noRio(px,pz)&&pz>-60&&rioD(px,pz)<1)continue;const f=campoEm(px,pz);if(f)continue;const X=px*4,Z=pz*4,m=mata(px,pz),s=incl(px,pz),mr=Math.hypot(px-MONTE.x,pz-MONTE.z)/MONTE.r;if(mr<.16)continue;
+ for(let y=j*K;y<j*K+K;y++)for(let x=i*K;x<i*K+K;x++){const a=rnd(),b=rnd(),c=rnd(),d2=rnd();if(x>=0&&y>=0&&x<226||x<-52)continue;const px=x+b,pz=y+c,d=terraD(px,pz);if(d>-4.2||!soT(px,pz))continue;if(Math.abs(px-130)<13&&pz>-19&&pz<-1||estD(px,pz)<1.15||trilhoD(px,pz)<.7||casaD(px,pz)<1.3||lagoD(px,pz)<1||loteEm(px,pz)||barr(px,pz)||noRio(px,pz)&&pz>-60&&rioD(px,pz)<1)continue;const f=campoEm(px,pz);if(f)continue;const X=px*4,Z=pz*4,m=mata(px,pz),s=incl(px,pz),mr=Math.hypot(px-MONTE.x,pz-MONTE.z)/MONTE.r;if(mr<.16)continue;
   if(s>.6?a<.10:a<.006+ram(.9,.4,mr)*.03){const e=.5+rnd()*rnd()*2.6;pedra(X,.05,Z,e);if(e>.7)obs({x:X,z:Z,t:'fixo',r:e*.75,h:e*.95});continue}
   const p=m>.56?.25*Math.min(1,(m-.5)*6):.022;if(a<.04+p&&a>.04){if(mr<1.15||m>.8||(x*7+y*13)%5<2){pinheiro(X,.05,Z,.75+d2*.6);obs({x:X,z:Z,t:'fixo',r:.26})}else{arvore(X,Z,1.2+d2*.8);obs({x:X,z:Z,t:'fixo',r:.3})}continue}
   if(d2<.022&&m>.3)pinheiro(X,-.15,Z,.16+rnd()*.2)}
