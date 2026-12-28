@@ -2,7 +2,7 @@
    colinas, uma costa recortada e um rio aos esses. Tudo em quadrados do mapa (1 = 4 m). */
 const S=Math.sin,C=Math.cos,ram=(a,b,x)=>{x=(x-a)/(b-a);return x<=0?0:x>=1?1:x*x*(3-2*x)},dram=(a,b,x)=>{const t=(x-a)/(b-a);return t<=0||t>=1?0:6*t*(1-t)/(b-a)};
 /* ---------- rio: por onde passa em cada rua horizontal (coluna de quarteirões) ---------- */
-export const PIT=14,RCOL=[7,7,8,9,9,9,9,9,9,8,7,7,6,6],PONTES=[1,3,6,8,10,12,13],LARG=4.2;
+export const PIT=14,RCOL=[7,7,8,9,9,9,9,9,9,8,7,7,6,6],PONTES=[1,3,4,6,8,10,11,12,13],LARG=4.2;
 const RX=j=>RCOL[Math.max(0,Math.min(13,j))]*PIT+9;
 export function rioX(z){if(z<=2)return RX(0)+S((z-2)*.12)*(2-z)*.12;if(z>=184)return RX(13);const j=Math.floor((z-2)/PIT),t=(z-2)/PIT-j,a=RX(j),b=RX(j+1),e=ram(.06,.94,t);return a+(b-a)*e+(a===b?S(t*Math.PI)*S(t*Math.PI)*((j%2)?2.2:-2.2):0)}
 export const rioL=z=>LARG+ram(186,200,z)*6;
@@ -58,7 +58,10 @@ export const VIAS=[
  {n:'Caminho do Moinho',w:.95,terra:1,p:curva([[26,-22],[8,-27],[-12,-34],[-23,-54],[-12,-74],[14,-83],[40,-80],[40,-64]])},
  {n:'Caminho da Azenha',w:.9,terra:1,p:curva([[74,-30],[90,-22],[97,-38],[92,-54],[84,-66]])},
  {n:'Caminho das Vinhas',w:.9,terra:1,p:curva([[136,-34],[122,-24],[119,-42],[124,-54],[132,-64]])},
- {n:'Trilho da Serra',w:.95,terra:1,p:curva([[166,-60],[170,-80],[192,-93],[216,-97],[240,-93],[254,-82],[256,-66]])}];
+ {n:'Trilho da Serra',w:.95,terra:1,p:curva([[166,-60],[170,-80],[192,-93],[216,-97],[240,-93],[254,-82],[256,-66]])},
+ /* bocas do túnel do Monte Bravo (alt = altura da estrada, em quadrados) e estrada da costa, do lado de lá */
+ {n:'Acesso ao túnel',w:1.6,alt:[2.1,2.2],p:curva([[187.4,-44.4],[194,-43.4],[201.5,-42.6]])},
+ {n:'Estrada da Costa',w:1.6,alt:[1.35,null],p:curva([[278.5,-45],[281,-40],[281.8,-30],[277,-18],[267,-9],[252,-4],[234,-6],[216,-7],[203,-10],[190,-12.5]])}];
 /* casas soltas e aldeias: [x,y,largura,fundura,tipo,rumo]  tipo: casa, igreja, celeiro, tasca, moinho, silo, bomba, motel */
 export const CARRIL={w:1.15,n:'Elétrico',ele:1,anel:1,p:[]};{const X0=-106,X1=-70,Z0=64,Z1=108,r=1.6,q=[[X1,Z1,0],[X0,Z1,1],[X0,Z0,2],[X1,Z0,3]];/* volta: cantos redondos */const P=CARRIL.p;P.push([X1,86]);for(const [x,z,k] of q){const a0=k*Math.PI/2,cx=x+(x<-90?r:-r),cz=z+(z>86?-r:r);for(let i=0;i<=5;i++){const a=a0+i/5*Math.PI/2;P.push([cx+C(a)*r,cz+S(a)*r])}}P.push([X1,86])}
 export const CASAS=[[34,-70,3,3,'casa',0],[38.5,-70.4,3,3,'casa',0],[43,-70.2,3,3,'casa',0],[52,-69.4,3,3,'casa',0],[56.5,-68.6,3,3,'casa',0],[33,-60,3,3,'casa',2],[43.5,-59.6,3,3,'casa',2],[53.5,-58.4,3,3,'casa',2],[47,-73.5,3,5,'igreja',0],[48,-59,4,3,'tasca',2],
@@ -116,7 +119,7 @@ const ilhaA0=(x,z)=>{const d=ilhaD(x,z);if(d>-2.5)return 0;const i=ilK;if(i.des)
 const ilhaA=(x,z)=>{if(!(x>280||z>256))return 0;const u=x*2,v=(z+200)*2,i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j;const n=(a,b)=>ilhaN(a,b-400);return(n(i,j)*(1-f)+n(i+1,j)*f)*(1-g)+(n(i,j+1)*(1-f)+n(i+1,j+1)*f)*g};
 /* tabela com a altura, de 2 em 2 quadrados e bem alisada */
 const GX=-190,GZ=-124,GN=242,GM=192;let HG=null;const faz=()=>{let A=new Float32Array(GN*GM);for(let j=0;j<GM;j++)for(let i=0;i<GN;i++)A[j*GN+i]=H(GX+i*2,GZ+j*2);for(let p=0;p<6;p++){const B=new Float32Array(GN*GM),dx=p%2?GN:1;for(let j=0;j<GM;j++)for(let i=0;i<GN;i++){const n=j*GN+i;let s=0,k=0;for(let r=-2;r<=2;r++){const u=p%2?j+r:i+r;if(u<0||u>=(p%2?GM:GN))continue;s+=A[n+r*dx];k++}B[n]=s/k}A=B}for(let j=0;j<GM;j++)for(let i=0;i<GN;i++){const x=GX+i*2,z=GZ+j*2;A[j*GN+i]=A[j*GN+i]*(x<14||z<14||x>214?ram(0,11,-terraD(x,z)):1)+campoH(x,z)}HG=A;
- /* as estradas talham o terreno: ao longo delas a altura é alisada, e de lado a lado fica direita */const N=new Float32Array(A);const PF=[];for(const e of VIAS){const h=e.p.map(q=>alt(q[0],q[1])),m=h.slice(),R=e.terra?2:e.p.length>70?3:4;for(let p=0;p<(e.terra?2:4);p++)for(let k=1;k<h.length-1;k++){let s=0,n=0;for(let u=-R;u<=R;u++){const w=Math.max(0,Math.min(h.length-1,k+u));s+=h[w];n++}m[k]=s/n;if(k===h.length-2)for(let u=1;u<h.length-1;u++)h[u]=m[u]}e.h=h;PF.push(e)}
+ /* as estradas talham o terreno: ao longo delas a altura é alisada, e de lado a lado fica direita */const N=new Float32Array(A);const PF=[];for(const e of VIAS){const h=e.p.map((q,i)=>{const a=alt(q[0],q[1]);if(!e.alt)return a;const n=e.p.length-1;if(e.alt[1]!=null)return e.alt[0]+(e.alt[1]-e.alt[0])*i/n;return e.alt[0]+(a-e.alt[0])*ram(0,9,i)}),m=h.slice(),R=e.terra?2:e.p.length>70?3:4;for(let p=0;p<(e.terra?2:4);p++)for(let k=1;k<h.length-1;k++){let s=0,n=0;for(let u=-R;u<=R;u++){const w=Math.max(0,Math.min(h.length-1,k+u));s+=h[w];n++}m[k]=s/n;if(k===h.length-2)for(let u=1;u<h.length-1;u++)h[u]=m[u]}e.h=h;PF.push(e)}
  for(let j=0;j<GM;j++)for(let i=0;i<GN;i++){const x=GX+i*2,z=GZ+j*2;if(x>=0&&x<224&&z>3)continue;let S0=0,W0=0,mx=0;for(const M of [EH,EHT]){segs(M,x,z);const L=M.get(Math.floor(x/8)+Math.floor(z/8)*1000);if(L)for(const e of L){const q=e[6];if(!q.h)continue;const t=Math.max(0,Math.min(1,((x-e[0])*e[2]+(z-e[1])*e[3])*e[4])),d=Math.hypot(x-e[0]-e[2]*t,z-e[1]-e[3]*t)-q.w,w=ram(q.terra?3:4.6,.6,d);if(w<=0)continue;const hh=q.h[e[7]-1]+(q.h[e[7]]-q.h[e[7]-1])*t,ww=w*w*w*(q.terra?.4:1);S0+=hh*ww;W0+=ww;if(w>mx)mx=w}}if(W0>0)N[j*GN+i]=A[j*GN+i]*(1-mx)+S0/W0*mx}
  for(const c of CASAS){const x=c[0]+c[2]/2,z=c[1]+c[3]/2,h=alt(x,z),R=Math.max(c[2],c[3])/2;for(let j=Math.floor((z-GZ-R-4)/2);j<=(z-GZ+R+4)/2;j++)for(let i=Math.floor((x-GX-R-4)/2);i<=(x-GX+R+4)/2;i++){if(i<0||j<0||i>=GN||j>=GM)continue;const X=GX+i*2,Z=GZ+j*2,d=Math.max(Math.abs(X-x)-c[2]/2,Math.abs(Z-z)-c[3]/2),w=ram(3.4,.4,d)*ram(-1,3,estD(X,Z)+.4);N[j*GN+i]+=(h-N[j*GN+i])*w}}
  HG=N};
@@ -133,8 +136,8 @@ export const ROT=[{x:58,y:128},{x:30,y:128,ob:1},{x:170,y:114,ob:1}];
 export const rotD=(x,z)=>{let b=99;for(const r of ROT)b=Math.min(b,Math.hypot(x-r.x,z-r.y));return b};
 /* matriz que leva um objeto do mapa direito para o dobrado (escala, rumo, altura e inclinação do chão). k = tamanho de um quadrado nas unidades do objeto */
 const mq={...o};/* modo 1: fica sempre direito (pessoas). modo 2: corpo rígido assente na encosta (carros), sem esticar */
-export function mat(x,z,k,dx,dz,out,fixo,modo){F(x,z,mq);let hx=0,hz=0,h;if(fixo!=null)h=fixo;else{alt(x,z,mq);h=mq.H;hx=mq.hx;hz=mq.hz}let t=mq.t;if(dx||dz)t=Math.atan2(mq.c*dx+mq.d*dz,mq.a*dx+mq.b*dz)-Math.atan2(dz,dx);const s=mq.s,c=C(t)*s,n=S(t)*s,px=x*k,pz=z*k,e=out.elements;
- if(modo===1)hx=hz=0;else if(modo===2&&(hx*hx+hz*hz>.0009)){/* declive medido ao comprimento do carro, nos eixos do mapa dobrado */const E=.5,a=alt(x+E,z),b=alt(x-E,z),g=alt(x,z+E),f=alt(x,z-E);h=(a+b+g+f)/4;const u=(a-b)/(2*E),v=(g-f)/(2*E),D=mq.a*mq.d-mq.b*mq.c||1,gx=(u*mq.d-v*mq.c)/D,gz=(v*mq.a-u*mq.b)/D,L=1/Math.sqrt(1+gx*gx+gz*gz),X=-gx*L,Y=L,Z=-gz*L,q=1/(1+Y),r0=1-X*X*q,r2=-X*Z*q,s2=1-Z*Z*q;
+export function mat(x,z,k,dx,dz,out,fixo,modo,nv){F(x,z,mq);let hx=0,hz=0,h;if(nv){h=nv.nh;hx=nv.ngx;hz=nv.ngz}else if(fixo!=null)h=fixo;else{alt(x,z,mq);h=mq.H;hx=mq.hx;hz=mq.hz}let t=mq.t;if(dx||dz)t=Math.atan2(mq.c*dx+mq.d*dz,mq.a*dx+mq.b*dz)-Math.atan2(dz,dx);const s=mq.s,c=C(t)*s,n=S(t)*s,px=x*k,pz=z*k,e=out.elements;
+ if(modo===1)hx=hz=0;else if(modo===2&&(hx*hx+hz*hz>.0009)){/* declive medido ao comprimento do carro, nos eixos do mapa dobrado */let u=hx,v=hz;if(!nv){const E=.5,a=alt(x+E,z),b=alt(x-E,z),g=alt(x,z+E),f=alt(x,z-E);h=(a+b+g+f)/4;u=(a-b)/(2*E);v=(g-f)/(2*E)}const D=mq.a*mq.d-mq.b*mq.c||1,gx=(u*mq.d-v*mq.c)/D,gz=(v*mq.a-u*mq.b)/D,L=1/Math.sqrt(1+gx*gx+gz*gz),X=-gx*L,Y=L,Z=-gz*L,q=1/(1+Y),r0=1-X*X*q,r2=-X*Z*q,s2=1-Z*Z*q;
   e[0]=r0*c+r2*n;e[1]=-X*c-Z*n;e[2]=r2*c+s2*n;e[3]=0;e[4]=X*s;e[5]=Y*s;e[6]=Z*s;e[7]=0;e[8]=-r0*n+r2*c;e[9]=X*n-Z*c;e[10]=-r2*n+s2*c;e[11]=0;e[12]=mq.X*k-e[0]*px-e[8]*pz;e[13]=h*k-e[1]*px-e[9]*pz;e[14]=mq.Z*k-e[2]*px-e[10]*pz;e[15]=1;return out}
  e[0]=c;e[1]=hx;e[2]=n;e[3]=0;e[4]=0;e[5]=s;e[6]=0;e[7]=0;e[8]=-n;e[9]=hz;e[10]=c;e[11]=0;e[12]=mq.X*k-c*px+n*pz;e[13]=h*k-hx*px-hz*pz;e[14]=mq.Z*k-n*px-c*pz;e[15]=1;return out}
 /* tabela rápida para os vértices: X, Z, escala, cos, sen, altura */
@@ -150,3 +153,20 @@ export function vagas(l){const V=[],W=l.w*4,H=Math.PI/2,w=2.76,fila=(u0,n,v,a,sa
  return V}
 /* troços de estacionamento no Cais da Ribeira */
 export const CLUG=[[46,56.4],[58.6,62.4],[66,78.2],[90,100.2],[102.6,106.2],[110,122.2]];
+
+/* ================= estradas a outro nível: via rápida elevada, saídas, viaduto e túnel =================
+   Cada uma é uma linha com a altura do tabuleiro em cada ponto (em quadrados, contada do chão da cidade ou absoluta no campo).
+   Quem lá anda guarda em que estrada está; por baixo (ou por cima, no túnel) o mapa continua a funcionar como sempre. */
+const reta=(P,e=2.5)=>{const o=[P[0]];for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/e));for(let k=1;k<=n;k++)o.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}return o};
+export const VR=2.0,NIV=[
+ {n:'Via Rápida',w:1.72,fx:2,p:reta([[1.6,86],[4.2,86],[183.6,86]],2.4),f:(x)=>VR*ram(4.2,22,x)*ram(181.8,164,x)},
+ {n:'Saída do Parque',w:1.02,p:curva([[37,86.4],[33.6,86.9],[30.6,88.1],[28.5,90.2],[27.35,93],[27.03,96.5],[27.03,104],[27.03,112.4]],1.6),g:(t,L)=>VR*(1-ram(.16*L,L-1.2,t))},
+ {n:'Viaduto da Praia',w:1.15,p:reta([[170.4,128],[172.2,128],[209,128]],2.3),f:x=>1.95*ram(172.2,186.2,x)*ram(208.6,194.4,x)},
+ {n:'Túnel do Monte Bravo',w:1.6,tun:1,p:curva([[201.5,-42.6],[216,-41.6],[240,-42.6],[262,-44.4],[278.5,-45]]),a:[2.2,1.35]}];
+for(const e of NIV){const q=[0];for(let i=1;i<e.p.length;i++)q.push(q[i-1]+Math.hypot(e.p[i][0]-e.p[i-1][0],e.p[i][1]-e.p[i-1][1]));e.q=q;e.L=q[q.length-1]}
+let NHM=null;const fazNiv=()=>{NHM=new Map;for(const e of NIV){e.h=e.p.map((p,i)=>e.a?e.a[0]+(e.a[1]-e.a[0])*e.q[i]/e.L:alt(p[0],p[1])+(e.f?e.f(p[0]):e.g(e.q[i],e.L)));for(let i=1;i<e.p.length;i++){const [a,c]=e.p[i-1],[f,g]=e.p[i],R=e.w+1.5;for(let v=Math.floor((Math.min(c,g)-R)/8);v<=Math.floor((Math.max(c,g)+R)/8);v++)for(let u=Math.floor((Math.min(a,f)-R)/8);u<=Math.floor((Math.max(a,f)+R)/8);u++){const k=u+v*1000;(NHM.get(k)||NHM.set(k,[]).get(k)).push([a,c,f-a,g-c,1/((f-a)**2+(g-c)**2||1),e,i])}}}};
+/* a estrada elevada (ou o túnel) que passa em (x,z) à altura mais parecida com h; so = só essa; m = folga para lá da berma */
+const NR=[0,1,2].map(()=>({e:null,d:9,h:0,l:0,ux:1,uz:0,s:0}));let nri=0;
+export function niv(x,z,h,so,m=0){if(!NHM)fazNiv();const L=NHM.get(Math.floor(x/8)+Math.floor(z/8)*1000);if(!L)return null;let bd=1e9,o=null;const pe=new Map;for(const q of L){const e=q[5];if(so&&e!==so)continue;const t=Math.max(0,Math.min(1,((x-q[0])*q[2]+(z-q[1])*q[3])*q[4])),dx=x-q[0]-q[2]*t,dz=z-q[1]-q[3]*t,d=Math.hypot(dx,dz)-e.w;if(d>m)continue;const i=q[6];/* para lá das pontas não há estrada */if(t===0&&i===1&&dx*q[2]+dz*q[3]<-.02||t===1&&i===e.p.length-1&&dx*q[2]+dz*q[3]>.02)continue;const w=pe.get(e);if(w&&w[0]<=d)continue;pe.set(e,[d,t,i,q,dx,dz])}
+ for(const [e,[d,t,i,q,dx,dz]] of pe){const hh=e.h[i-1]+(e.h[i]-e.h[i-1])*t,k=Math.abs(hh-h);if(k<bd){bd=k;const l=1/Math.sqrt(q[4]===0?1:q[4]),n=Math.hypot(q[2],q[3])||1,r=o||(o=NR[nri=(nri+1)%3]);r.e=e;r.d=d;r.h=hh;r.ux=q[2]/n;r.uz=q[3]/n;r.l=-dx*r.uz+dz*r.ux;r.s=e.q[i-1]+t*(e.q[i]-e.q[i-1]);r.g=(e.h[i]-e.h[i-1])/n}}return o}
+/* altura da tampa do túnel junto às bocas */export const TUNH=1.75;

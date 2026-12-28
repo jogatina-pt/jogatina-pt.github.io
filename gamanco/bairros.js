@@ -3,7 +3,7 @@
    casas de madeira com alpendre a sul, armazéns e chaminés na zona industrial e casas claras junto à praia. Medidas em metros. */
 import * as T from '../lib/three.module.min.js';
 import {mergeGeometries} from '../lib/BufferGeometryUtils.js';
-import {alt,estD,zonaC,LETRAS} from './dobra.js?v=24';
+import {alt,estD,zonaC,LETRAS,niv} from './dobra.js?v=25';
 export function criarBairros(h){const {M,quad,quad1,box,fz,gq,torno,rnd,seed,pick,K,C3,MT,cvt,patch,tex,tl,sign,pole,reg,front,windowAt,dobrar,G,F}=h,B={},U1=[[0,0],[1,0],[1,1],[0,1]],S=Math.sin,C=Math.cos,PI=Math.PI,TAU=6.28319;
 const obs=o=>h.OBS().push(o);
 /* ---------- materiais ---------- */
@@ -95,7 +95,7 @@ B.painelTecto=(x,y,z,rot,k,w=9)=>{const M0=MT.clone();MT.multiply(new T.Matrix4(
 const PAINEIS=[[185.35,34,PI,0],[185.35,64,0,1],[185.35,96,PI,4],[185.35,128,0,5],[185.35,158,PI,3]];
 B.coisas=(i,j)=>{MT.identity();seed(i*57+j*311+19);const X=i*K,Z=j*K;
  /* postes e fios nos bairros do sul e na zona industrial: ao longo do passeio de baixo da rua */const zz=zonaC(X+9,Z+9);if((zz==='sul'||zz==='ind')&&i>=0&&j>=0){const L=[4.6,9.4,14].map(u=>[(X+u+.6)*4,(Z+3)*4+.7,0]);let a=zonaC(X-5,Z+9)===zz?[(X+.6)*4,(Z+3)*4+.7,0]:null;for(const p of L){const t=tl(Math.floor(p[0]/4),Math.floor(p[1]/4));if(t!==1||(p[0]/4-X)>=14&&false){a=null;continue}poste(p,a);a=p}}
- for(const [x,z,r,k] of PAINEIS)if(Math.floor(x/K)===i&&Math.floor(z/K)===j){B.painelRua(x*4,z*4,r,k)}
+ for(const [x,z,r,k] of PAINEIS)if(!niv(x,z,2,null,1.5)&&Math.floor(x/K)===i&&Math.floor(z/K)===j){B.painelRua(x*4,z*4,r,k)}
  /* quintais: vedação de rede com portão aberto, sebes nas vivendas, relva seca */if((zz==='sul'||zz==='rico'||zz==='praia')&&h.moradias(i,j)){for(const [lx,ly] of [[4,4],[9,4],[4,9],[9,9]]){const x0=(X+lx)*4,z0=(Z+ly)*4,x1=x0+20,z1=z0+20,f=z1-.25;if(zz==='sul'&&rnd()<.75){const gate=x0+4+rnd()*3;for(const [a,b] of [[x0+.3,Math.min(gate,x0+7.6)],[x0+12.6,x1-.3]]){if(b-a<1.5)continue;const n=Math.max(1,Math.round((b-a)/2.4));for(let q=0;q<=n;q++){const xx=a+(b-a)*q/n;box('cor',xx-.035,xx+.035,.1,1.25,f-.035,f+.035,'#9aa0a3',1,'d')}quad('rde',[a,.15,f],[b,.15,f],[b,1.2,f],[a,1.2,f],[[0,0],[(b-a)*.9,0],[(b-a)*.9,1],[0,1]],'#ffffff');obs({x:(a+b)/2,z:f,t:'fixo',hx:(b-a)/2,hz:.06,h:1.2})}}
    if(zz==='rico'){for(const [a,b] of [[x0+.4,x0+7.4],[x0+12.8,x1-.4]]){box('cor',a,b,.1,1.35,f-.75,f-.05,'#3c5f2b',1,'dB');box('cor',a+.08,b-.08,1.35,1.42,f-.68,f-.12,'#4d7436',1,'dB');obs({x:(a+b)/2,z:f-.4,t:'fixo',hx:(b-a)/2,hz:.35,h:1.4})}if(rnd()<.7){const px=x0+1.2,pz=z0+17.4;palma(px,pz,.9+rnd()*.3);obs({x:px,z:pz,t:'fixo',r:.25})}}
    if(zz==='praia'&&rnd()<.45){const px=x1-1.4,pz=z1-2.2;palma(px,pz,.75+rnd()*.3);obs({x:px,z:pz,t:'fixo',r:.25})}
