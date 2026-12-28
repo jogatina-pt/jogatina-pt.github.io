@@ -31,13 +31,24 @@ function H0(x,z){let h=1.15*(1+S(.052*x+.6)*S(.048*z+1.9))+.55*(1+S(.031*x-.026*
 let HL=null;
 export function H(x,z){if(HL==null)HL=H0(...LAGO);const d=Math.hypot(x-LAGO[0],z-LAGO[1]),h=H0(x,z);return d<20?h+(HL-h)*ram(20,7,d):h}
 /* ---------- mar alto: ilhas fora da quadrícula (têm de ficar para lá de x=282 ou z=258, onde o terreno já segue a direito) ---------- */
-export const ILHAS=[{x:306,y:150,r:15,n:'Ilha das Gaivotas',p:0},{x:64,y:284,r:17,n:'Ilha do Baú',p:1.7},{x:176,y:322,r:13,n:'Ilhéu do Náufrago',p:3.1},{x:330,y:268,r:22,n:'Ilha Grande',p:4.4},{x:-58,y:312,r:13,n:'Ilhéu do Silêncio',p:5.3}],MAR={x0:-140,x1:430,y0:-50,y1:430};
-export const ilha=(x,z)=>{for(const i of ILHAS)if(Math.abs(x-i.x)<i.r+16&&Math.abs(z-i.y)<i.r+16)return i;return null};
-/* distância à margem da ilha: negativa em terra */
-export function ilhaD(x,z){const i=ilha(x,z);if(!i)return 99;const dx=x-i.x,dz=z-i.y,a=Math.atan2(dz,dx);return Math.hypot(dx,dz)-i.r*(1+.11*S(2*a+i.p)+.08*S(3*a+i.p*2.3)+.045*S(5*a-i.p))}
+export const ILHAS=[{x:300,y:38,r:14,n:'Ilha das Gaivotas',p:0},{x:64,y:284,r:17,n:'Ilha do Baú',p:1.7},{x:176,y:322,r:13,n:'Ilhéu do Náufrago',p:3.1},{x:330,y:268,r:22,n:'Ilha Grande',p:4.4},{x:-58,y:312,r:13,n:'Ilhéu do Silêncio',p:5.3},{x:372,y:112,r:64,n:'Terra Quente',p:2.2,des:1}],MAR={x0:-140,x1:490,y0:-50,y1:430};
+const ilD=(i,x,z)=>{const dx=x-i.x,dz=z-i.y,a=Math.atan2(dz,dx);return Math.hypot(dx,dz)-i.r*(1+(i.des?.6:1)*(.11*S(2*a+i.p)+.08*S(3*a+i.p*2.3)+.045*S(5*a-i.p)))};
+let ilK=null;/* distância à margem da ilha mais próxima: negativa em terra */
+export function ilhaD(x,z){let b=99;ilK=null;for(const i of ILHAS)if(Math.abs(x-i.x)<i.r*1.12+14&&Math.abs(z-i.y)<i.r*1.12+14){const d=ilD(i,x,z);if(d<b){b=d;ilK=i}}return b}
+export const ilha=(x,z)=>{ilhaD(x,z);return ilK};
+/* ---------- Terra Quente: estrada sobre o mar, estradas do deserto, pista de aviação e casas ---------- */
+const VOLTA=[[340,143],[332,128],[334,108],[343,88],[362,74],[386,72],[406,84],[414,104],[410,126],[396,142],[374,150],[352,149],[340,143]];
+export const ESTR=[{w:2,p:[[226,184],[286,184],[299,181],[311,172],[322,160],[332,150],[340,143]]},{w:1.8,p:VOLTA},{w:1.5,p:[[334,112],[350,112],[356,112]]},{w:1.4,p:[[362,74],[366,88],[364,100]]}],PISTA=[356,103,404,110],CASAST=[[345,96,4,3],[350,92,4,3],[356,88,3,3],[370,80,4,3],[376,79,3,3],[383,79,4,3],[371,87,4,3],[358,96,8,5]];
+export function estD(x,z){if(x<224||x>420)return 99;let b=99;for(const e of ESTR)for(let i=1;i<e.p.length;i++){const[a,c]=e.p[i-1],[f,g]=e.p[i],u=f-a,v=g-c,t=Math.max(0,Math.min(1,((x-a)*u+(z-c)*v)/(u*u+v*v))),d=Math.hypot(x-a-u*t,z-c-v*t)-e.w;if(d<b)b=d}return b}
+const retD=(x,z,a,b,c,d)=>{const u=Math.max(a-x,x-c),v=Math.max(b-z,z-d);return u>0&&v>0?Math.hypot(u,v):Math.max(u,v)};
+export const pistaD=(x,z)=>retD(x,z,...PISTA),casaD=(x,z)=>{let b=99;for(const c of CASAST)b=Math.min(b,retD(x,z,c[0],c[1],c[0]+c[2],c[1]+c[3]));return b};
+/* tipo de chão fora da quadrícula: 0 estrada, 2 casa, 4 mar, 6 pista, 8 areia, 12 terra batida */
+export function terraT(x,z){if(estD(x,z)<0)return 0;const d=ilhaD(x,z);if(d>1.2)return 4;if(ilK.des){if(pistaD(x,z)<0)return 6;if(casaD(x,z)<0)return 2;if(d<-7)return 12}return 8}
 /* perfil da praia, em metros: do fundo do mar até à areia seca */
 export function ilhaY(d){const P=[[-2,.14],[0,.06],[.62,.03],[1.25,-.12],[2.15,-.4],[4.5,-1.1]];if(d<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(d<=P[i][0]){const[a,p]=P[i-1],[b,q]=P[i];return p+(q-p)*(d-a)/(b-a)}return -1.1}
-const ilhaA=(x,z)=>{const d=ilhaD(x,z);if(d>-2.5)return 0;const i=ilha(x,z);return i.r*.055*ram(0,i.r*.62,-d-2.5)*(1+.18*S(x*.35+i.p)*S(z*.31))};
+const ilhaA0=(x,z)=>{const d=ilhaD(x,z);if(d>-2.5)return 0;const i=ilK;if(i.des){const m=ram(1,9,estD(x,z))*ram(1,10,pistaD(x,z))*ram(1,8,casaD(x,z)),b=ram(3,16,-d-2.5);return .8*ram(0,18,-d-2.5)+m*b*(1.5*Math.pow(.5+.5*S(x*.19+1.5*S(z*.11))*S(z*.16+.7),1.6)+3.6*Math.pow(Math.max(0,S(x*.071+2.1)*S(z*.083+.4)),4))}return i.r*.055*ram(0,i.r*.62,-d-2.5)*(1+.18*S(x*.35+i.p)*S(z*.31))};
+/* tabela (de meio em meio quadrado) para não repetir as contas */const IA=new Map;const ilhaN=(i,j)=>{const k=i*4096+j;let v=IA.get(k);if(v===undefined){v=ilhaA0(i/2,j/2);if(IA.size>60000)IA.clear();IA.set(k,v)}return v};
+const ilhaA=(x,z)=>{if(!(x>280||z>256))return 0;const u=x*2,v=(z+200)*2,i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j;const n=(a,b)=>ilhaN(a,b-400);return(n(i,j)*(1-f)+n(i+1,j)*f)*(1-g)+(n(i,j+1)*(1-f)+n(i+1,j+1)*f)*g};
 /* tabela com a altura, de 2 em 2 quadrados e bem alisada */
 const GX=-54,GZ=-54,GN=168,GM=156;let HG=null;const faz=()=>{let A=new Float32Array(GN*GM);for(let j=0;j<GM;j++)for(let i=0;i<GN;i++)A[j*GN+i]=H(GX+i*2,GZ+j*2);for(let p=0;p<6;p++){const B=new Float32Array(GN*GM),dx=p%2?GN:1;for(let j=0;j<GM;j++)for(let i=0;i<GN;i++){const n=j*GN+i;let s=0,k=0;for(let r=-2;r<=2;r++){const u=p%2?j+r:i+r;if(u<0||u>=(p%2?GM:GN))continue;s+=A[n+r*dx];k++}B[n]=s/k}A=B}HG=A};
 const cu=(a,b,c,d,t)=>{const t2=t*t,t3=t2*t;return(a*(1-3*t+3*t2-t3)+b*(4-6*t2+3*t3)+c*(1+3*t+3*t2-3*t3)+d*t3)/6},cd=(a,b,c,d,t)=>(a*(-1+2*t-t*t)+b*(-4*t+3*t*t)+c*(1+2*t-3*t*t)+d*t*t)/2;
