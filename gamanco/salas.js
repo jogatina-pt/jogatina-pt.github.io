@@ -1,5 +1,5 @@
 /* Gamanço! — o que há dentro de cada interior (medidas em metros) */
-import {maisSalas} from './salas2.js?v=29';import {casasSalas} from './salas3.js?v=29';
+import {maisSalas} from './salas2.js?v=30';import {casasSalas} from './salas3.js?v=30';import {sorteSalas} from './salas4.js?v=30';
 export function salas({mat,cor,metal,luz,vidro,espelho,xadrez,cv,T,PI}){
 const H=PI/2;let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,pick=a=>a[Math.floor(rnd()*a.length)],memo={};
 const imagem=(k,w,h,f,em)=>memo[k]||(memo[k]=em?new T.MeshBasicMaterial({map:cv(w,h,f),color:new T.Color(em,em,em)}):new T.MeshStandardMaterial({map:cv(w,h,f),roughness:.6}));
@@ -124,5 +124,5 @@ V.roupa={alt:3,chao:()=>mat('i_lam',{s:2,r:.4,nm:1,ns:.4,shiny:.3}),parede:()=>r
   /* sapatos */for(let i=0;i<5;i++){const x=3.4+i*.55;B(ma,.42,.03,.26,x,1.35,.13);for(const u of [-.06,.06]){const c=lin(roupa[(i*2)%9]);RB(c,.085,.075,.25,.035,x+u,1.41,.14);B(cor('#f1efe9',.8),.088,.022,.255,x+u,1.376,.14)}}quadro(C,imagem('moda',512,220,g=>{g.fillStyle='#2b2624';g.fillRect(0,0,512,220);g.fillStyle='#f1e2cf';g.textAlign='center';g.font='italic 700 92px serif';g.fillText('Moda Lusa',256,128);g.font='28px sans-serif';g.fillText('D E S D E   1 9 7 4',256,178)}),1.9,.82,4.5,2.15,0,0,null);
   for(const x of [2,4.75,7.5])for(const z of [2,4.8]){CY(cor('#2b2624',.4),.05,.05,.12,x,2.94,z);CY(luz('#fff0d4',1.9),.042,.042,.01,x,2.875,z)}
   C.manequins=[[1.5,5.9,2.6,'Female_Adult_05'],[2.6,6.2,-2.8,'Male_Adult_03']]}};
-const X=maisSalas({mat,cor,metal,luz,vidro,cv,T,PI,H,rnd,pick,imagem,quadro,tv,balcao,nog,lin,reb,branco,pedra,garrafas,candeeiro,relogio,varao,dobrada,mesaCafe,cafeteira,vitrina,mvidro});maquina=X.maquina;delete X.maquina;Object.assign(V,X,casasSalas({mat,cor,metal,luz,vidro,T,PI,H,rnd,pick,imagem,quadro,tv,nog,lin,reb,branco,pedra,garrafas,relogio,chavena}));
+const X=maisSalas({mat,cor,metal,luz,vidro,cv,T,PI,H,rnd,pick,imagem,quadro,tv,balcao,nog,lin,reb,branco,pedra,garrafas,candeeiro,relogio,varao,dobrada,mesaCafe,cafeteira,vitrina,mvidro});maquina=X.maquina;delete X.maquina;Object.assign(V,X,casasSalas({mat,cor,metal,luz,vidro,T,PI,H,rnd,pick,imagem,quadro,tv,nog,lin,reb,branco,pedra,garrafas,relogio,chavena}),sorteSalas({mat,cor,metal,luz,vidro,espelho,cv,T,PI,H,rnd,pick,imagem,quadro,tv,nog,mog,lin,reb,branco,pedra,garrafas,relogio}));
 return V}

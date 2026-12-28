@@ -3,8 +3,8 @@ import * as T from '../lib/three.module.min.js';
 import {GLTFLoader} from '../lib/GLTFLoader.js';
 import {mergeGeometries} from '../lib/BufferGeometryUtils.js';
 import * as SKU from '../lib/SkeletonUtils.js';
-import {interior,carroceria,pintura,roda,rodaLonge,materialRoda,LIBRE,LETRAS} from './carroc.js?v=29';
-const U=.25,V='?v=29';
+import {interior,carroceria,pintura,roda,rodaLonge,materialRoda,LIBRE,LETRAS} from './carroc.js?v=30';
+const U=.25,V='?v=30';
 export function criarAtores({W,man,cam,MODELS,TS}){
 const A={},GL=new GLTFLoader(man),TX=new T.TextureLoader(man),M4=4/TS;
 /* ---------- carros ---------- */
@@ -152,6 +152,8 @@ A.item=(g,o,M='R')=>{const u=g.userData;u.itens=u.itens||{};if(u.itens[M]===o)re
 function poeItens(g){const u=g.userData;LI.copy(g.matrixWorld).invert();for(const M of ['L','R']){const o=u.itens[M];if(!o)continue;u.N['Bip01_'+M+'_Hand'].getWorldPosition(LH).applyMatrix4(LI);u.N['Bip01_'+M+'_Forearm'].getWorldPosition(LE_).applyMatrix4(LI);LD_.copy(LH).sub(LE_).normalize();const q=o.userData.p||[0,0,0];o.position.set(LH.x+LD_.x*.085*U+q[0]*U,LH.y+LD_.y*.085*U+q[1]*U,LH.z+LD_.z*.085*U+q[2]*U)}}
 /* gestos: abrir a porta, partir o vidro, puxar alguém */
 function faz(g,a){const N=g.userData.N;g.updateMatrixWorld(true);g.getWorldQuaternion(qg);const p=a.p,s=Math.sin(Math.min(1,p)*Math.PI),M=a.m||'R',q=M==='L'?1:-1;if(a.k==='abre'){arm(g,N['Bip01_'+M+'_UpperArm'],q*.2,-.62,.75,s);arm(g,N['Bip01_'+M+'_Forearm'],q*.05,-.02,1-.7*p,s)}else if(a.k==='vidro'){torce(N.Bip01_Spine1,-q*.9*(s-.35*Math.sin(p*Math.PI*2)));arm(g,N['Bip01_'+M+'_UpperArm'],q*.75,.05,.65,s);arm(g,N['Bip01_'+M+'_Forearm'],-q*.95,.05,.2,s);gira(N.Bip01_Spine,.12*s)}else if(a.k==='puxa'){const e=Math.min(1,p*3)*Math.min(1,(1-p)*3.5),r=Math.max(0,p-.35)/.65;gira(N.Bip01_Spine1,.42*(1-r)*e-.12*r);torce(N.Bip01_Spine1,q*.9*r*e);for(const t of ['L','R']){const o=t==='L'?1:-1;arm(g,N['Bip01_'+t+'_UpperArm'],o*.12+q*.5*r,-.5+.1*r,.9-.25*r,e);arm(g,N['Bip01_'+t+'_Forearm'],-o*.15+q*.4*r,-.1,1-.45*r,e)}punho(g.userData,.8)}else if(a.k==='saido'){for(const t of ['L','R']){const o=t==='L'?1:-1;arm(g,N['Bip01_'+t+'_UpperArm'],o*.4,.25,.8,s);arm(g,N['Bip01_'+t+'_Forearm'],o*.2,.6,.7,s)}gira(N.Bip01_Spine1,.5*s)}else if(a.k==='maos'||a.k==='algema'||a.k==='algemar'){const w=Math.min(1,(u_=>u_.gw=Math.min(1,(u_.gw||0)+.08))(g.userData));for(const t of ['L','R']){const o=t==='L'?1:-1,[c,d]=a.k==='maos'?[[o*.6,.45,.12],[o*.08,1,.1]]:a.k==='algema'?[[o*.3,-.85,-.35],[-o*.42,-.5,-.62]]:[[o*.08,-.62,.7],[-o*.12,-.22,1]];arm(g,N['Bip01_'+t+'_UpperArm'],...c,w);arm(g,N['Bip01_'+t+'_Forearm'],...d,w)}if(a.k==='algema')gira(N.Bip01_Neck,.25)}
+ else if(a.k==='acena'){const e=Math.min(1,p*5)*Math.min(1,(1-p)*5),b=Math.sin(p*Math.PI*6)*.42;arm(g,N.Bip01_R_UpperArm,-.72,.42,.28,e);arm(g,N.Bip01_R_Forearm,-.16+b,1,.16,e)}
+ else if(a.k==='provoca'){const e=Math.min(1,p*5)*Math.min(1,(1-p)*5),b=Math.sin(p*Math.PI*5)*.2;for(const t of ['L','R']){const o=t==='L'?1:-1;arm(g,N['Bip01_'+t+'_UpperArm'],o*.72,-.52,.42,e);arm(g,N['Bip01_'+t+'_Forearm'],o*(.62+b*.4),.12+b,.78,e)}gira(N.Bip01_Spine1,-.1*e);gira(N.Bip01_Neck,-.16*e)}
  else if(a.k==='come'||a.k==='bebe'){const m=a.m||0,w=a.w==null?1:a.w;boca(g,a);leva(g,'R',-.13+.09*m,1.20+(a.k==='bebe'?a.palha?.175:.27:.245)*m,.31-(a.k==='bebe'?.115:.125)*m,w,-.6,-.75,-.2);if(a.pires)leva(g,'L',.10,1.17,.30,w);punho(g.userData,.5)}
  else if(a.k==='garfo'){const m=a.m||0,w=a.w==null?1:a.w;boca(g,a);leva(g,'L',.13,1.13,.27,w);leva(g,'R',-.10+.02*m,1.23+.25*m,.33-.05*m,w,-.6,-.7,-.2);punho(g.userData,.45)}
  else if(a.k==='corta'){const t=a.t||0;leva(g,'R',-.13+.05*Math.sin(t*2.1),1.40+.05*Math.sin(t*3.3),.36+.03*Math.cos(t*2.7),1,-.7,-.6,-.1);leva(g,'L',.13+.03*Math.sin(t*1.7+1),1.41+.03*Math.cos(t*2.2),.36,1,.7,-.6,-.1);gira(N.Bip01_Neck,.22);punho(g.userData,.4)}
