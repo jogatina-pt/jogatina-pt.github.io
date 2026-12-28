@@ -3,8 +3,8 @@ import * as T from '../lib/three.module.min.js';
 import {GLTFLoader} from '../lib/GLTFLoader.js';
 import {mergeGeometries} from '../lib/BufferGeometryUtils.js';
 import * as SKU from '../lib/SkeletonUtils.js';
-import {interior,carroceria,pintura,roda,rodaLonge,materialRoda,LIBRE,LETRAS} from './carroc.js?v=11';
-const U=.25,V='?v=11';
+import {interior,carroceria,pintura,roda,rodaLonge,materialRoda,LIBRE,LETRAS} from './carroc.js?v=12';
+const U=.25,V='?v=12';
 export function criarAtores({W,man,cam,MODELS,TS}){
 const A={},GL=new GLTFLoader(man),TX=new T.TextureLoader(man),M4=4/TS;
 /* ---------- carros ---------- */
@@ -49,7 +49,7 @@ A.atualiza=(c,g,dt,eu,noite,sol,T0)=>{const u=g.userData;if(!u.b)return;if(lzN!=
  if(u.r){u.spin=(u.spin+v*dt/u.r)%(Math.PI*2);const st=Math.max(-1,Math.min(1,c.str||0))*(eu?.5:.32);u.st+=(st-u.st)*Math.min(1,dt*9);for(const [p,s] of u.wf){p.rotation.y=-u.st;s.rotation.x=u.spin}for(const [p,s] of u.wr)s.rotation.x=u.spin}
  {const h=Math.hypot(sol.x,sol.z)||1,o=Math.min(1.7,.42/sol.y*h)*U,wx=-sol.x/h*o,wz=-sol.z/h*o,ca=Math.cos(g.rotation.y),sa=Math.sin(g.rotation.y);u.s2.position.x=wx*ca-wz*sa;u.s2.position.z=wx*sa+wz*ca}
  if(u.lz){const on=c.ai==='cop'||c.ai==='copPark'||c.siren;for(const i of [0,1])u.lz[i].material=luzM[u.k==='pol'?i:1][on&&Math.floor(T0*8)%2===i?0:1]}
- /* a carroçaria inclina nas curvas e afunda a travar ou a arrancar */const ac=Math.max(-9,Math.min(9,(v-(u.va??v))/Math.max(dt,.004)));u.va=v;u.ac=(u.ac||0)+(ac-(u.ac||0))*Math.min(1,dt*7);const e=Math.min(1,dt*6);u.b.rotation.z+=(Math.max(-.075,Math.min(.075,u.st*v*.0075))-u.b.rotation.z)*e;u.b.rotation.x+=(Math.max(-.04,Math.min(.04,-u.ac*.0052))-u.b.rotation.x)*e};
+ /* a carroçaria inclina nas curvas e afunda a travar ou a arrancar */const ac=Math.max(-9,Math.min(9,(v-(u.va??v))/Math.max(dt,.004)));u.va=v;u.ac=(u.ac||0)+(ac-(u.ac||0))*Math.min(1,dt*7);const e=Math.min(1,dt*6);const rk=u.con||u.k==='raio'?.75:u.k==='std'?(c.tp==='suv'?1.7:c.tp==='cupe'?.85:1.2):1.6,mx=.085*rk;/* balança um pouco antes de assentar (mola) */const az=Math.max(-mx,Math.min(mx,u.st*v*.0085*rk)),ax=Math.max(-.05*rk,Math.min(.05*rk,-u.ac*.0062*rk)),hd=Math.min(dt,.05);u.wz=(u.wz||0)+((az-u.b.rotation.z)*95-(u.wz||0)*11)*hd;u.wx=(u.wx||0)+((ax-u.b.rotation.x)*95-(u.wx||0)*11)*hd;u.b.rotation.z=Math.max(-.2,Math.min(.2,u.b.rotation.z+u.wz*hd));u.b.rotation.x=Math.max(-.14,Math.min(.14,u.b.rotation.x+u.wx*hd))};
 /* porta: a chapa recorta-se no sítio da porta e uma cópia dela roda na dobradiça */
 const LA={};function lado(u,s){const B=CB[u.mk],id=u.mk+s;const g=u.p.geometry,novo=u.p.userData.orig;if(!novo&&LA[id])return LA[id];const [i0,n]=B.nLado,ix=g.index.array,a=i0+(s>0?0:n),p=g.attributes.position,P0=B.porta,mp=new Map,I=[],V=[];for(let t=a;t<a+n;t+=3){const z=[0,1,2].map(k=>p.getZ(ix[t+k]));if(Math.max(...z)<P0[0]-.02||Math.min(...z)>P0[1]+.02)continue;for(let k=0;k<3;k++){const v=ix[t+k];if(!mp.has(v)){mp.set(v,V.length);V.push(v)}I.push(mp.get(v))}}const q=new T.BufferGeometry;let hx=0;for(const v of V)if(Math.abs(p.getZ(v)-P0[1])<.12)hx=Math.max(hx,Math.abs(p.getX(v)));hx=(hx-.05)*s;for(const [k,w] of [['position',3],['normal',3],['uv',2]]){const f=new Float32Array(V.length*w);V.forEach((v,i)=>{for(let j=0;j<w;j++)f[i*w+j]=g.attributes[k].getComponent(v,j)-(k==='position'?(j===0?hx:j===2?P0[1]:0):0)});q.setAttribute(k,new T.BufferAttribute(f,w))}q.setIndex(I);const o={g:q,h:new T.Vector3(hx,0,P0[1])};if(!novo)LA[id]=o;return o}
 const DM=new T.MeshStandardMaterial({color:0x101114,roughness:.95,side:1}),INT={};
