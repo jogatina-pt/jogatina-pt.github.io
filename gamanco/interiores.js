@@ -1,8 +1,8 @@
 /* Gamanço! — interiores. Aqui 1 unidade = 1 metro; o eixo y do mapa da sala é o z. Cada sala só é carregada quando é precisa. */
 import * as T from '../lib/three.module.min.js';
 import {GLTFLoader} from '../lib/GLTFLoader.js';
-import {fachada} from './fundo.js?v=13';
-const V='?v=13',PI=Math.PI;
+import {fachada} from './fundo.js?v=14';
+const V='?v=14',PI=Math.PI;
 export function criarInteriores({W,AT,SALAS,R,cam}){
 const I={},GL=new GLTFLoader,TL=new T.TextureLoader,AN=Math.min(8,R.capabilities.getMaxAnisotropy()),MC={},TC={},MM={};
 /* ---------- materiais ---------- */
@@ -19,6 +19,8 @@ const rbg=(w,h,d,r,n=5)=>{const g=new T.BoxGeometry(w,h,d,n,n,n),p=g.attributes.
 /* ---------- modelos ---------- */
 const SN=/bar_chair|service_pistol/;
 const modelo=n=>MM[n]||(MM[n]=GL.loadAsync('m/'+n+'.glb'+V).then(g=>{const o=g.scene;o.traverse(m=>{if(!m.isMesh)return;const q=m.material;if(!m.geometry.attributes.normal||SN.test(n))m.geometry.computeVertexNormals();if(q.map)q.map.anisotropy=4;if(q.alphaMode==='BLEND'||q.transparent||/leaves|plant/.test(q.name)&&q.alphaTest){q.transparent=false;q.alphaTest=.4}if(/leaves|plant/.test(q.name)){q.side=2;q.alphaTest=q.alphaTest||.35}if(q.metalnessMap||q.metalness>.2)W.brilha(q,.9)});o.updateMatrixWorld(true);return MM[n].o=o}));
+/* o fundo da rua repete-se para os lados, para as janelas nunca mostrarem o vazio */
+let FG=null;const fundoG=()=>{if(FG)return FG;FG=new T.PlaneGeometry(78,9.75);const u=FG.attributes.uv;for(let i=0;i<u.count;i++)u.setX(i,u.getX(i)*3-1);return FG},esp=t=>{t.wrapS=T.MirroredRepeatWrapping;t.needsUpdate=true;return t};
 /* ---------- construir uma sala ---------- */
 const LISTA={};
 function sala(k){const S=SALAS[k],P=LISTA[k];const sc=new T.Scene,G=new T.Group,w=S.w,h=S.h,A=S.alt||2.8,C={S,w,h,A,sc,G,dyn:[],lamp:[]};sc.background=new T.Color('#0d0b0a');sc.add(G);
@@ -43,7 +45,7 @@ function sala(k){const S=SALAS[k],P=LISTA[k];const sc=new T.Scene,G=new T.Group,
    const ry=Math.atan2(-dz,dx),bar=(uu,yy,bw,bh,bd,f)=>{const q=pt(uu,yy,f);ALVO.add(C.B(br,bw,bh,bd,q[0],q[1],q[2],ry))};const uc=(u0+u1)/2;
    for(const e of [u0-.04,u1+.04])bar(e,(Math.max(0,y0)+y1)/2,.08,y1-y0+(j.porta?0:.16),.03,.015);bar(uc,y1+.04,j.w+.16,.08,.03,.015);if(!j.porta){bar(uc,y0-.03,j.w+.2,.05,.09,.04);const n=j.n||Math.max(1,Math.round(j.w/.8));for(let i=0;i<=n;i++)bar(u0+j.w*i/n,(y0+y1)/2,.05,j.h,.05,-.12);bar(uc,y0+.025,j.w,.05,.05,-.12);bar(uc,y1-.025,j.w,.05,.05,-.12);if(!j.liso)bar(uc,y0+j.h*.68,j.w,.035,.045,-.12)}
    ALVO=G}
-  if(H.length){/* rua lá fora: um fundo e o passeio */const q=pt(len/2,0,-6),f=new T.Mesh(new T.PlaneGeometry(26,9.75),I.fundo);f.position.set(q[0],3.3,q[2]);f.rotation.y=Math.atan2(-dz,dx);const a=pt(-9,-.03,-.2),b=pt(len+9,-.03,-.2),c=pt(len+9,-.03,-6),d=pt(-9,-.03,-6),e=new T.Mesh(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([...a,...b,...c,...d],3)).setIndex([0,1,2,0,2,3]),I.passeio);for(const m of [f,e]){if(p==='s')(C.sul||(C.sul=[])).push(m);sc.add(m)}}
+  if(H.length){/* rua lá fora: um fundo e o passeio */const q=pt(len/2,0,-6),f=new T.Mesh(fundoG(),I.fundo);f.position.set(q[0],3.3,q[2]);f.rotation.y=Math.atan2(-dz,dx);const a=pt(-34,-.03,-.2),b=pt(len+34,-.03,-.2),c=pt(len+34,-.03,-6),d=pt(-34,-.03,-6),e=new T.Mesh(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([...a,...b,...c,...d],3)).setIndex([0,1,2,0,2,3]),I.passeio);for(const m of [f,e]){if(p==='s')(C.sul||(C.sul=[])).push(m);sc.add(m)}}
   pan(u,len,0,A);
   /* rodapé e sanca */const rod=cor(S.rod||'#e8e3d8',.6),seg=[];let a=0;for(const j of H)if(j.y<.12){seg.push([a,j.u-.08]);a=j.u+j.w+.08}seg.push([a,len]);const ry=Math.atan2(-dz,dx);for(const [s0,s1] of seg)if(s1-s0>.05){const q=pt((s0+s1)/2,.05,.011);C.B(rod,s1-s0,.1,.022,q[0],q[1],q[2],ry)}if(S.sanca!==0){const q=pt(len/2,A-.04,.03);C.B(tecto,len,.08,.06,q[0],q[1],q[2],ry)}
   /* cantos mais escuros */const o=pt(0,0,.012),e=pt(len,0,.012),q=new T.Mesh(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([o[0],0,o[2],e[0],0,e[2],e[0],A,e[2],o[0],A,o[2]],3)).setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,1,0,1],2)).setIndex([0,1,2,0,2,3]),I.canto);q.renderOrder=1;sc.add(q)}
@@ -59,7 +61,7 @@ const TINT={};const tinge=(m,c)=>{const id=m.uuid+c;if(TINT[id])return TINT[id];
 I.fundo=new T.MeshBasicMaterial({color:'#fff',side:2,map:null});
 I.passeio=new T.MeshBasicMaterial({color:'#b5afa3',side:2});
 I.canto=new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:(()=>{const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');const L=(x0,y0,x1,y1,a)=>{const q=g.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,`rgba(20,12,6,${a})`);q.addColorStop(.35,`rgba(20,12,6,${a*.32})`);q.addColorStop(1,'rgba(20,12,6,0)');g.fillStyle=q;g.fillRect(0,0,256,128)};L(0,128,0,84,.42);L(0,0,0,36,.34);L(0,0,26,0,.36);L(256,0,230,0,.36);return new T.CanvasTexture(c)})()});
-I.hora=(C,noite,ch)=>{const k=noite.toFixed(2)+ch.toFixed(1);if(C.k===k&&!C.novo)return;C.k=k;C.novo=0;const d=1-noite,S=C.S,cl=S.clima||1,j=(S.jan||[]).length?1:.55;C.hemi.color.setRGB(.98,.95,.92).lerp(new T.Color(1,.86,.68),noite*.75);C.hemi.groundColor.setRGB(.62,.53,.44);C.hemi.intensity=(1.15*d*j+.72)*1.35*cl;C.sun.intensity=(S.jan||[]).length?11*d*(1-.85*ch):0;C.sun.color.setRGB(1,.9,.76);for(const p of C.pts)p.intensity=p.userData.k*(4.4+4.2*noite);I.fundo.map=I.dia||(I.dia=fachada(T,0));if(noite>.5)I.fundo.map=I.noite||(I.noite=fachada(T,1));I.fundo.color.setScalar(noite>.5?1:1.5*(1-.35*ch)*(1-noite*.8));I.passeio.color.set(noite>.5?'#191a1e':'#b9b3a6').multiplyScalar(noite>.5?1:1.35*(1-.35*ch));I.sombra=1};
+I.hora=(C,noite,ch)=>{const k=noite.toFixed(2)+ch.toFixed(1);if(C.k===k&&!C.novo)return;C.k=k;C.novo=0;const d=1-noite,S=C.S,cl=S.clima||1,j=(S.jan||[]).length?1:.55;C.hemi.color.setRGB(.98,.95,.92).lerp(new T.Color(1,.86,.68),noite*.75);C.hemi.groundColor.setRGB(.62,.53,.44);C.hemi.intensity=(1.15*d*j+.72)*1.35*cl;C.sun.intensity=(S.jan||[]).length?11*d*(1-.85*ch):0;C.sun.color.setRGB(1,.9,.76);for(const p of C.pts)p.intensity=p.userData.k*(4.4+4.2*noite);I.fundo.map=I.dia||(I.dia=esp(fachada(T,0)));if(noite>.5)I.fundo.map=I.noite||(I.noite=esp(fachada(T,1)));I.fundo.color.setScalar(noite>.5?1:1.5*(1-.35*ch)*(1-noite*.8));I.passeio.color.set(noite>.5?'#191a1e':'#b9b3a6').multiplyScalar(noite>.5?1:1.35*(1-.35*ch));I.sombra=1};
 I.salas={};
 /* pede o que a sala precisa; I.salas[k] fica pronta quando tudo chegou */
 I.pre=k=>{const S=SALAS[k];if(!S)return Promise.resolve();if(S.carga)return S.carga;return S.carga=(async()=>{WAIT=[];const w0=WAIT;await Promise.all(S.mod.map(modelo));LISTA[k]=1;const C=sala(k);await Promise.all(w0);C.novo=1;I.hora(C,W.noite||0,0);if(R.compileAsync&&cam)await R.compileAsync(C.sc,cam).catch(()=>{});C.novo=1;I.salas[k]=C;return C})().catch(e=>{S.carga=null;console.error('sala',k,e);throw e})};
