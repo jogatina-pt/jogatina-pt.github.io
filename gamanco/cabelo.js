@@ -36,6 +36,7 @@ const E={
  comprido:{raiz:1,q:'liso',longo:1,f:(p,hx)=>1.0+1.05*topo(p,12,18)-.8*Math.exp(-((p[0]/.4)**2))*S(p[1],16,18)*S(p[2],-6,-2)+.18*ru(p[0]*1.4,p[1]*.4,p[2]*1.4),uv:p=>[p[3]/180*2.2*(p[0]<0?-1:1)+(p[0]<0?.5:0),(23-p[1])/22],solta:.22,sobe:.8},
  coque:{raiz:1,q:'liso',f:(p,hx)=>.45+.3*topo(p,14,18),uv:p=>uvTras(p),solta:.1,sobe:.6,bola:[0,20.1,-7.7,2.75]}
 };
+E.mascara={raiz:0};
 /* ---- raio da cabeça limpa por direção */
 const GR={};let CJ=null;H.dados=()=>CJ||(CJ=fetch('p/cab.json'+V).then(r=>r.json()).then(j=>{for(const k in j){const s=atob(j[k]),a=new Float32Array(s.length);for(let i=0;i<a.length;i++)a[i]=s.charCodeAt(i)/12+4;GR[k]=a}}).catch(e=>{CJ=null;throw e}));
 const NA=96,NE=56;function raio(G,el,az){let y=(el*180/PI+75)/3,x=((az/(2*PI))%1+1)%1*NA;y=Math.min(NE-1.001,Math.max(0,y));const y0=y|0,x0=x|0,fy=y-y0,fx=x-x0,g=(i,j)=>G[i*NA+j%NA];return(g(y0,x0)*(1-fx)+g(y0,x0+1)*fx)*(1-fy)+(g(y0+1,x0)*(1-fx)+g(y0+1,x0+1)*fx)*fy}
@@ -52,6 +53,9 @@ function cabeloGeo(G,e,k,extra){const NL=e.mais?56:40,NC=e.mais?128:72;return ma
 function barbaGeo(G,q,k,extra){return malha(34,64,-75*PI/180,8*PI/180,(el,az)=>{const ce=Math.cos(el),d=[ce*Math.sin(az),Math.sin(el),ce*Math.cos(az)],r=raio(G,el,az),p=[d[0]*r,C0[1]+d[1]*r,C0[2]+d[2]*r],ag=grau(p[0],p[2]-C0[2]),x=Math.abs(p[0]);let hb=Math.min(interp(BAR,ag)-p[1],p[1]+2.2,(82-ag)*.12);const lab=Math.hypot(p[0]/3.1,(p[1]-2.62)/1.28);hb=Math.min(hb,(lab-1)*2.4);if(p[2]<0)hb=-9;hb+=.18*Math.sin(az*31+el*13);
  let t=(q==='grande'?1.15:.6)*S(hb,-.1,1.1)*(p[1]>3?.55:1);const qux=S(-el,.5,1.05)*(1-S(x,3.5,7));let dy=0,dz=0;if(q==='grande'){dy=-5.2*qux*S(hb,0,1);dz=.6*qux}else dy=-.9*qux*S(hb,0,1);t=hb<-.1?-.4:-.08+(t+.08)*k+extra;
  return{p:[p[0]*(q==='grande'?1-.12*qux:1)+d[0]*t,p[1]+d[1]*t+dy*k,p[2]+d[2]*t+dz],uv:[az*1.55,(8-p[1])/12],v:hb>-.15}})}
+/* passa-montanhas: a própria cabeça um pouco mais larga, com uma abertura para os olhos */
+function mascaraGeo(G){const g=malha(64,96,-76*PI/180,PI/2,(el,az)=>{const ce=Math.cos(el),d=[ce*Math.sin(az),Math.sin(el),ce*Math.cos(az)],r=raio(G,el,az)+.42+.05*Math.sin(az*60)*S(-el,.2,.9),p=[C0[0]+d[0]*r,C0[1]+d[1]*r,C0[2]+d[2]*r],x=Math.abs(p[0]);const olho=p[2]>4&&x<5.7&&Math.hypot(Math.max(0,x-2.2)/3.3,(p[1]-10.7)/1.75)<1,q=p[2]>4?Math.hypot(Math.max(0,x-2.2)/3.3,(p[1]-10.7)/1.75):9;if(q<1.35&&!olho){const k=.16*(1.35-q)/.35;for(let i=0;i<3;i++)p[i]+=d[i]*k}return{p,uv:[az*3.2,(23-p[1])/3.2],v:!olho}});return g}
+let MASM=null;function mascaraMat(){if(MASM)return MASM;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#808080';g.fillRect(0,0,64,64);for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.fillStyle='#c8c8c8';g.beginPath();g.ellipse(x*8+2.4,y*8+4,1.7,3.8,.5,0,7);g.fill();g.fillStyle='#a8a8a8';g.beginPath();g.ellipse(x*8+5.8,y*8+4,1.7,3.8,-.5,0,7);g.fill()}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return MASM=new T.MeshStandardMaterial({color:'#1a1b1e',roughness:.95,bumpMap:t,bumpScale:2.2,side:2})}
 /* ---- pintura da raiz do cabelo e da barba na textura da cara */
 const IM={};const img=u=>IM[u]||(IM[u]=new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=()=>{delete IM[u];no(new Error(u))};i.src=u}));
 const MK={};H.nome=base=>AT.nomes[base]+'c';
@@ -68,6 +72,7 @@ H.poe=(g,base,cab)=>{const u=g.userData,n=AT.nomes[base],id=[n,cab.h,cab.b,cab.c
  if(u.cabG){u.cabG.parent.remove(u.cabG);u.cabG.traverse(m=>m.geometry&&!m.geometry.userData.fica&&m.geometry.dispose())}const G=GR[n],cor=H.cor(cab.c),e=E[cab.h]||E.careca,gr=u.cabG=new T.Group;const add=(ge,m)=>{const q=new T.Mesh(ge,m);q.castShadow=false;q.receiveShadow=true;q.frustumCulled=false;gr.add(q);return q};
  if(e.f){const L=e.camadas||1;add(cabeloGeo(G,e,L>1?.80:1,0),material(e.q,cor,0));if(e.solta){if(L>1){add(cabeloGeo(G,e,.92,0),material(e.q,cor,1));add(cabeloGeo(G,e,1,e.solta*.4),material(e.q,cor,1))}else add(cabeloGeo(G,e,1,e.solta),material(e.q,cor,1))}
   if(e.bola){const b=e.bola;for(const [r,s] of [[b[3],0],[b[3]*1.07,1]]){const ge=new T.SphereGeometry(r,20,14);ge.scale(1,.86,.95);const uv=ge.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*2+uv.getY(i)*1.3,uv.getY(i)*.8);const q=add(ge,material('liso',cor,s));q.position.set(b[0],b[1],b[2]);q.rotation.x=-.9}const el=add(new T.TorusGeometry(1.75,.38,8,20),new T.MeshStandardMaterial({color:'#1b1b1d',roughness:.6}));el.position.set(0,18.9,-6.3);el.rotation.x=-.8}}
+ if(cab.h==='mascara')add(mascaraGeo(G),mascaraMat());
  if(cab.b==='cheia'||cab.b==='grande'){add(barbaGeo(G,cab.b,1,0),material(cab.b==='grande'?'liso':'caracol',cor,0));add(barbaGeo(G,cab.b,1.05,.16),material(cab.b==='grande'?'liso':'caracol',cor,1))}
  const hb=u.N.Bip01_Head,R0=repouso(n);gr.quaternion.copy(R0).invert();hb.add(gr);u.cabG=gr};
 const RQ={};function repouso(n){if(RQ[n])return RQ[n];const o=AT.molde(n+'c');o.updateMatrixWorld(true);let h=null;o.traverse(q=>{if(q.name==='Bip01_Head'&&!h)h=q});return RQ[n]=h.getWorldQuaternion(new T.Quaternion)}

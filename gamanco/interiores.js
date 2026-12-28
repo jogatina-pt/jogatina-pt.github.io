@@ -1,8 +1,8 @@
 /* Gamanço! — interiores. Aqui 1 unidade = 1 metro; o eixo y do mapa da sala é o z. Cada sala só é carregada quando é precisa. */
 import * as T from '../lib/three.module.min.js';
 import {GLTFLoader} from '../lib/GLTFLoader.js';
-import {fachada} from './fundo.js?v=26';
-const V='?v=26',PI=Math.PI;
+import {fachada} from './fundo.js?v=27';
+const V='?v=27',PI=Math.PI;
 export function criarInteriores({W,AT,SALAS,R,cam}){
 const I={},GL=new GLTFLoader,TL=new T.TextureLoader,AN=Math.min(8,R.capabilities.getMaxAnisotropy()),MC={},TC={},MM={};
 /* ---------- materiais ---------- */
