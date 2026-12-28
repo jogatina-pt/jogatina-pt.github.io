@@ -140,3 +140,13 @@ export function mat(x,z,k,dx,dz,out,fixo,modo){F(x,z,mq);let hx=0,hz=0,h;if(fixo
 /* tabela rápida para os vértices: X, Z, escala, cos, sen, altura */
 const VX=-190,VZ=-124,VN=912,VM=700;let VT=null;const vno=(i,j)=>{const n=(j*VN+i)*6;if(VT[n]!==VT[n]){const x=VX+i*.5,z=VZ+j*.5;F(x,z,tq);VT[n]=tq.X;VT[n+1]=tq.Z;VT[n+2]=tq.s;VT[n+3]=C(tq.t);VT[n+4]=S(tq.t);VT[n+5]=alt(x,z)}return n};
 export function rapido(x,z,q){if(!VT)VT=new Float32Array(VN*VM*6).fill(NaN);let u=(x-VX)*2,v=(z-VZ)*2,i=Math.floor(u),j=Math.floor(v);if(i<0||j<0||i>=VN-1||j>=VM-1){F(x,z,tq);q[0]=tq.X;q[1]=tq.Z;q[2]=tq.s;q[3]=C(tq.t);q[4]=S(tq.t);q[5]=alt(x,z);return q}const f=u-i,g=v-j,A=vno(i,j),B=vno(i+1,j),D=vno(i,j+1),E=vno(i+1,j+1),a=(1-f)*(1-g),b=f*(1-g),c=(1-f)*g,d=f*g;for(let k=0;k<6;k++)q[k]=VT[A+k]*a+VT[B+k]*b+VT[D+k]*c+VT[E+k]*d;return q}
+
+/* ---------- lugares de estacionamento de cada recinto (metros a contar do canto; a = para onde aponta o carro) ---------- */
+export function vagas(l){const V=[],W=l.w*4,H=Math.PI/2,w=2.76,fila=(u0,n,v,a,salta)=>{for(let k=0;k<n;k++){const u=u0+w*(k+.5);if(salta&&salta(u))continue;V.push({u,v,a,w})}},col=(u,v0,n,a)=>{for(let k=0;k<n;k++)V.push({u,v:v0+w*(k+.5),a,w})};
+ if(l.k==='est'){fila(3.44,12,3.5,-H);fila(4.8,11,15.7,H);fila(4.8,11,24.3,-H);fila(3.44,12,36.5,H);V[0].d=V[1].d=1}
+ else if(l.k==='loja'){const n=Math.floor((W-1.6)/w);fila((W-n*w)/2,n,5.9,-H,u=>Math.abs(u-W/2)<3.6);V[Math.floor(V.length/2)].d=1}
+ else if(l.k==='patio'){col(3.4,2.3,5,Math.PI);col(36.6,2.3,5,0);if(l.sp==='esquadra')fila(8.96,8,15.7,H)}
+ else if(l.k==='bomb'){fila(2.2,4,3.6,-H);fila(26.8,4,3.6,-H)}
+ return V}
+/* troços de estacionamento no Cais da Ribeira */
+export const CLUG=[[46,56.4],[58.6,62.4],[66,78.2],[90,100.2],[102.6,106.2],[110,122.2]];
