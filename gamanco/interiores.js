@@ -1,8 +1,8 @@
 /* Gamanço! — interiores. Aqui 1 unidade = 1 metro; o eixo y do mapa da sala é o z. Cada sala só é carregada quando é precisa. */
 import * as T from '../lib/three.module.min.js';
 import {GLTFLoader} from '../lib/GLTFLoader.js';
-import {fachada,campoF} from './fundo.js?v=31';
-const V='?v=31',PI=Math.PI;
+import {fachada,campoF} from './fundo.js?v=32';
+const V='?v=32',PI=Math.PI;
 export function criarInteriores({W,AT,SALAS,R,cam}){
 const I={},GL=new GLTFLoader,TL=new T.TextureLoader,AN=Math.min(8,R.capabilities.getMaxAnisotropy()),MC={},TC={},MM={};
 /* ---------- materiais ---------- */
@@ -21,9 +21,22 @@ const SN=/bar_chair|service_pistol/;
 const modelo=n=>MM[n]||(MM[n]=GL.loadAsync('m/'+n+'.glb'+V).then(g=>{const o=g.scene;o.traverse(m=>{if(!m.isMesh)return;const q=m.material;if(!m.geometry.attributes.normal||SN.test(n))m.geometry.computeVertexNormals();if(q.map)q.map.anisotropy=4;if(q.alphaMode==='BLEND'||q.transparent||/leaves|plant/.test(q.name)&&q.alphaTest){q.transparent=false;q.alphaTest=.4}if(/leaves|plant/.test(q.name)){q.side=2;q.alphaTest=q.alphaTest||.35}if(q.metalnessMap||q.metalness>.2)W.brilha(q,.9)});o.updateMatrixWorld(true);return MM[n].o=o}));
 /* o fundo da rua repete-se para os lados, para as janelas nunca mostrarem o vazio */
 let FG=null;const fundoG=()=>{if(FG)return FG;FG=new T.PlaneGeometry(78,9.75);const u=FG.attributes.uv;for(let i=0;i<u.count;i++)u.setX(i,u.getX(i)*3-1);return FG},esp=t=>{t.wrapS=T.MirroredRepeatWrapping;t.needsUpdate=true;return t};
+/* ---------- porta da rua: folhas que abrem para fora e, nas lojas, o letreiro de saída ---------- */
+const TPORTA={casa:'casa',moradia:'casa',apto:'casa',tasca:'antiga',antiq:'antiga',mercv:'antiga',bar:'antiga',disco:'dupla',cas1:'dupla',cas2:'dupla',cas3:'dupla',cas4:'dupla',cas5:'dupla'};
+const letreiro=()=>MC.saida||(MC.saida=new T.MeshBasicMaterial({map:cv(256,96,(g,w,h)=>{g.fillStyle='#0b7a43';g.fillRect(0,0,w,h);g.strokeStyle='#eafff2';g.lineWidth=5;g.strokeRect(7,7,w-14,h-14);g.fillStyle='#fff';g.font='900 50px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('SAÍDA',w/2,h/2+3)})}));
+function fazPorta(C){const {S,w,h,A}=C,tp=S.porta||TPORTA[C.nome]||'vidro',n=tp==='casa'||tp==='vidro'?1:2,L=1.24/n-.012,H=2.13,Z=h+.1,lat=metal('#c9a24a',.3),aco=metal('#c4c8cc',.3);C.folhas=[];
+ const folha=d=>{const g=new T.Group,B=(m,a,b,c,x,y,z)=>{const q=new T.Mesh(bxg(a,b,c),m);q.position.set(x*d,y,z);g.add(q);return q},cil=(m,r,l,x,y,z,ho)=>{const q=new T.Mesh(new T.CylinderGeometry(r,r,l,12),m);q.position.set(x*d,y,z);if(ho)q.rotation.z=PI/2;g.add(q)};
+  if(tp==='casa'){const m=mat('i_nog',{s:.9,c:S.portaCor||'#b98a62',r:.5}),e=mat('i_nog',{s:.7,c:S.portaCor2||'#94694a',r:.55});B(m,L,H,.045,L/2,H/2,0);for(const x of [.27,.73])for(const [y,b] of [[.42,.52],[1.12,.6],[1.78,.42]])for(const z of [-.028,.028]){B(e,L*.37,b,.012,L*x,y,z);B(m,L*.29,b-.1,.02,L*x,y,z)}for(const z of [-.075,.075]){const q=new T.Mesh(new T.SphereGeometry(.034,14,10),lat);q.position.set((L-.09)*d,1.02,z);g.add(q);B(lat,.055,.16,.008,L-.09,1.02,z*.4)}B(lat,.04,.06,.02,L-.09,1.22,-.03)}
+  else if(tp==='vidro'){const m=cor('#33363b',.45);B(m,.075,H,.05,.0375,H/2,0);B(m,.075,H,.05,L-.0375,H/2,0);B(m,L-.15,.09,.05,L/2,H-.045,0);B(m,L-.15,.2,.05,L/2,.1,0);B(m,L-.15,.05,.05,L/2,1.02,0);B(vidro(),L-.15,H-.29,.012,L/2,.2+(H-.29)/2,0);cil(aco,.018,L*.72,L/2,1.02,-.085,1);for(const x of [.2,.8])cil(aco,.012,.07,L*x,1.02,-.05);cil(aco,.016,.62,L-.13,1.18,.075)}
+  else if(tp==='antiga'){const m=mat('i_mog',{s:.9,c:'#8b5a3c',r:.5}),e=mat('i_mog',{s:.7,c:'#6d442c',r:.55});B(m,.085,H,.05,.0425,H/2,0);B(m,.085,H,.05,L-.0425,H/2,0);B(m,L-.17,.1,.05,L/2,H-.05,0);B(m,L-.17,.86,.045,L/2,.43,0);for(const z of [-.028,.028])B(e,L*.56,.56,.014,L/2,.45,z);B(vidro(),L-.17,H-.96,.012,L/2,.86+(H-.96)/2,0);B(m,.03,H-.96,.04,L/2,.86+(H-.96)/2,0);for(const y of [1.26,1.66])B(m,L-.17,.03,.04,L/2,y,0);cil(lat,.014,.3,L-.045,1.05,-.065)}
+  else{const m=mat('',{c:'#4a1520',r:.55}),e=mat('i_nog',{s:.8,c:'#5a3626',r:.45});B(e,L,H,.045,L/2,H/2,0);for(const z of [-.028,.028]){B(m,L*.8,1.5,.02,L/2,1.22,z);B(lat,L*.86,.24,.012,L/2,.16,z)}for(let y=.62;y<1.95;y+=.22)for(const x of [.2,.4,.6,.8]){const q=new T.Mesh(new T.SphereGeometry(.013,8,6),lat);q.position.set(L*x*d,y,-.039);g.add(q)}cil(lat,.018,.56,L-.07,1.12,-.085);for(const y of [.88,1.36])cil(lat,.01,.07,L-.07,y,-.05)}
+  const o=new T.Group;for(const [gg,m] of W.flat(g)){const q=new T.Mesh(gg,m);q.castShadow=!m.transparent;q.receiveShadow=true;if(m.transparent)q.renderOrder=3;o.add(q)}o.position.set(w/2-d*.62+d*.006,0,Z);C.sc.add(o);(C.sul||(C.sul=[])).push(o);C.folhas.push([o,d])};
+ folha(1);if(n>1)folha(-1);
+ if(tp!=='casa'){const q=new T.Mesh(new T.BoxGeometry(.5,.19,.05),letreiro());q.position.set(w/2,Math.min(A-.16,2.42),h-.035);C.SG.add(q)}
+ C.pa=1;C.abre=(dt,a)=>{const v=C.pa+(a-C.pa)*Math.min(1,dt*8);if(Math.abs(v-C.pa)<1e-4)return;C.pa=v;for(const [o,d] of C.folhas)o.rotation.y=-d*v*1.42}}
 /* ---------- construir uma sala ---------- */
 const LISTA={};
-function sala(k){const S=SALAS[k],P=LISTA[k];const sc=new T.Scene,G=new T.Group,w=S.w,h=S.h,A=S.alt||2.8,C={S,w,h,A,sc,G,dyn:[],lamp:[]};sc.background=new T.Color('#0d0b0a');sc.add(G);
+function sala(k){const S=SALAS[k],P=LISTA[k];const sc=new T.Scene,G=new T.Group,w=S.w,h=S.h,A=S.alt||2.8,C={nome:k,S,w,h,A,sc,G,dyn:[],lamp:[]};sc.background=new T.Color('#0d0b0a');sc.add(G);
  const add=(g,m,x,y,z,ry=0,sh=1)=>{const q=new T.Mesh(g,m);q.position.set(x,y,z);q.rotation.y=ry;q.castShadow=!!sh;G.add(q);return q};
  C.add=add;C.B=(m,bw,bh,bd,x,y,z,ry=0)=>add(bxg(bw,bh,bd),m,x,y,z,ry);C.RB=(m,bw,bh,bd,r,x,y,z,ry=0)=>add(rbg(bw,bh,bd,r),m,x,y,z,ry);C.CY=(m,r1,r2,bh,x,y,z,n=20)=>add(new T.CylinderGeometry(r1,r2,bh,n),m,x,y,z);
  C.tubo=(m,r,a,b)=>{const p=new T.Vector3(...a),q=new T.Vector3(...b),l=p.distanceTo(q),g=new T.CylinderGeometry(r,r,l,10);const e=add(g,m,(p.x+q.x)/2,(p.y+q.y)/2,(p.z+q.z)/2);e.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),q.sub(p).normalize());return e};
@@ -49,7 +62,7 @@ function sala(k){const S=SALAS[k],P=LISTA[k];const sc=new T.Scene,G=new T.Group,
   pan(u,len,0,A);
   /* rodapé e sanca */const rod=cor(S.rod||'#e8e3d8',.6),seg=[];let a=0;for(const j of H)if(j.y<.12){seg.push([a,j.u-.08]);a=j.u+j.w+.08}seg.push([a,len]);const ry=Math.atan2(-dz,dx);for(const [s0,s1] of seg)if(s1-s0>.05){const q=pt((s0+s1)/2,.05,.011);C.B(rod,s1-s0,.1,.022,q[0],q[1],q[2],ry)}if(S.sanca!==0){const q=pt(len/2,A-.04,.03);C.B(tecto,len,.08,.06,q[0],q[1],q[2],ry)}
   /* cantos mais escuros */const o=pt(0,0,.012),e=pt(len,0,.012),q=new T.Mesh(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([o[0],0,o[2],e[0],0,e[2],e[0],A,e[2],o[0],A,o[2]],3)).setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,1,0,1],2)).setIndex([0,1,2,0,2,3]),I.canto);q.renderOrder=1;sc.add(q)}
- S.monta(C);
+ S.monta(C);fazPorta(C);
  /* sombra de contacto no chão */{const px=48,c=document.createElement('canvas');c.width=w*px;c.height=h*px;const g=c.getContext('2d');g.fillStyle='#000';const OFF=9999;g.shadowOffsetX=OFF;for(const [bl,al,gr] of [[26,.55,.0],[9,.6,-.03]]){g.shadowBlur=bl;g.shadowColor=`rgba(0,0,0,${al})`;for(const it of S.items)if(it.s&&!it.som)g.fillRect((it.x-gr)*px-OFF,(it.y-gr)*px,(it.w+gr*2)*px,(it.h+gr*2)*px);for(const q of S.pes||[])g.fillRect((q[0]-q[2]/2)*px-OFF,(q[1]-q[3]/2)*px,q[2]*px,q[3]*px)}g.shadowBlur=22;g.shadowColor='rgba(0,0,0,.5)';g.fillRect(-60-OFF,-60,w*px+120,62);g.fillRect(-60-OFF,h*px-2,w*px+120,62);g.fillRect(-60-OFF,-60,62,h*px+120);g.fillRect(w*px-2-OFF,-60,62,h*px+120);const t=new T.CanvasTexture(c),q=new T.Mesh(new T.PlaneGeometry(w,h).rotateX(-PI/2),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));q.position.set(w/2,.006,h/2);q.renderOrder=1;sc.add(q)}
  /* tudo o que está parado fica numa malha por material */
  const FL=W.flat(G).map(e=>[...e,0]).concat(W.flat(C.SG).map(e=>[...e,1]));sc.remove(G,C.SG);for(const [g,m,sul] of FL){const q=new T.Mesh(g,m);if(sul)(C.sul||(C.sul=[])).push(q);q.castShadow=!m.transparent&&!m.isMeshBasicMaterial;q.receiveShadow=true;if(m.transparent)q.renderOrder=3;sc.add(q)}
