@@ -1,5 +1,5 @@
 /* Gamanço! — o que há dentro de cada interior (medidas em metros) */
-import {maisSalas} from './salas2.js?v=25';
+import {maisSalas} from './salas2.js?v=26';import {casasSalas} from './salas3.js?v=26';
 export function salas({mat,cor,metal,luz,vidro,espelho,xadrez,cv,T,PI}){
 const H=PI/2;let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,pick=a=>a[Math.floor(rnd()*a.length)],memo={};
 const imagem=(k,w,h,f,em)=>memo[k]||(memo[k]=em?new T.MeshBasicMaterial({map:cv(w,h,f),color:new T.Color(em,em,em)}):new T.MeshStandardMaterial({map:cv(w,h,f),roughness:.6}));
@@ -33,8 +33,8 @@ const varao=(C,x,z,w)=>{const m=metal('#2b2c2e',.4);for(const u of [-w/2,w/2]){C
 const dobrada=(C,x,y,z,a=0)=>{const n=2+Math.floor(rnd()*3);for(let i=0;i<n;i++)C.RB(lin(pick(roupa)),.27,.045,.22,.02,x,y+.023+i*.045,z,a+(rnd()-.5)*.08)};
 const haltere=(C,x,y,z,r,l,a=0)=>{const f=cor('#1a1b1d',.55),i=metal('#a9aeb2',.3),c=Math.cos(a),s=Math.sin(a),p=u=>[x+c*u,y,z+s*u];C.tubo(i,.014,p(-l/2),p(l/2));for(const u of [-1,1])C.tubo(f,r,p(u*l*.28),p(u*l/2))};
 const V={};let maquina;
-/* ================= a tua casa ================= */
-V.casa={alt:2.75,chao:()=>mat('i_parq',{s:1.5,r:.45,nm:1,ns:.4,shiny:.3}),parede:()=>reb('#f4eadb'),jan:[{p:'l',u:3.8,w:1.9,y:.95,h:1.3},{p:'s',u:5.6,w:1.8,y:.95,h:1.3},{p:'o',u:4.55,w:1.2,y:.95,h:1.3}],sol:[.8,.62,.42],luzes:[[6.4,1.75,2.75,1],[2,2.3,4.4,.7]],
+/* ================= as casas que se compram ================= */
+V.apto={alt:2.75,chao:()=>mat('i_parq',{s:1.5,r:.45,nm:1,ns:.4,shiny:.3}),parede:()=>reb('#f4eadb'),jan:[{p:'l',u:3.8,w:1.9,y:.95,h:1.3},{p:'s',u:5.6,w:1.8,y:.95,h:1.3},{p:'o',u:4.55,w:1.2,y:.95,h:1.3}],sol:[.8,.62,.42],luzes:[[6.4,1.75,2.75,1],[2,2.3,4.4,.7]],
  mod:['side_table_01','modern_wooden_cabinet','sofa_02','modern_coffee_table_01','throw_pillows_01','modern_arm_chair_01','metal_office_desk','classic_laptop','desk_lamp_arm_01','steel_frame_shelves_03','WoodenTable_01','dining_chair_02','electric_stove','vintage_microwave','vintage_electric_kettle','pot_enamel_01','potted_plant_01','potted_plant_02','potted_plant_04','fancy_picture_frame_01','hanging_picture_frame_02','modern_ceiling_lamp_01','ceramic_vase_01','Ukulele_01','football','bananas','wicker_basket_01','food_apple_01'],
  monta(C){const {B,RB,CY,M}=C,w=lin('#f3efe6'),az=lin('#3f5f82'),ma=nog();
   /* cama */B(ma,1.7,.24,2.08,1.55,.2,1.14);for(const x of [.76,2.34])for(const z of [.2,2.1])B(ma,.07,.1,.07,x,.05,z);RB(ma,1.8,.62,.07,.03,1.55,.62,.09);RB(w,1.62,.22,2,.08,1.55,.42,1.15);RB(az,1.72,.14,1.38,.06,1.55,.5,1.47);RB(w,1.7,.05,.3,.024,1.55,.565,.82);for(const x of [1.15,1.95])RB(w,.66,.17,.42,.08,x,.6,.42);RB(lin('#c98a4a'),1.76,.03,.5,.014,1.55,.575,1.82);
@@ -124,5 +124,5 @@ V.roupa={alt:3,chao:()=>mat('i_lam',{s:2,r:.4,nm:1,ns:.4,shiny:.3}),parede:()=>r
   /* sapatos */for(let i=0;i<5;i++){const x=3.4+i*.55;B(ma,.42,.03,.26,x,1.35,.13);for(const u of [-.06,.06]){const c=lin(roupa[(i*2)%9]);RB(c,.085,.075,.25,.035,x+u,1.41,.14);B(cor('#f1efe9',.8),.088,.022,.255,x+u,1.376,.14)}}quadro(C,imagem('moda',512,220,g=>{g.fillStyle='#2b2624';g.fillRect(0,0,512,220);g.fillStyle='#f1e2cf';g.textAlign='center';g.font='italic 700 92px serif';g.fillText('Moda Lusa',256,128);g.font='28px sans-serif';g.fillText('D E S D E   1 9 7 4',256,178)}),1.9,.82,4.5,2.15,0,0,null);
   for(const x of [2,4.75,7.5])for(const z of [2,4.8]){CY(cor('#2b2624',.4),.05,.05,.12,x,2.94,z);CY(luz('#fff0d4',1.9),.042,.042,.01,x,2.875,z)}
   C.manequins=[[1.5,5.9,2.6,'Female_Adult_05'],[2.6,6.2,-2.8,'Male_Adult_03']]}};
-const X=maisSalas({mat,cor,metal,luz,vidro,cv,T,PI,H,rnd,pick,imagem,quadro,tv,balcao,nog,lin,reb,branco,pedra,garrafas,candeeiro,relogio,varao,dobrada,mesaCafe,cafeteira,vitrina,mvidro});maquina=X.maquina;delete X.maquina;Object.assign(V,X);
+const X=maisSalas({mat,cor,metal,luz,vidro,cv,T,PI,H,rnd,pick,imagem,quadro,tv,balcao,nog,lin,reb,branco,pedra,garrafas,candeeiro,relogio,varao,dobrada,mesaCafe,cafeteira,vitrina,mvidro});maquina=X.maquina;delete X.maquina;Object.assign(V,X,casasSalas({mat,cor,metal,luz,vidro,T,PI,H,rnd,pick,imagem,quadro,tv,nog,lin,reb,branco,pedra,garrafas,relogio,chavena}));
 return V}
