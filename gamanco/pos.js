@@ -3,7 +3,7 @@ import * as T from '../lib/three.module.min.js';
 export function criarPos(R,leve=false){
  if(!R.extensions.has('EXT_color_buffer_float')&&!R.extensions.has('EXT_color_buffer_half_float'))return null;
  const mk=(o={})=>{const t=new T.WebGLRenderTarget(2,2,{type:T.HalfFloatType,depthBuffer:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter,...o});t.texture.generateMipmaps=false;return t};
- const cena=mk({depthBuffer:true,samples:4});cena.depthTexture=new T.DepthTexture(2,2,T.UnsignedIntType);
+ const cena=mk({depthBuffer:true,samples:leve?2:4});cena.depthTexture=new T.DepthTexture(2,2,T.UnsignedIntType);
  const ao=mk({type:T.UnsignedByteType}),ao2=mk({type:T.UnsignedByteType}),ldr=mk({type:T.UnsignedByteType}),NB=leve?4:5,BD=leve?2:1,B=[...Array(NB)].map(()=>mk());
  const S=new T.Scene,C=new T.OrthographicCamera(-1,1,1,-1,0,1),g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));const q=new T.Mesh(g);q.frustumCulled=false;S.add(q);S.matrixWorldAutoUpdate=false;
  const V='varying vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',mat=(f,uni,o={})=>new T.ShaderMaterial({vertexShader:V,fragmentShader:'varying vec2 u;'+f,uniforms:uni,depthTest:false,depthWrite:false,toneMapped:false,fog:false,...o});
@@ -50,11 +50,11 @@ else{vec3 s=texture2D(t,u+vec2(px.x,0.)).rgb+texture2D(t,u-vec2(px.x,0.)).rgb+te
  let W=0,H=0,nv=0;const bra=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1);bra.needsUpdate=true;const pre=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1);pre.needsUpdate=true;const sz=new T.Vector2;
  const tam=()=>{R.getDrawingBufferSize(sz);if(sz.x===W&&sz.y===H)return;W=sz.x;H=sz.y;cena.setSize(W,H);ldr.setSize(W,H);const a=Math.max(1,W>>1),b=Math.max(1,H>>1);ao.setSize(a,b);ao2.setSize(a,b);B.forEach((t,i)=>t.setSize(Math.max(1,W>>i+BD),Math.max(1,H>>i+BD)))};
  const passa=(m,t)=>{q.material=m;R.setRenderTarget(t);R.render(S,C)};
- let pp;const X={cena,_d:{dyn,DC,DM,mFN},nivel(n,poupa){if(n===nv&&poupa===pp)return;nv=n;pp=poupa;const s=n>1||poupa?2:4;if(cena.samples!==s){cena.samples=s;cena.dispose()}mAO.uniforms.n.value=leve||poupa?8:n?9:14},
+ let pp,ap=0;const X={cena,_d:{dyn,DC,DM,mFN},poupar(k){if(k===ap)return;ap=k;const a=nv,b=pp;nv=-1;X.nivel(a,b)},nivel(n,poupa){if(n===nv&&poupa===pp)return;nv=n;pp=poupa;const s=[4,2,0,0][Math.min(3,(n>1||poupa||leve?1:0)+ap)];if(cena.samples!==s){cena.samples=s;cena.dispose()}mAO.uniforms.n.value=leve||poupa?8:n?9:14},
   /* os programas dos materiais mudam com o destino: preparar já para este */
   alvo(f){const o=R.getRenderTarget();R.setRenderTarget(cena);try{return f()}finally{R.setRenderTarget(o)}},
-  desenha(sc,cam,noite=0,vv=null){tam();const ex=R.toneMappingExposure,ac=R.autoClear;R.setRenderTarget(cena);R.render(sc,cam);R.autoClear=false;const sm=R.shadowMap.needsUpdate;R.shadowMap.needsUpdate=false;
-   const e=cam.projectionMatrix.elements;P.value.set(1/e[0],1/e[5],0,0);NF.value.set(cam.near,cam.far);const luz=nv<2,oc=leve?nv<1:luz;
+  desenha(sc,cam,noite=0,vv=null){tam();const ex=R.toneMappingExposure,ac=R.autoClear;R.setRenderTarget(cena);R.render(sc,cam);X.n=R.info.render.calls;R.autoClear=false;const sm=R.shadowMap.needsUpdate;R.shadowMap.needsUpdate=false;
+   const e=cam.projectionMatrix.elements;P.value.set(1/e[0],1/e[5],0,0);NF.value.set(cam.near,cam.far);const luz=nv<2,oc=(leve?nv<1:luz)&&ap<2;
    {const f=mFN.uniforms,on=luz&&vv&&vv.W.sun.intensity>.3;f.ds.value=on?1:0;f.sd.value=dyn.depthTexture;f.sf.value=bra;f.fs.value=0;if(on){const w=vv.W,su=w.sun,h=w.hemi;vivos(sc,cam,vv);f.px.value.set(1/W,1/H);f.CW.value.copy(cam.matrixWorld);f.MD.value.multiplyMatrices(DC.projectionMatrix,DC.matrixWorldInverse);f.L.value.copy(LV);f.Sc.value.set(su.color.r,su.color.g,su.color.b).multiplyScalar(su.intensity);f.Am.value.set(h.color.r,h.color.g,h.color.b).multiplyScalar(h.intensity*.92);if(su.shadow.map){f.sf.value=su.shadow.map.texture;f.MF.value.copy(su.shadow.matrix);f.fs.value=1}}}
    if(oc){mAO.uniforms.px.value.set(1/W,1/H);passa(mAO,ao);mBL.uniforms.t.value=ao.texture;mBL.uniforms.px.value.set(2/W,0);passa(mBL,ao2);mBL.uniforms.t.value=ao2.texture;mBL.uniforms.px.value.set(0,2/H);passa(mBL,ao)}
    mLZ.uniforms.px.value.set(BD/W,BD/H);mLZ.uniforms.ex.value=ex;mLZ.uniforms.li.value=.95-.45*noite;passa(mLZ,B[0]);
