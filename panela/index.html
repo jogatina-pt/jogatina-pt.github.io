@@ -1945,16 +1945,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const TOP=(()=>{try{return window.top!==window&&window.top.JFS&&window.top.JFS.shell?window.top:null}catch(e){return null}})();
   const D=TOP?TOP.document:document,de=D.documentElement;
   const can=!!(D.fullscreenEnabled||D.webkitFullscreenEnabled);
-  const isFs=()=>!!(D.fullscreenElement||D.webkitFullscreenElement);
+  const isFs=()=>!!(D.fullscreenElement||D.webkitFullscreenElement||document.fullscreenElement);
   /* app instalada em ecrã completo: já está tudo no ecrã, o botão não faz falta */
-  const APPFS=matchMedia("(display-mode: fullscreen)").matches;
+  const APPFS=matchMedia("(display-mode: fullscreen)").matches&&!isFs()&&!matchMedia("(hover:hover) and (pointer:fine)").matches;
   /* app instalada que ainda abre com as barras (o Chrome demora a atualizar a app): entra em ecrã completo no primeiro toque,
      sempre que se abre a app (a escolha de sair só dura até fechar a app) */
   const APPSA=!APPFS&&(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true);
   const get=()=>{if(APPFS)return false;try{if(APPSA){const v=sessionStorage.getItem("pp-fs-app");return v!=="0"}return localStorage.getItem("pp-fs")==="1"}catch(e){return APPSA}};
   const set=v=>{try{if(APPSA)sessionStorage.setItem("pp-fs-app",v?"1":"0");else localStorage.setItem("pp-fs",v?"1":"0")}catch(e){}};
-  const enter=()=>{try{const p=(de.requestFullscreen||de.webkitRequestFullscreen).call(de,{navigationUI:"hide"});if(p&&p.catch)return p.catch(()=>{});return Promise.resolve()}catch(e){return Promise.resolve()}};
-  const leave=()=>{try{if(!isFs())return;const p=(D.exitFullscreen||D.webkitExitFullscreen).call(D);if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+  /* na moldura pede à página de fora; se o navegador não deixar (acontece no PC), maximiza só o jogo */
+  const pede=el=>{try{const p=(el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:"hide"});return p&&p.then?p:Promise.resolve()}catch(e){return Promise.reject(e)}};
+  const enter=()=>pede(de).catch(()=>TOP?pede(document.documentElement):0).catch(()=>{});
+  const leave=()=>{try{if(!isFs())return;const Q=document.fullscreenElement?document:D,p=(Q.exitFullscreen||Q.webkitExitFullscreen).call(Q);if(p&&p.catch)p.catch(()=>{})}catch(e){}};
   const JFS={can,isFs,wanted:get,enter,leave,framed:!!TOP};
   window.JFS=JFS;
   /* rodar o ecrã: dentro da moldura tem de ser a página de fora a pedir */
@@ -2025,7 +2027,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   st.textContent="#fsBtn{display:inline-grid;place-items:center}#fsBtn[hidden]{display:none}#fsBtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;display:block}";
   document.head.appendChild(st);
   const upd=()=>{const f=isFs();btn.innerHTML=f?OUT:IN;btn.title=f?"Sair do ecrã completo":"Ecrã completo";btn.setAttribute("aria-label",btn.title);if(window.dispatchEvent)setTimeout(()=>dispatchEvent(new Event("resize")),250)};
-  upd();D.addEventListener("fullscreenchange",upd);D.addEventListener("webkitfullscreenchange",upd);
+  upd();D.addEventListener("fullscreenchange",upd);if(TOP)document.addEventListener("fullscreenchange",upd);D.addEventListener("webkitfullscreenchange",upd);
   btn.hidden=false;
   btn.addEventListener("click",()=>{const f=isFs();set(!f);f?leave():enter()});
   if(TOP)return;
