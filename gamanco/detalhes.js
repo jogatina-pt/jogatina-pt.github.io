@@ -2,7 +2,7 @@
    Manchas, remendos, tampas de esgoto, lixo, grafítis, cartazes, ar condicionado e a tralha dos passeios.
    Tudo numa só textura desenhada aqui (nada copiado). Medidas em metros. */
 import * as T from '../lib/three.module.min.js';
-import {zonaC,rotD} from './dobra.js?v=54';
+import {zonaC,rotD} from './dobra.js?v=55';
 export function criarDetalhes(h){const {M,quad,box,fz,pole,torno,rnd,seed,pick,K,GS,baia,gq,MT,cvt,tl,inBand,xing,livreD,peca,W}=h,B={},PI=Math.PI,TAU=6.28319,Q=256;
 const atlas=cvt(Q*4,Q*7,g=>{const cel=(i,f)=>{g.save();g.translate((i%4)*Q,(i>>2)*Q);g.beginPath();g.rect(2,2,Q-4,Q-4);g.clip();g.translate(Q/2,Q/2);f();g.restore()},R=(a,b)=>a+rnd()*(b-a),mole=(x,y,r,c,a)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(.55,`rgba(${c},${a*.6})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)};
  const linha=(x,y,n,l,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x,y);let a=R(0,TAU);for(let i=0;i<n;i++){a+=R(-.7,.7);x+=Math.cos(a)*l;y+=Math.sin(a)*l;g.lineTo(x,y)}g.stroke()};
@@ -75,7 +75,7 @@ const TRL={jornal:(x,z,r)=>peca({x,z,t:'voa',r:.3,m:.25,h:1.15,som:'lata'},()=>{
  pilar:(x,z)=>peca({x,z,t:'cai',r:.1,m:.25,h:.9,som:'lata'},()=>{torno('cor',x,.15,z,[[.09,0],[.08,.08],[.06,.12],[.06,.66],[.085,.7],[.085,.78],[.03,.86],[0,.87]],9,'#2b2f33')}),
  cabine:(x,z,r)=>peca({x,z,t:'cai',hx:.45,hz:.45,m:.5,h:2.1,som:'vidro'},()=>{MT.makeRotationY(r).setPosition(x,.15,z);const c='#2f3437';box('cor',-.42,.42,1.95,2.12,-.36,.36,'#2c5a86',1,'B');for(const s of [-1,1]){box('cor',s*.4-.03,s*.4+.03,0,1.95,-.35,-.29,c,1,'dtB');quad('vdr',[s*.4,.5,-.3],[s*.4,.5,.3],[s*.4,1.9,.3],[s*.4,1.9,-.3],[[0,0],[1,0],[1,1],[0,1]],'#ffffff')}box('cor',-.2,.2,1.0,1.6,-.33,-.16,'#3c4246',1,'B');box('cor',-.16,-.06,1.12,1.52,-.16,-.1,'#15171a',1,'');box('cor',.0,.15,1.3,1.5,-.16,-.15,'#c9c5b8',1,'');MT.identity()})};
 /* ---------- peças que só existem em certos bairros: é por elas que se percebe onde se está ---------- */
-const em=(o,r,f)=>peca(o,()=>{MT.makeRotationY(r).setPosition(o.x,.15,o.z);f();MT.identity()}),bx=(x,y,z,w,h,l,c,f='')=>box('cor',x-w/2,x+w/2,y,y+h,z-l/2,z+l/2,c,1,f),
+const em=(o,r,f)=>peca(o.hx&&Math.abs(Math.sin(r))>.7?Object.assign(o,{hx:o.hz,hz:o.hx}):o,()=>{MT.makeRotationY(r).setPosition(o.x,.15,o.z);f();MT.identity()}),bx=(x,y,z,w,h,l,c,f='')=>box('cor',x-w/2,x+w/2,y,y+h,z-l/2,z+l/2,c,1,f),
  haste=(x,z,q,y0,y1,c,n=5)=>torno('cor',x,0,z,[[q,y0],[q,y1]],n,c),lata=(x,z,q,h,c,y=0,n=9)=>torno('cor',x,y,z,[[q,0],[q,h],[0,h]],n,c),tri=(a,b,c,k)=>{quad('cor',a,b,c,c,[[0,0],[1,0],[1,1],[1,1]],k);quad('cor',b,a,c,c,[[0,0],[1,0],[1,1],[1,1]],k)},
  /* guarda-sol aos gomos */sol=(x,z,R,y,a,b,n=8)=>{haste(x,z,.025,0,y+.42,'#c2beb5');for(let k=0;k<n;k++){const u=k/n*TAU,v=(k+1)/n*TAU,p=(t,q,Y)=>[x+Math.sin(t)*q,Y,z+Math.cos(t)*q],c=k%2?a:b;quad('cor',p(u,R,y),p(v,R,y),p(v,.04,y+.42),p(u,.04,y+.42),[[0,0],[1,0],[1,1],[0,1]],c);quad('cor',p(v,R,y),p(u,R,y),p(u,.04,y+.40),p(v,.04,y+.40),[[0,0],[1,0],[1,1],[0,1]],c);quad('cor',p(u,R,y-.13),p(v,R,y-.13),p(v,R,y),p(u,R,y),[[0,0],[1,0],[1,1],[0,1]],c)}},
  folha=(x,z,y,q,c,n=7)=>torno('cor',x,y,z,[[0,0],[q*.7,q*.12],[q,q*.6],[q*.86,q*1.15],[q*.42,q*1.6],[0,q*1.72]],n,c),
