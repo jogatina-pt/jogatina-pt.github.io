@@ -1,7 +1,7 @@
 /* ================= Gamanço! — o campo e a serra a norte: chão, searas, vinhas, aldeias, moinhos e barragem =================
    Medidas em metros (1 quadrado do mapa = 4 m). A forma do terreno, das estradas e das casas vem de dobra.js */
 import * as T from '../lib/three.module.min.js';
-import {terraD,ilhaD,ilha,estD,trilhoD,lagoD,casaD,rioD,alt,CASAS,MINHA,CAMPOS,VIAS,MONTE,campoEm,PISTA,loteEm,LOTES,zonaC} from './dobra.js?v=49';
+import {terraD,ilhaD,ilha,estD,trilhoD,lagoD,casaD,rioD,alt,CASAS,MINHA,CAMPOS,VIAS,MONTE,campoEm,PISTA,loteEm,LOTES,zonaC} from './dobra.js?v=50';
 export function criarCampo(h){const {M,quad,quad1,box,fz,gq,corta,tampa,quartos,torno,cone,pole,house,sign,pinheiro,arvore,pedra,rnd,seed,pick,K,noRio,GS,C3}=h,MT=h.MT;const U1=[[0,0],[1,0],[1,1],[0,1]],S=Math.sin,C=Math.cos,ram=(a,b,x)=>{x=(x-a)/(b-a);return x<=0?0:x>=1?1:x*x*(3-2*x)},TAU=6.28319;
 const obs=o=>h.OBS().push(o),soT=(x,y)=>ilha(x,y)?.terra;
 const V=new T.Color,V2=new T.Color,lerp=(a,b,t)=>{V.set(a).lerp(V2.set(b),t);return[V.r,V.g,V.b]};

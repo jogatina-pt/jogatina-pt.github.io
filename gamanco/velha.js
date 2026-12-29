@@ -1,6 +1,6 @@
 /* ================= Gamanço! — Cidade Velha: colina com casario colorido, Sé, torre do relógio, mercado, cais, elétrico e ponte pênsil ================= */
 import * as T from '../lib/three.module.min.js';
-import {alt,terraD,ilhaD,estD,casaD,rapido,velha,cais,VEL,VPRA,PTE,pteH,CARRIL,ESTR,CLUG} from './dobra.js?v=49';
+import {alt,terraD,ilhaD,estD,casaD,rapido,velha,cais,VEL,VPRA,PTE,pteH,CARRIL,ESTR,CLUG} from './dobra.js?v=50';
 export function criarVelha(h){const {M,quad,quad1,box,fz,gq,corta,tampa,quartos,torno,cone,pole,house,sign,pinheiro,arvore,pedra,rnd,seed,pick,K,C3,GS,MT,cvt,patch}=h,B={},U1=[[0,0],[1,0],[1,1],[0,1]],S=Math.sin,C=Math.cos,PI=Math.PI,TAU=6.28319,obs=o=>h.OBS().push(o);
 /* calçada de paralelos */
 M.par=patch(new T.MeshStandardMaterial({vertexColors:true,roughness:.85,map:cvt(256,256,(g,w,hh)=>{g.fillStyle='#4a4743';g.fillRect(0,0,w,hh);const n=12,c=w/n;for(let j=0;j<n;j++)for(let i=-1;i<n+1;i++){const q=.72+rnd()*.5,x=i*c+(j%2)*c/2,y=j*c;g.fillStyle=`rgb(${128*q|0},${124*q|0},${119*q|0})`;g.beginPath();g.roundRect?g.roundRect(x+1.4,y+1.4,c-2.8,c-2.8,4):g.rect(x+1.4,y+1.4,c-2.8,c-2.8);g.fill();g.fillStyle='rgba(255,250,240,.10)';g.fillRect(x+3,y+3,c-8,3)}})}),{n:.5,sc:.05,mol:1});GS.par=.42;

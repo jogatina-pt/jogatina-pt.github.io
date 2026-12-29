@@ -1,7 +1,7 @@
 /* ================= Gamanço! — estacionamentos, pátios, praças e faixas verdes =================
    Asfalto com lugares marcados, canteiros com árvores, candeeiros, praças com relva e canteiros de flores, caminhos estreitos nos
    parques e relva entre o passeio e a rua. Medidas em metros, contadas do canto de cada recinto. */
-import {vagas} from './dobra.js?v=49';
+import {vagas} from './dobra.js?v=50';
 export function criarParques(h){const {quad,box,gq,pole,torno,rnd,seed,MT,K,GS,tl,PISO,LOTC,MW,MH,arvore,peca,luz,zonaC}=h,P={},S=Math.sin,C=Math.cos,TAU=6.28319,U1=[[0,0],[1,0],[1,1],[0,1]],obs=o=>h.OBS().push(o);
 const piso=(x,y)=>x<0||y<0||x>=MW||y>=MH?0:PISO[y*MW+x],verde=(x,y)=>{const t=tl(x,y);return t===3||t===5};
 /* retângulo comprido partido em bocados, para acompanhar as curvas das ruas */
