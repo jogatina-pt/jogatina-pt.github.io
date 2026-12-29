@@ -3,7 +3,7 @@
    casas de madeira com alpendre a sul, armazéns e chaminés na zona industrial e casas claras junto à praia. Medidas em metros. */
 import * as T from '../lib/three.module.min.js';
 import {mergeGeometries} from '../lib/BufferGeometryUtils.js';
-import {rotD,alt,estD,zonaC,LETRAS,niv} from './dobra.js?v=57';
+import {rotD,alt,estD,zonaC,LETRAS,niv} from './dobra.js?v=58';
 export function criarBairros(h){const {M,quad,quad1,box,fz,gq,torno,rnd,seed,pick,K,C3,MT,cvt,patch,tex,tl,sign,pole,reg,front,windowAt,dobrar,G,F}=h,B={},U1=[[0,0],[1,0],[1,1],[0,1]],S=Math.sin,C=Math.cos,PI=Math.PI,TAU=6.28319;
 const obs=o=>h.OBS().push(o);
 /* ---------- materiais ---------- */
