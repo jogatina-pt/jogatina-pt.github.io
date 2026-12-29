@@ -1,5 +1,5 @@
 /* Gamanço! — o que há dentro de cada interior (medidas em metros) */
-import {maisSalas} from './salas2.js?v=53';import {casasSalas} from './salas3.js?v=53';import {sorteSalas} from './salas4.js?v=53';
+import {maisSalas} from './salas2.js?v=54';import {casasSalas} from './salas3.js?v=54';import {sorteSalas} from './salas4.js?v=54';
 export function salas({mat,cor,metal,luz,vidro,espelho,xadrez,cv,T,PI}){
 const H=PI/2;let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,pick=a=>a[Math.floor(rnd()*a.length)],memo={};
 const imagem=(k,w,h,f,em)=>memo[k]||(memo[k]=em?new T.MeshBasicMaterial({map:cv(w,h,f),color:new T.Color(em,em,em)}):new T.MeshStandardMaterial({map:cv(w,h,f),roughness:.6}));

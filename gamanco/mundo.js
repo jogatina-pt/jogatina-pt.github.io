@@ -4,14 +4,14 @@ import * as T from '../lib/three.module.min.js';
 import {GLTFLoader} from '../lib/GLTFLoader.js';
 import {mergeGeometries} from '../lib/BufferGeometryUtils.js';
 import {RGBELoader} from '../lib/post/RGBELoader.js';
-import {linhaD,linhaH} from './comboio.js?v=53';
-import {F as DF,alt,rapido,mat,rioD,rioX,rioY,ponte,RCOL,PONTES,ROT,rotD,ILHAS,MAR,ilha,ilhaD,ilhaY,ESTR,PISTA,CASAST,estD,pistaD,casaD,terraD,trilhoD,lagoD,VIAS,campoEm,MONTE,zonaC,sorteEm,pteH,velha} from './dobra.js?v=53';
-import {criarCampo} from './campo.js?v=53';
-import {criarDetalhes} from './detalhes.js?v=53';
-import {niv as nivD} from './dobra.js?v=53';
-import {criarBairros} from './bairros.js?v=53';
-import {criarDeserto} from './deserto.js?v=53';
-import {criarVelha} from './velha.js?v=53';import {criarNiveis} from './niveis.js?v=53';import {criarParques} from './parques.js?v=53';
+import {linhaD,linhaH} from './comboio.js?v=54';
+import {F as DF,alt,rapido,mat,rioD,rioX,rioY,ponte,RCOL,PONTES,ROT,rotD,ILHAS,MAR,ilha,ilhaD,ilhaY,ESTR,PISTA,CASAST,estD,pistaD,casaD,terraD,trilhoD,lagoD,VIAS,campoEm,MONTE,zonaC,sorteEm,pteH,velha} from './dobra.js?v=54';
+import {criarCampo} from './campo.js?v=54';
+import {criarDetalhes} from './detalhes.js?v=54';
+import {niv as nivD} from './dobra.js?v=54';
+import {criarBairros} from './bairros.js?v=54';
+import {criarDeserto} from './deserto.js?v=54';
+import {criarVelha} from './velha.js?v=54';import {criarNiveis} from './niveis.js?v=54';import {criarParques} from './parques.js?v=54';
 const U=.25,V='?a=1';
 /* sombras com 6 amostras */
 {const k='shadowmap_pars_fragment',c=T.ShaderChunk[k],a=c.indexOf('#if defined( SHADOWMAP_TYPE_PCF )'),b=c.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )');if(a>0&&b>a&&!c.includes('mat2 rm'))T.ShaderChunk[k]=c.slice(0,a)+`#if defined( SHADOWMAP_TYPE_PCF )
@@ -421,10 +421,11 @@ const su={t:{value:null},t2:{value:null},m:{value:0},k:{value:1},f:{value:new T.
 const SUN=W.sun=new T.DirectionalLight(0xffffff,5);SUN.castShadow=true;SUN.shadow.camera.near=.2;SUN.shadow.camera.far=50;SUN.shadow.radius=1.6;SUN.shadow.bias=-.0005;SUN.shadow.normalBias=.016;SUN.userData.d=new T.Vector3(.5,.7,.4);S.add(SUN,SUN.target);const HEMI=W.hemi=new T.HemisphereLight(0xffffff,0xffffff,1);S.add(HEMI);S.fog=new T.FogExp2(0xffffff,.01);
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;R.toneMapping=T.ACESFilmicToneMapping;
 const SH={f:1,x:1e9,z:1e9,on:1},lp=(a,b,t)=>Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*t):a+(b-a)*t,ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};let lastK='';
-W.hora=(h,rain)=>{const n=h>12?ss(20.2,21.4,h):1-ss(4.8,6,h),t=h>12?ss(17.8,19,h):1-ss(6.4,7.6,h),k=n.toFixed(2)+t.toFixed(2)+rain.toFixed(1);if(k===lastK)return;lastK=k;const o={};for(const p in HO.dia)o[p]=lp(lp(HO.dia[p],HO.tarde[p],t),HO.noite[p],n);W.noite=n;W.luz=o.luz;const rr=rain*(1-n);
- su.t.value=n>0?SKY.tarde:SKY.dia;su.t2.value=n>0?SKY.noite:SKY.tarde;su.m.value=n>0?n:t;su.k.value=o.sky*(1-.45*rr);su.q.value.setRGB(...o.q);const fg=lp(o.fog,[.46,.49,.53].map(v=>v*(1-n*.95)),rain*.92);su.f.value.setRGB(...fg);S.fog.color.setRGB(...fg);W.fdb=o.fd*4*(1+rain*.55);S.fog.density=W.fdb*(W.neb||1);
- SUN.color.setRGB(...o.sc);SUN.intensity=o.sun*(1-.85*rr);const e=o.el*Math.PI/180,a=o.az*Math.PI/180;SUN.userData.d.set(Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e));R.toneMappingExposure=o.exp;const E=n>.5?ENV.noite:t>.5?ENV.tarde:ENV.dia,ei=o.env;W.env=E;W.envI=ei;for(const [m,s] of W.shiny){const nu=!m.envMap;m.envMap=E;m.envMapIntensity=s*ei;if(nu)m.needsUpdate=true}
- HEMI.color.setRGB(...o.ceu);HEMI.groundColor.setRGB(...o.chao);HEMI.intensity=Math.PI*ei*1.05*(1-.2*rr);const L=Math.max(o.luz,rain*.4);M.luz.emissiveIntensity=L*1.25;M.loja.color.setScalar(.34+.16*L);M.loja.emissiveIntensity=.1+L*.62;M.den.color.setRGB(1,.97,.92).multiplyScalar(W.dn(L));M.pst.emissiveIntensity=.12+L*.5;M.sg.emissiveIntensity=L*.9;M.fa.emissiveIntensity=M.fb.emissiveIntensity=L*1.3;BR.luzes(L);DS.luzes(L);LAMPM.forEach(m=>m.emissiveIntensity=L*9);glowM.opacity=L*.9;M.pool.opacity=n*.42+(1-n)*o.luz*.09;W.acesas=L>.05;SH.f=1};
+const TZ=[1,1,1,1],TA=[1,1,1,1];let tT=0;W.tom=v=>{for(let i=0;i<4;i++)TA[i]=v[i]};
+W.hora=(h,rain)=>{{const q=performance.now(),d=Math.min(.2,(q-tT)/1000);tT=q;for(let i=0;i<4;i++)TZ[i]+=(TA[i]-TZ[i])*Math.min(1,d*.8)}const tk=TZ.map(v=>Math.round(v*50)).join();const n=h>12?ss(20.2,21.4,h):1-ss(4.8,6,h),t=h>12?ss(17.8,19,h):1-ss(6.4,7.6,h),k=n.toFixed(2)+t.toFixed(2)+rain.toFixed(1)+tk;if(k===lastK)return;lastK=k;const o={};for(const p in HO.dia)o[p]=lp(lp(HO.dia[p],HO.tarde[p],t),HO.noite[p],n);W.noite=n;W.luz=o.luz;const rr=rain*(1-n);
+ su.t.value=n>0?SKY.tarde:SKY.dia;su.t2.value=n>0?SKY.noite:SKY.tarde;su.m.value=n>0?n:t;su.k.value=o.sky*(1-.45*rr);su.q.value.setRGB(...o.q);const tm=TZ.map((v,i)=>1+(v-1)*(i===3?1-.4*n:1-.45*n)*(1-rain*.6)),fg=lp(o.fog,[.46,.49,.53].map(v=>v*(1-n*.95)),rain*.92).map((v,i)=>v*(1+(tm[i]-1)*1.3));su.f.value.setRGB(...fg);S.fog.color.setRGB(...fg);W.fdb=o.fd*4*(1+rain*.55)*tm[3];S.fog.density=W.fdb*(W.neb||1);
+ SUN.color.setRGB(o.sc[0]*tm[0],o.sc[1]*tm[1],o.sc[2]*tm[2]);SUN.intensity=o.sun*(1-.85*rr);const e=o.el*Math.PI/180,a=o.az*Math.PI/180;SUN.userData.d.set(Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e));R.toneMappingExposure=o.exp;const E=n>.5?ENV.noite:t>.5?ENV.tarde:ENV.dia,ei=o.env;W.env=E;W.envI=ei;for(const [m,s] of W.shiny){const nu=!m.envMap;m.envMap=E;m.envMapIntensity=s*ei;if(nu)m.needsUpdate=true}
+ HEMI.color.setRGB(o.ceu[0]*tm[0],o.ceu[1]*tm[1],o.ceu[2]*tm[2]);HEMI.groundColor.setRGB(...o.chao);HEMI.intensity=Math.PI*ei*1.05*(1-.2*rr);const L=Math.max(o.luz,rain*.4);M.luz.emissiveIntensity=L*1.25;M.loja.color.setScalar(.34+.16*L);M.loja.emissiveIntensity=.1+L*.62;M.den.color.setRGB(1,.97,.92).multiplyScalar(W.dn(L));M.pst.emissiveIntensity=.12+L*.5;M.sg.emissiveIntensity=L*.9;M.fa.emissiveIntensity=M.fb.emissiveIntensity=L*1.3;BR.luzes(L);DS.luzes(L);LAMPM.forEach(m=>m.emissiveIntensity=L*9);glowM.opacity=L*.9;M.pool.opacity=n*.42+(1-n)*o.luz*.09;W.acesas=L>.05;SH.f=1};
 W.molha=(r,dt)=>{const a=Math.min(1,r*1.4);uMo.value+=(a-uMo.value)*Math.min(1,dt*(a>uMo.value?.35:.06));const on=uMo.value>.03;for(const m of MOLH){if(on){const nu=!m.envMap;m.envMap=W.env;m.envMapIntensity=W.envI*.55*uMo.value*(1-.75*(W.noite||0));if(nu)m.needsUpdate=true}else if(m.envMap){m.envMap=null;m.needsUpdate=true}}};
 /* ---------- a cada imagem ---------- */
 const FR=new T.Frustum,PX=new T.Matrix4,SP=new T.Sphere,CP=new T.Vector3,FW=new T.Vector3;let tick=0,stream=0;W.raio=150;W.fx=1;W.chunks=CH;
