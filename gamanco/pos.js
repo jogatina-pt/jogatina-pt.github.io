@@ -22,15 +22,15 @@ float e=clamp(1.-s*3.4/n*2.,0.,1.);gl_FragColor=vec4(mix(e,1.,smoothstep(22.,42.
  const mDN=mat(D13+'uniform sampler2D t;uniform vec2 px;void main(){gl_FragColor=vec4(d13(t,u,px),1.);}',{t:tx(),px:v2()});
  const mUP=mat('uniform sampler2D t;uniform vec2 px;void main(){vec3 c=texture2D(t,u).rgb*.25;c+=(texture2D(t,u+px*vec2(1.,0.)).rgb+texture2D(t,u-px*vec2(1.,0.)).rgb+texture2D(t,u+px*vec2(0.,1.)).rgb+texture2D(t,u-px*vec2(0.,1.)).rgb)*.125;c+=(texture2D(t,u+px).rgb+texture2D(t,u-px).rgb+texture2D(t,u+px*vec2(1.,-1.)).rgb+texture2D(t,u-px*vec2(1.,-1.)).rgb)*.0625;gl_FragColor=vec4(c*.8,1.);}',{t:tx(),px:v2()},{blending:T.AdditiveBlending,transparent:true});
  /* junta tudo: mesma curva de cor do jogo, com mais contraste e vida */
- const mFN=mat((leve?'\n#define NS 6.\n#define RS .0018\n#define BI .012\n':'\n#define NS 10.\n#define RS .0014\n#define BI .006\n')+`uniform sampler2D t,a,b,sf;uniform float ex,ka,kb,no,ds,fs;uniform highp sampler2D z,sd;uniform vec4 P;uniform vec2 NF,px;uniform mat4 CW,MD,MF;uniform vec3 L,Sc,Am;
+ const mFN=mat((leve?'\n#define NS 6.\n#define RS .0018\n#define BI .012\n#define DE 5.\n':'\n#define NS 10.\n#define RS .0014\n#define BI .006\n#define DE 6.6\n')+`uniform sampler2D t,a,b,sf;uniform float ex,ka,kb,no,ds,fs;uniform highp sampler2D z,sd;uniform vec4 P;uniform vec2 NF,px;uniform mat4 CW,MD,MF;uniform vec3 L,Sc,Am;
 #include <packing>
 vec3 vp(vec2 p){float d=texture2D(z,p).r;d=NF.x*NF.y/(NF.y-d*(NF.y-NF.x));return vec3((p*2.-1.)*P.xy*d,-d);}
 /* sombra do que mexe, só onde o sol bate */
 vec3 viva(){vec3 o=vp(u);if(ds<.5||-o.z>14.)return vec3(1.);vec4 w=CW*vec4(o,1.);vec4 q=MD*w;vec3 s=q.xyz*.5+.5;if(s.x<.004||s.y<.004||s.x>.996||s.y>.996)return vec3(1.);
 vec3 a=vp(u+vec2(px.x,0.))-o,b=o-vp(u-vec2(px.x,0.)),c=vp(u+vec2(0.,px.y))-o,d=o-vp(u-vec2(0.,px.y));vec3 N=normalize(mat3(CW)*cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(d.z)?c:d));float nl=dot(N,L);if(nl<.02)return vec3(1.);
-float f=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2831853,bi=(BI+.012*(1.-nl))/59.5,k=0.;for(float i=0.;i<NS;i+=1.){float r=sqrt((i+.5)/NS)*RS,t=f+i*2.3999632;k+=step(texture2D(sd,s.xy+vec2(cos(t),sin(t))*r).r,s.z-bi);}k/=NS;if(k<=0.)return vec3(1.);
+float f=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2831853,bi=(BI+.012*(1.-nl))/59.5,k=0.;/* o plano da própria chapa, para não se sombrear a si mesma aos pontinhos */vec2 pl=clamp(2.*DE*DE*vec2(dot(N,vec3(MD[0][0],MD[1][0],MD[2][0])),dot(N,vec3(MD[0][1],MD[1][1],MD[2][1])))/max(nl,.12),-60.,60.)/59.5;for(float i=0.;i<NS;i+=1.){float r=sqrt((i+.5)/NS)*RS,t=f+i*2.3999632;vec2 j=vec2(cos(t),sin(t))*r;k+=step(texture2D(sd,s.xy+j).r,s.z+dot(j,pl)-bi);}k/=NS;if(k<=0.)return vec3(1.);
 if(fs>.5){vec4 e=MF*w;e.xyz/=e.w;if(e.x>0.&&e.y>0.&&e.x<1.&&e.y<1.&&e.z<1.){float m=0.;for(float i=0.;i<4.;i+=1.){vec2 j=vec2(mod(i,2.)-.5,floor(i*.5)-.5)*.0006;m+=step(e.z-.0012,unpackRGBAToDepth(texture2D(sf,e.xy+j)));}k*=m*.25;}}
-k*=1.-smoothstep(10.,13.5,-o.z);return mix(vec3(1.),Am/(Am+Sc*nl),k);}
+k*=(1.-smoothstep(10.,13.5,-o.z))*smoothstep(.07,.34,nl);return mix(vec3(1.),Am/(Am+Sc*nl),k);}
 vec3 rrt(vec3 v){return (v*(v+.0245786)-.000090537)/(v*(.983729*v+.4329510)+.238081);}
 vec3 aces(vec3 c){const mat3 I=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777),O=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);return clamp(O*rrt(I*(c*ex/.6)),0.,1.);}
 void main(){vec3 c=max(texture2D(t,u).rgb,0.)*viva();float o=texture2D(a,u).r,l=dot(c,vec3(.3,.6,.1))*ex;o=mix(1.,o,ka*(1.-.45*smoothstep(.3,1.2,l)));c*=mix(vec3(o),pow(vec3(o),vec3(1.15,1.,.88)),.6);
@@ -50,7 +50,7 @@ else{vec3 s=texture2D(t,u+vec2(px.x,0.)).rgb+texture2D(t,u-vec2(px.x,0.)).rgb+te
  let W=0,H=0,nv=0;const bra=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1);bra.needsUpdate=true;const pre=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1);pre.needsUpdate=true;const sz=new T.Vector2;
  const tam=()=>{R.getDrawingBufferSize(sz);if(sz.x===W&&sz.y===H)return;W=sz.x;H=sz.y;cena.setSize(W,H);ldr.setSize(W,H);const a=Math.max(1,W>>1),b=Math.max(1,H>>1);ao.setSize(a,b);ao2.setSize(a,b);B.forEach((t,i)=>t.setSize(Math.max(1,W>>i+BD),Math.max(1,H>>i+BD)))};
  const passa=(m,t)=>{q.material=m;R.setRenderTarget(t);R.render(S,C)};
- const X={cena,_d:{dyn,DC,DM,mFN},nivel(n){if(n===nv)return;nv=n;const s=n>1?2:4;if(cena.samples!==s){cena.samples=s;cena.dispose()}mAO.uniforms.n.value=leve?8:n?9:14},
+ let pp;const X={cena,_d:{dyn,DC,DM,mFN},nivel(n,poupa){if(n===nv&&poupa===pp)return;nv=n;pp=poupa;const s=n>1||poupa?2:4;if(cena.samples!==s){cena.samples=s;cena.dispose()}mAO.uniforms.n.value=leve||poupa?8:n?9:14},
   /* os programas dos materiais mudam com o destino: preparar já para este */
   alvo(f){const o=R.getRenderTarget();R.setRenderTarget(cena);try{return f()}finally{R.setRenderTarget(o)}},
   desenha(sc,cam,noite=0,vv=null){tam();const ex=R.toneMappingExposure,ac=R.autoClear;R.setRenderTarget(cena);R.render(sc,cam);R.autoClear=false;const sm=R.shadowMap.needsUpdate;R.shadowMap.needsUpdate=false;
