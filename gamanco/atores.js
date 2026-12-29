@@ -3,8 +3,8 @@ import * as T from '../lib/three.module.min.js';
 import {GLTFLoader} from '../lib/GLTFLoader.js';
 import {mergeGeometries} from '../lib/BufferGeometryUtils.js';
 import * as SKU from '../lib/SkeletonUtils.js';
-import {interior,carroceria,pintura,roda,rodaLonge,materialRoda,LIBRE,LETRAS} from './carroc.js?v=35';
-const U=.25,V='?v=35';
+import {interior,carroceria,pintura,roda,rodaLonge,materialRoda,LIBRE,LETRAS} from './carroc.js?v=36';
+const U=.25,V='?v=36';
 export function criarAtores({W,man,cam,MODELS,TS}){
 const A={},GL=new GLTFLoader(man),TX=new T.TextureLoader(man),M4=4/TS;
 /* ---------- carros ---------- */
@@ -44,7 +44,7 @@ const TC={};function tintaCon(c,i,x){const id=c+i+(x?'x':'');return TC[id]||(TC[
 A.pinta=(c,g)=>{const u=g.userData,x=!!c.queim;if(!c.pt){c.pt=1;if(!c.mine&&!c.tint&&!c.mis&&c!==A.jog){const h=hash(c);if(u.k==='std')c.col=u.con?VIVAS[(h>>2)%6]:TRAF[(h>>3)%TRAF.length];else if(u.k==='van')c.col=TRAF[h%5];else if(u.k==='raio'&&c.ai==='traffic')c.col=VIVAS[(h>>2)%6]}}let col=u.k==='pol'||u.k==='amb'?'#f2f3f4':u.k==='fire'?'#b3201a':u.k==='bus'?'#e0a412':u.k==='truck'?TRAF[hash(c)%TRAF.length]:u.k==='tax'?'#131416':u.k==='raio'?c.col||'#a81512':c.col||'#d8d8d4';if(u.pin)col=u.pin;const id=col+x;if(u.id===id)return;u.id=id;if(u.con)for(const [q,i] of u.pm)q.material=tintaCon(col,i,x);else{u.p.material=u.pB=paint(u.mk,col,x);u.pc=[col,x];if(u.dO)tiraPorta(u);if(u.l)u.l.material=u.p.material;if(u.q)u.q.material=chapaCor(col,x)}};
 let lzN=-1;const eixo=new T.Vector3;
 A.atualiza=(c,g,dt,eu,noite,sol,T0)=>{const u=g.userData;if(!u.b)return;if(lzN!==noite||luzes.n!==luzes.length){lzN=noite;luzes.n=luzes.length;for(const m of luzes)m.emissiveIntensity=.22+noite*1.5}const v=(c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a))*M4;
- {const d=eixo.setFromMatrixPosition(cam.matrixWorld).distanceToSquared(g.position)/(U*U),L=d>28*28;if(u.con){const h=(eu||c.pa>0||u.po>.01)&&!L;if(h!==!!u.hi){u.hi=h;const a=h?u.mk1():u.A2;if(u.A1)u.A1.o.visible=h;u.A2.o.visible=!h;u.wf=a.wf;u.wr=a.wr;u.nd=0}}if(L!==u.lg){u.lg=L;u.s2.visible=!L;if(u.l){u.p.visible=!L;u.l.visible=L}if(u.fu)u.fu.visible=!L;if(u.rl){u.rl.visible=L;for(const p of u.ro)p.visible=!L}}}
+ {const d=eixo.setFromMatrixPosition(cam.matrixWorld).distanceToSquared(g.position)/(U*U),L=d>(eu?784:A.jog&&!A.jog.nv!==!c.nv?64:(A.perto||28)**2);/* quem anda noutro nível (por baixo ou por cima da via rápida) mal se vê: usa o modelo simples */if(u.con){const h=(eu||c.pa>0||u.po>.01)&&!L;if(h!==!!u.hi){u.hi=h;const a=h?u.mk1():u.A2;if(u.A1)u.A1.o.visible=h;u.A2.o.visible=!h;u.wf=a.wf;u.wr=a.wr;u.nd=0}}if(L!==u.lg){u.lg=L;u.s2.visible=!L;if(u.l){u.p.visible=!L;u.l.visible=L}if(u.fu)u.fu.visible=!L;if(u.rl){u.rl.visible=L;for(const p of u.ro)p.visible=!L}}}
  if(c.pa>0||u.po>0)abrePorta(c,u,dt);{const n=c.dn?c.dn.length:0;if((u.nd||0)!==n)amolga(c,u)}
  if(u.r){u.spin=(u.spin+v*dt/u.r)%(Math.PI*2);const st=Math.max(-1,Math.min(1,c.str||0))*(eu?.5:.32);u.st+=(st-u.st)*Math.min(1,dt*9);for(const [p,s] of u.wf){p.rotation.y=-u.st;s.rotation.x=u.spin}for(const [p,s] of u.wr)s.rotation.x=u.spin}
  {const h=Math.hypot(sol.x,sol.z)||1,o=Math.min(1.7,.42/sol.y*h)*U,wx=-sol.x/h*o,wz=-sol.z/h*o,ca=Math.cos(g.rotation.y),sa=Math.sin(g.rotation.y);u.s2.position.x=wx*ca-wz*sa;u.s2.position.z=wx*sa+wz*ca}
