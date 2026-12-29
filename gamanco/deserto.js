@@ -1,6 +1,6 @@
 /* ================= Gamanço! — Avenida da Sorte (casinos) e deserto: mesas de rocha e aerogeradores. Medidas em metros ================= */
 import * as T from '../lib/three.module.min.js';
-import {alt,estD,ESTR,CASINOS,MESAS,VENTO,SORTE,rapido} from './dobra.js?v=56';
+import {alt,estD,ESTR,CASINOS,MESAS,VENTO,SORTE,rapido} from './dobra.js?v=57';
 export function criarDeserto(h){const {M,quad,quad1,box,fz,gq,torno,rnd,seed,pick,K,C3,MT,sign,windowAt,root}=h,B={},U1=[[0,0],[1,0],[1,1],[0,1]],S=Math.sin,C=Math.cos,PI=Math.PI,TAU=6.28319;
 const obs=o=>h.OBS().push(o);
 /* néon: brilha sozinho; u = posição na linha, v>0.5 = luzes a correr */
