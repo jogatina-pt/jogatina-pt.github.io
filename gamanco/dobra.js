@@ -10,14 +10,14 @@ export const rioL=z=>LARG+ram(186,200,z)*6;
 export function rioD(x,z){if(z<-60)return 99;const c=rioX(z),d=Math.abs(x-c);const k=(rioX(z+.5)-rioX(z-.5))*Math.max(0,1-d/30),r=d/Math.sqrt(1+k*k);return r-rioL(z)}
 export const ponte=z=>{for(const j of PONTES)if(z>=j*PIT&&z<j*PIT+4)return j;return -1};
 /* ---------- dobra ---------- */
-const ON=[[0,4.9,.064,.0571,4.5489],[1,4.4,.0645,.0556,1.5049],[0,1.6,-.036,.052,2.1],[1,1.6,.050,-.036,2.45]],A1=-.0002,A2=.0008,B1=-.000002,B2=-.0000035;
+const ON=[[0,4.9,.064,.0571,4.5489],[1,4.4,.0645,.0556,1.5049],[0,1.6,-.036,.052,2.1],[1,1.6,.050,-.036,2.45]],ONF=new Float64Array(ON.flat()),A1=-.0002,A2=.0008,B1=-.000002,B2=-.0000035;
 const o={X:0,Z:0,a:1,b:0,c:0,d:1,s:1,t:0,H:0,hx:0,hz:0};
 /* limite suave: fora da cidade a dobra vai parando aos poucos (sem quebra nas ruas e nas casas) */
-const lim=(v,a,b,c,d)=>{if(v>=b&&v<=c){SV=1;return v}let u;if(v<b){u=(v-a)/(b-a);if(u<=0){SV=0;return(a+b)/2}SV=u*u*(3-2*u);return(a+b)/2+(b-a)*u*u*u*(1-u/2)}u=(d-v)/(d-c);if(u<=0){SV=0;return(c+d)/2}SV=u*u*(3-2*u);return(c+d)/2-(d-c)*u*u*u*(1-u/2)};let SV=1;
+const SA=new Float64Array(1);const lim=(v,a,b,c,d)=>{if(v>=b&&v<=c){SA[0]=1;return v}let u;if(v<b){u=(v-a)/(b-a);if(u<=0){SA[0]=0;return(a+b)/2}SA[0]=u*u*(3-2*u);return(a+b)/2+(b-a)*u*u*u*(1-u/2)}u=(d-v)/(d-c);if(u<=0){SA[0]=0;return(c+d)/2}SA[0]=u*u*(3-2*u);return(c+d)/2-(d-c)*u*u*u*(1-u/2)};
 const VRT=[-13,-57,-14,23,151,212,-8,12.5];
-export function F(x0,z0,q=o){/* fora destes limites o terreno segue a direito */const x=lim(x0,-46,-2,228,252),sx=SV,z=lim(z0,-46,-2,200,228),sz=SV;let X=x0,Z=z0,a=0,b=0,c=0,d=0;
+export function F(x0,z0,q=o){/* fora destes limites o terreno segue a direito */const x=lim(x0,-46,-2,228,252),sx=SA[0],z=lim(z0,-46,-2,200,228),sz=SA[0];let X=x0,Z=z0,a=0,b=0,c=0,d=0;
  /* ondas em diagonal: as ruas vão ondulando sem os cruzamentos se deformarem muito */
- for(const [w,k,kx,kz,f] of ON){const u=kx*x+kz*z+f,q1=k*S(u),q2=k*C(u);if(w){Z+=q1;c+=kx*q2;d+=kz*q2}else{X+=q1;a+=kx*q2;b+=kz*q2}}
+ for(let n=0;n<20;n+=5){const w=ONF[n],k=ONF[n+1],kx=ONF[n+2],kz=ONF[n+3],f=ONF[n+4],u=kx*x+kz*z+f,q1=k*S(u),q2=k*C(u);if(w){Z+=q1;c+=kx*q2;d+=kz*q2}else{X+=q1;a+=kx*q2;b+=kz*q2}}
  /* curva larga: a cidade abre em leque (mantém os ângulos) */
  {const p=x-93,r=z-96,x2=p*p-r*r,z2=2*p*r,x3=x2*p-z2*r,z3=x2*r+z2*p;X+=A1*x2-A2*z2+B1*x3-B2*z3;Z+=A1*z2+A2*x2+B1*z3+B2*x3;const g=2*(A1*p-A2*r)+3*(B1*x2-B2*z2),h=2*(A1*r+A2*p)+3*(B1*z2+B2*x2);a+=g;d+=g;c+=h;b-=h}
  /* costa: praia com enseadas e cais em arco */
@@ -130,7 +130,7 @@ const GX=-190,GZ=-124,GN=242,GM=192;let HG=null;const faz=()=>{let A=new Float32
  for(const c0 of CASAS){const c=c0[4]==='minha'?MINHA:c0,x=c[0]+c[2]/2,z=c[1]+c[3]/2,h=alt(x,z),R=Math.max(c[2],c[3])/2;for(let j=Math.floor((z-GZ-R-4)/2);j<=(z-GZ+R+4)/2;j++)for(let i=Math.floor((x-GX-R-4)/2);i<=(x-GX+R+4)/2;i++){if(i<0||j<0||i>=GN||j>=GM)continue;const X=GX+i*2,Z=GZ+j*2,d=Math.max(Math.abs(X-x)-c[2]/2,Math.abs(Z-z)-c[3]/2),w=ram(3.4,.4,d)*ram(-1,3,estD(X,Z)+.4);N[j*GN+i]+=(h-N[j*GN+i])*w}}
  HG=N};
 const cu=(a,b,c,d,t)=>{const t2=t*t,t3=t2*t;return(a*(1-3*t+3*t2-t3)+b*(4-6*t2+3*t3)+c*(1+3*t+3*t2-3*t3)+d*t3)/6},cd=(a,b,c,d,t)=>(a*(-1+2*t-t*t)+b*(-4*t+3*t*t)+c*(1+2*t-3*t*t)+d*t*t)/2;
-const L4=[0,0,0,0],D4=[0,0,0,0];let semP=0;export function alt(x,z,q){if(!HG)faz();if(x<PTE.x0&&x>PTE.x1&&z>82&&z<90){const h=pteH(x,z);if(h>0&&!semP){semP=1;const b=alt(x,z);semP=0;if(h>b){if(q){q.H=h;q.hx=(pteH(x+.3,z)-pteH(x-.3,z))/.6;q.hz=0}return h}}}const u=(x-GX)/2,v=(z-GZ)/2,i=Math.floor(u),j=Math.floor(v);if(i<1||j<1||i>=GN-2||j>=GM-2||x>288&&z>-30){const h=ilhaA(x,z);if(q){q.H=h;if(h){q.hx=(ilhaA(x+.2,z)-ilhaA(x-.2,z))*2.5;q.hz=(ilhaA(x,z+.2)-ilhaA(x,z-.2))*2.5}else q.hx=q.hz=0}return h}const f=u-i,g=v-j;for(let k=0;k<4;k++){const n=(j+k-1)*GN+i;L4[k]=cu(HG[n-1],HG[n],HG[n+1],HG[n+2],f);if(q)D4[k]=cd(HG[n-1],HG[n],HG[n+1],HG[n+2],f)}const h=cu(...L4,g);if(q){q.H=h;q.hx=cu(...D4,g)/2;q.hz=cd(...L4,g)/2}return h}
+const L4=new Float64Array(4),D4=new Float64Array(4);let semP=0;export function alt(x,z,q){if(!HG)faz();if(x<PTE.x0&&x>PTE.x1&&z>82&&z<90){const h=pteH(x,z);if(h>0&&!semP){semP=1;const b=alt(x,z);semP=0;if(h>b){if(q){q.H=h;q.hx=(pteH(x+.3,z)-pteH(x-.3,z))/.6;q.hz=0}return h}}}const u=(x-GX)/2,v=(z-GZ)/2,i=Math.floor(u),j=Math.floor(v);if(i<1||j<1||i>=GN-2||j>=GM-2||x>288&&z>-30){const h=ilhaA(x,z);if(q){q.H=h;if(h){q.hx=(ilhaA(x+.2,z)-ilhaA(x-.2,z))*2.5;q.hz=(ilhaA(x,z+.2)-ilhaA(x,z-.2))*2.5}else q.hx=q.hz=0}return h}const f=u-i,g=v-j;for(let k=0;k<4;k++){const n=(j+k-1)*GN+i;L4[k]=cu(HG[n-1],HG[n],HG[n+1],HG[n+2],f);if(q)D4[k]=cd(HG[n-1],HG[n],HG[n+1],HG[n+2],f)}const h=cu(L4[0],L4[1],L4[2],L4[3],g);if(q){q.H=h;q.hx=cu(D4[0],D4[1],D4[2],D4[3],g)/2;q.hz=cd(L4[0],L4[1],L4[2],L4[3],g)/2}return h}
 /* de volta: de um ponto do mapa dobrado para a quadrícula */
 const tq={...o};export function inv(X,Z){let x=X,z=Z;for(let i=0;i<9;i++){F(x,z,tq);const e=X-tq.X,f=Z-tq.Z;if(Math.abs(e)+Math.abs(f)<.002)break;const D=Math.max(.3,tq.a*tq.d-tq.b*tq.c),u=(tq.d*e-tq.b*f)/D,v=(tq.a*f-tq.c*e)/D,l=Math.max(1,Math.hypot(u,v)/14);x+=u/l;z+=v/l}return[x,z]}
 /* direção: para onde aponta um ângulo depois da dobra */

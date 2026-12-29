@@ -2,7 +2,7 @@
    Manchas, remendos, tampas de esgoto, lixo, grafítis, cartazes, ar condicionado e a tralha dos passeios.
    Tudo numa só textura desenhada aqui (nada copiado). Medidas em metros. */
 import * as T from '../lib/three.module.min.js';
-import {zonaC,rotD} from './dobra.js?v=58';
+import {zonaC,rotD} from './dobra.js?v=59';
 export function criarDetalhes(h){const {M,quad,box,fz,pole,torno,rnd,seed,pick,K,GS,baia,gq,MT,cvt,tl,inBand,xing,livreD,peca,W}=h,B={},PI=Math.PI,TAU=6.28319,Q=256;
 const atlas=cvt(Q*4,Q*7,g=>{const cel=(i,f)=>{g.save();g.translate((i%4)*Q,(i>>2)*Q);g.beginPath();g.rect(2,2,Q-4,Q-4);g.clip();g.translate(Q/2,Q/2);f();g.restore()},R=(a,b)=>a+rnd()*(b-a),mole=(x,y,r,c,a)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(.55,`rgba(${c},${a*.6})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)};
  const linha=(x,y,n,l,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x,y);let a=R(0,TAU);for(let i=0;i<n;i++){a+=R(-.7,.7);x+=Math.cos(a)*l;y+=Math.sin(a)*l;g.lineTo(x,y)}g.stroke()};
@@ -124,7 +124,7 @@ const fazBaia=(x,y,[v,k,n],r)=>{const X=x*4,Z=y*4,L='#c9c3b7',a=k?0:1.95,b=k?2.0
 /* passeio que sobra ao lado da baía */
 B.passeio=(x,y,m,cor)=>{const q=baia.get(x+y*4096);if(!q)return false;const [v,k]=q,X=x*4,Z=y*4,a=k?2.05:0,b=k?4:1.95;v?gq(m,X+a,X+b,Z,Z+4,.15,GS[m],cor):gq(m,X,X+4,Z+a,Z+b,.15,GS[m],cor);return true};
 /* fachada fechada ou com portão: usado nos becos */
-B.coisas=(i,j)=>{if(i<0||j<0||i*K>=186||j*K>=186)return;MT.identity();seed(i*523+j*7307+91);const X0=i*K,Y0=j*K;for(let y=Y0;y<Y0+K;y++)for(let x=X0;x<X0+K;x++){const t=tl(x,y);if(x>=186||y>=186||t!==0&&t!==1&&t!==6||!livreD(x,y))continue;const zn=zonaC(x+.5,y+.5),s=SUJO[zn]??.6,X=x*4,Z=y*4,lx=inBand(x),ly=inBand(y),r=rnd(),px=X+.6+rnd()*2.8,pz=Z+.6+rnd()*2.8;
+B.coisas=function*(i,j){if(i<0||j<0||i*K>=186||j*K>=186)return;MT.identity();seed(i*523+j*7307+91);const X0=i*K,Y0=j*K;for(let y=Y0;y<Y0+K;y++)for(let x=X0;x<X0+K;x++){if((x-X0)%5===0)yield;const t=tl(x,y);if(x>=186||y>=186||t!==0&&t!==1&&t!==6||!livreD(x,y))continue;const zn=zonaC(x+.5,y+.5),s=SUJO[zn]??.6,X=x*4,Z=y*4,lx=inBand(x),ly=inBand(y),r=rnd(),px=X+.6+rnd()*2.8,pz=Z+.6+rnd()*2.8;
   if(t===0){const cr=lx>=0&&ly>=0,v=lx>=0&&!cr,Y=.009,rz=v?0:PI/2;if(cr){if(xing(X0,Y0)&&(lx===1||lx===2)&&(ly===1||ly===2)&&r<.35)chao(r<.2?0:2,px,pz,r<.2?.42:1.1,r<.2?.42:1.3,rnd()*6,Y);else if((lx===0||lx===3||ly===0||ly===3)&&r<.16)chao(7,X+2,Z+2,1.05,3.1,(lx===0||lx===3)?PI/2+(rnd()-.5)*.15:(rnd()-.5)*.15,Y,'#ffffff');continue}
    const k=v?lx:ly,meio=k===1||k===2;if(k===1&&((zn==='antigo'||zonaC(x+.5+(v?1:0),y+.5+(v?0:1))==='antigo')?(v?y:x)%4===1:zn==='baixa'&&(v?y:x)%14===8&&((i*7+j*3)%5===0))&&tl(v?x-1:x,v?y:y-1)===1&&tl(v?x+2:x,v?y:y+2)===1)festao(v?X-4:X,v?Z:Z-4,v,x+y);if(r<.045)chao(0,v?X+2:px,v?pz:Z+2,.42,.42,0,Y);else if(r<.045+.10*s)chao(3,px,pz,.7+rnd()*1.1,.6+rnd()*1.5,rz,Y,rnd()<.5?'#ffffff':'#cfcac2');else if(r<.27&&meio)chao(2,v?X+2:px,v?pz:Z+2,.55+rnd()*.5,1+rnd()*1.2,rz,Y);else if(r<.27+.12*s)chao(4,px,pz,1.6+rnd(),1.6+rnd(),rnd()*6,Y);else if(r>.985)chao(7,v?X+2:X+2,v?Z:Z+2,.95,3.4+rnd()*2,rz+(rnd()-.5)*.1,Y);
    if(meio){const kx=k===1?-1:1;if(rnd()<.8)beira(X,Z,v?kx:0,v?0:kx,.6,Y+.0008);if(rnd()<.05)chao(1,v?X+2+kx*1.5:X+2,v?Z+2:Z+2+kx*1.5,.46,.24,v?PI/2:0,Y+.001);if(rnd()<.2*s)chao(rnd()<.6?5:6,v?X+2+kx*1.1:px,v?pz:Z+2+kx*1.1,.75,.75,rnd()*6,Y+.001)}continue}
