@@ -3,8 +3,8 @@ import * as T from '../lib/three.module.min.js';
 import {GLTFLoader} from '../lib/GLTFLoader.js';
 import {mergeGeometries} from '../lib/BufferGeometryUtils.js';
 import * as SKU from '../lib/SkeletonUtils.js';
-import {ESTALO,interior,carroceria,pintura,roda,rodaLonge,materialRoda,LIBRE,LETRAS} from './carroc.js?v=45';
-const U=.25,V='?v=45';
+import {ESTALO,interior,carroceria,pintura,roda,rodaLonge,materialRoda,LIBRE,LETRAS} from './carroc.js?v=46';
+const U=.25,V='?v=46';
 export function criarAtores({W,man,cam,MODELS,TS}){
 const A={},GL=new GLTFLoader(man),TX=new T.TextureLoader(man),M4=4/TS;
 /* ---------- carros ---------- */
