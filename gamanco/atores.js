@@ -3,8 +3,8 @@ import * as T from '../lib/three.module.min.js';
 import {GLTFLoader} from '../lib/GLTFLoader.js';
 import {mergeGeometries} from '../lib/BufferGeometryUtils.js';
 import * as SKU from '../lib/SkeletonUtils.js';
-import {interior,carroceria,pintura,roda,rodaLonge,materialRoda,LIBRE,LETRAS} from './carroc.js?v=39';
-const U=.25,V='?v=39';
+import {interior,carroceria,pintura,roda,rodaLonge,materialRoda,LIBRE,LETRAS} from './carroc.js?v=40';
+const U=.25,V='?v=40';
 export function criarAtores({W,man,cam,MODELS,TS}){
 const A={},GL=new GLTFLoader(man),TX=new T.TextureLoader(man),M4=4/TS;
 /* ---------- carros ---------- */
@@ -115,9 +115,17 @@ function torce(b,a){if(!b)return;qa.setFromAxisAngle(UP,a);b.getWorldQuaternion(
 /* fecha a mão: 0 aberta, 1 punho (parte sempre da pose de repouso, para não acumular) */
 const EZ=new T.Vector3(0,0,1);function punho(u,w){if(Math.abs((u.pu??-1)-w)<.03)return;u.pu=w;if(!u.dd){u.dd=[];for(const n in u.N){const m=n.match(/^Bip01_([LR])_Finger([0-4])(\d?)$/);if(m)u.dd.push([u.N[n],u.N[n].quaternion.clone(),m[2]==='0'?.35:m[3]?1.35:1.2])}}for(const [b,q0,k] of u.dd)b.quaternion.copy(q0).multiply(qa.setFromAxisAngle(EZ,k*w))}
 /* salto: impulso, pernas encolhidas no ar e joelhos a amortecer na queda */
-function salto(g,dt){const u=g.userData,N=u.N,z=u.jz||0;if(u.dn>.01)return;if(z>0){u.jt=(u.jt||0)+dt;u.jh=Math.min(1.05,z/1.08);u.jr=u.jv==null||u.jv>=0;u.queda=0}else if(u.jt){u.jt=0;u.queda=.24}if(u.queda>0)u.queda-=dt;const ar=Math.min(1,Math.max(0,(u.jt||0)/.1)),q=u.queda>0?Math.sin(Math.min(1,(.24-u.queda)/.24)*Math.PI)*(u.sp>.35?.5:1):0;u.sj=(u.sj||0)+((z>0?1:0)-(u.sj||0))*Math.min(1,dt*20);const k=u.sj;if(k<.02&&q<.02){u.o.position.y=u.dn*.13*U;if(u.s)u.s.scale.set(.95*U,1,.95*U);return}
- g.updateMatrixWorld(true);g.getWorldQuaternion(qg);const h=u.jh||0,co=u.sp>.35?1:.45,sb=u.jr?1:0;
- gira(N.Bip01_Spine1||N.Bip01_Spine,.12+.1*co,k);gira(N.Bip01_L_Thigh,-(.35+.75*h*co+.25*h),k);gira(N.Bip01_L_Calf,.45+.95*h,k);gira(N.Bip01_L_Foot,.35,k);gira(N.Bip01_R_Thigh,.1+.35*co*h-.45*h*(1-co),k);gira(N.Bip01_R_Calf,.35+.9*h,k);gira(N.Bip01_R_Foot,.45,k);gira(N.Bip01_L_UpperArm,.35*co-.55*h*(1-co)*sb,k);gira(N.Bip01_R_UpperArm,-(.22+.30*h),k);gira(N.Bip01_L_Forearm,-.55,k);gira(N.Bip01_R_Forearm,-.95,k);
+function aponta(b,filho,x,y,z,k){if(!b||!filho||k<=0)return;b.getWorldPosition(v5);filho.getWorldPosition(v6).sub(v5).normalize();v4.set(x,y,z).normalize().applyQuaternion(qg);if(k<1)v4.lerpVectors(v6,v4,k).normalize();qa.setFromUnitVectors(v6,v4);b.getWorldQuaternion(qb);qb.premultiply(qa);b.parent.getWorldQuaternion(qa);qb.premultiply(qa.invert());b.quaternion.copy(qb);b.updateMatrixWorld(true)}
+/* pernas e braços do salto são postos por inteiro (não somados à passada): t = coxa para a frente, j = joelho dobrado, em radianos */
+function salto(g,dt){const u=g.userData,N=u.N,z=u.jz||0;if(u.dn>.01)return;if(z>0){if(!u.jt){/* a perna que já ia à frente é a que lidera */u.jl=((u.fz+.25)%1)<.5?1:-1;u.jc=ss(.25,.9,u.vs*.25);u.jm=0}u.jt=(u.jt||0)+dt;u.jh=Math.min(1.05,z/1.08);u.jr=u.jv==null||u.jv>=0;u.jm=Math.max(u.jm||0,u.jh);u.queda=0}else if(u.jt){u.jt=0;u.queda=.24}if(u.queda>0)u.queda-=dt;const q=u.queda>0?Math.sin(Math.min(1,(.24-u.queda)/.24)*Math.PI)*(u.sp>.35?.5:1):0;u.sj=(u.sj||0)+((z>0?1:0)-(u.sj||0))*Math.min(1,dt*(z>0?16:13));const k=u.sj;if(k<.02&&q<.02){u.o.position.y=u.dn*.13*U;if(u.s)u.s.scale.set(.95*U,1,.95*U);return}
+ g.updateMatrixWorld(true);g.getWorldQuaternion(qg);const h=u.jh||0,c=u.jc||0,sb=u.jr?1:0,alto=ss(.08,.75,h),desce=sb?0:1-ss(.15,.8,h);
+ if(k>.02){gira(N.Bip01_Spine1||N.Bip01_Spine,(.05+.10*alto)*(1-c)+.10*c,k);
+  for(const [L,o] of [['L',1],['R',-1]]){const f=o===u.jl;/* parado: joelhos juntos a encolher e a esticar antes de pousar; a correr: passada larga */
+   const tp=.06+.46*alto+(f?.07:-.04)-.06*desce,jp=.14+.86*alto+(f?0:.10)-.15*desce,tc=f?.35+.45*alto+.05*desce:-.12-.26*alto+.18*desce,jc=f?.35+.35*alto-.30*desce:.45+.35*alto-.1*desce,t=tp*(1-c)+tc*c,j=Math.max(.06,jp*(1-c)+jc*c),l=.055*o;
+   aponta(N['Bip01_'+L+'_Thigh'],N['Bip01_'+L+'_Calf'],l,-Math.cos(t),Math.sin(t),k);aponta(N['Bip01_'+L+'_Calf'],N['Bip01_'+L+'_Foot'],l*.4,-Math.cos(t-j),Math.sin(t-j),k);gira(N['Bip01_'+L+'_Foot'],(.30*alto*(1-desce)+(f?0:.15))*k);
+   /* braços: parado sobem à frente para equilibrar; a correr vão ao contrário das pernas */
+   const s1=f?-1:1;arm(g,N['Bip01_'+L+'_UpperArm'],o*(.30+.06*alto*(1-c)),-.90+.16*alto*(1-c),(.16+.30*alto)*(1-c)+s1*.55*c,k*.9);arm(g,N['Bip01_'+L+'_Forearm'],o*(.12-.18*c),(-.35+.25*alto)*(1-c)+(s1>0?.25:-.75)*c,.85*(1-c)+(s1>0?.9:.35)*c,k*.9)}
+  punho(u,.35)}
  if(q>.02){gira(N.Bip01_Spine1||N.Bip01_Spine,.22,q);for(const s of ['L','R']){gira(N['Bip01_'+s+'_Thigh'],-.62,q);gira(N['Bip01_'+s+'_Calf'],1.12,q);gira(N['Bip01_'+s+'_Foot'],-.5,q)}}
  u.o.position.y=u.dn*.13*U+z*.13+.08*Math.min(z,1.1)*Math.max(0,1-Math.max(0,z-1.1)/2)-q*.15*g.userData.esc*U;if(u.s){const e=.95*U*(1-.4*Math.min(1,h)*k);u.s.scale.set(e,1,e)}}
 /* braços e pernas até um ponto (metros, no referencial da pessoa), dobrando no cotovelo ou no joelho */
@@ -192,14 +200,14 @@ function luta(g,dt){const u=g.userData,N=u.N,L=u.lu,k=L?L.k:null,p=L?L.p:0,H=.43
   if(kick)mix([q*.42,-.70,.30],[-q*.10,.72,.66],tl);if(lv)L.g==='pontape'?mix([q*.22,-.78,.52],[-q*.62,-.18,.76],r):mix([q*.62,-.55,.30],[q*.20,.25,.92],r*.85);
   arm(g,N['Bip01_'+s+'_UpperArm'],a[0],a[1],a[2],w);arm(g,N['Bip01_'+s+'_Forearm'],b[0],b[1],b[2],w)}
  punho(u,lv?.5:Math.max(.3,w))}
-A.passo=(g,dt,S,down,opt={})=>{const u=g.userData;if(g.parent&&!u.novo&&!opt.moto&&!(u.jz>0)&&g.scale.x<2){const d=eixo.setFromMatrixPosition(cam.matrixWorld).distanceToSquared(g.position)/(U*U),n=d>32*32?3:d>15*15?2:1;u.dta=(u.dta||0)+dt;if(n>1&&(u.salta=(u.salta||0)+1)%n)return;dt=Math.min(.14,u.dta);u.dta=0}const N=u.N,v=S*4;let k=down?'death':opt.k&&opt.k!=='jump'?opt.k:u.jz>0?'jump':'andar';u.act=k;const soco=k==='jab'||k==='cross',va=u.vs;mexe(u,dt,k,k==='jump'?v*.25:v,k==='andar'&&!opt.mira&&!(u.gd>0)&&!u.ag);
+A.passo=(g,dt,S,down,opt={})=>{const u=g.userData;if(g.parent&&!u.novo&&!opt.moto&&!(u.jz>0)&&g.scale.x<2){const d=eixo.setFromMatrixPosition(cam.matrixWorld).distanceToSquared(g.position)/(U*U),n=d>32*32?3:d>15*15?2:1;u.dta=(u.dta||0)+dt;if(n>1&&(u.salta=(u.salta||0)+1)%n)return;dt=Math.min(.14,u.dta);u.dta=0}const N=u.N,v=(u.livre||u.pega||u.pl>.3)&&!down?0:S*4;/* no ar não se anda */let k=down?'death':opt.k&&opt.k!=='jump'?opt.k:u.jz>0?'jump':'andar';u.act=k;const soco=k==='jab'||k==='cross',va=u.vs;mexe(u,dt,k,v,k==='andar'&&!opt.mira&&!(u.gd>0)&&!u.ag&&!u.livre&&!u.pega);
  /* corpo: inclina-se para dentro nas curvas e para a frente a arrancar */{const ry=g.rotation.y,d=u.ryA==null?0:Math.atan2(Math.sin(ry-u.ryA),Math.cos(ry-u.ryA));u.ryA=ry;const h=Math.max(dt,.004),q=Math.min(1,dt*7);u.lz+=((down||ALT[k]?0:Math.max(-.17,Math.min(.17,-d/h*u.vs*.0125)))-u.lz)*q;u.lx2+=((down||ALT[k]?0:Math.max(-.10,Math.min(.13,(u.vs-va)/h*.016)))-u.lx2)*q}
  {const al=u.alto||0;u.dn=down?Math.min(1,u.dn+dt*(al>.05?5:3.6)):Math.max(0,u.dn-dt*1.5);if(down&&al>.12)u.tb=(u.tb||0)+dt*(u.gb||(u.gb=(Math.random()<.5?-1:1)*(3+Math.random()*4)));else if(u.tb){u.tb=Math.atan2(Math.sin(u.tb),Math.cos(u.tb));u.tb*=Math.exp(-dt*9);if(Math.abs(u.tb)<.02){u.tb=0;u.gb=0}}const e=u.dn*u.dn*(3-2*u.dn),t=-e*Math.PI/2+u.lx2+(u.tb||0),H=.93,s=Math.sin(t),c=Math.cos(t);/* roda à volta da bacia */const hy=H*(1-e)+.15*e+(down?al+(u.cdy||0):0);u.o.rotation.set(t,0,u.lz);u.o.position.y=(e>.001?hy-H*c:0)*U;u.o.position.z=(e>.001?-H*s-.8*e*0:0)*U}
  if(u.dn>.01)mole(g,dt,down);if(u.jz!=null&&!down)salto(g,dt);
  if(opt.moto){monta(g,opt.moto,opt.ped||0);return}
  if(u.nada&&!down){nadar(g,dt,u.nada);return}if(u.s&&!u.s.visible&&u.nk){u.nk=0;u.s.visible=true}
  if((u.livre||u.pl)&&!down&&planar(g,dt))return;
- /* paraquedas aberto: mãos nas pegas, pernas a balançar */if(u.pega&&!down){u.pf=(u.pf||0)+dt;const b=Math.sin(u.pf*1.6);g.updateMatrixWorld(true);g.getWorldQuaternion(qg);for(const [L,o] of [['L',1],['R',-1]]){arm(g,N['Bip01_'+L+'_UpperArm'],o*.62,.62,.22,1);arm(g,N['Bip01_'+L+'_Forearm'],-o*.02,1,.12,1);gira(N['Bip01_'+L+'_Thigh'],-.22-.08*b*o);gira(N['Bip01_'+L+'_Calf'],.38+.1*b*o)}punho(u,.9);return}
+ /* paraquedas aberto: mãos nas pegas, pernas a balançar */if(u.pega&&!down){u.pf=(u.pf||0)+dt;const b=Math.sin(u.pf*1.6);g.updateMatrixWorld(true);g.getWorldQuaternion(qg);for(const [L,o] of [['L',1],['R',-1]]){arm(g,N['Bip01_'+L+'_UpperArm'],o*.62,.62,.22,1);arm(g,N['Bip01_'+L+'_Forearm'],-o*.02,1,.12,1);const t=.16+.03*o+.09*b*o,j=.34+.12*b*o;aponta(N['Bip01_'+L+'_Thigh'],N['Bip01_'+L+'_Calf'],.07*o,-Math.cos(t),Math.sin(t),1);aponta(N['Bip01_'+L+'_Calf'],N['Bip01_'+L+'_Foot'],.03*o,-Math.cos(t-j),Math.sin(t-j),1);gira(N['Bip01_'+L+'_Foot'],.35)}punho(u,.9);return}
  /* agachar-se para entrar no carro */if(u.ag>0&&!down){const a=u.ag;g.updateMatrixWorld(true);g.getWorldQuaternion(qg);gira(N.Bip01_Spine1||N.Bip01_Spine,.55*a);for(const s of ['L','R']){gira(N['Bip01_'+s+'_Thigh'],-1.15*a);gira(N['Bip01_'+s+'_Calf'],1.5*a);gira(N['Bip01_'+s+'_Foot'],-.35*a)}u.o.position.y-=.36*a*U}
  if(!(u.gd>0)&&!soco)punho(u,opt.mira?.75:down?.2:.22+.4*ss(1.2,3.5,u.vs));
  if(u.ac&&!down)faz(g,u.ac);if(u.itens)poeItens(g);
