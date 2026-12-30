@@ -1,7 +1,7 @@
 /* ================= Gamanço! — animais: cada espécie é uma só forma repetida, com as patas e a cabeça mexidas na placa gráfica ================= */
 import * as T from '../lib/three.module.min.js';
 import {mergeGeometries} from '../lib/BufferGeometryUtils.js';
-import {mat} from './dobra.js?v=61';
+import {mat} from './dobra.js?v=62';
 const PI=Math.PI,MAX=14;
 export function criarAnimais({scene}){const A={},U=.25;
 /* mv: tipo (0 corpo, 1 pata, 2 cabeça, 3 cauda), fase, altura e fundo da articulação */
