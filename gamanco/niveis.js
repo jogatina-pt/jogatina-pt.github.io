@@ -1,7 +1,7 @@
 /* ================= Gamanço! — estradas a outro nível: via rápida elevada, saídas, viaduto da praia e túnel do monte =================
    A geometria é feita em altura absoluta (metros): só o plano é que segue as curvas do mapa. */
 import * as T from '../lib/three.module.min.js';
-import {NIV,niv,alt,estD,TUNH} from './dobra.js?v=64';
+import {NIV,niv,alt,estD,TUNH} from './dobra.js?v=65';
 export function criarNiveis(h){const {M,quad,K,GS,tl,cvt,seed,rnd}=h,N={},U1=[[0,0],[1,0],[1,1],[0,1]],obs=o=>h.OBS().push(o),PI=Math.PI;niv(0,0,0);
 /* placas verdes e letreiro do túnel */
 M.plv=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,emissive:0xffffff,emissiveIntensity:.18,map:cvt(1024,512,(g)=>{const p=(x,y,l,s,c='#0f6b45')=>{g.save();g.translate(x,y);g.fillStyle=c;g.fillRect(0,0,512,256);g.strokeStyle='#f4f4ee';g.lineWidth=9;g.strokeRect(14,14,484,228);g.fillStyle='#ffffff';g.textAlign='center';g.textBaseline='middle';g.font='800 62px Arial,sans-serif';g.fillText(l,256,s?92:128,450);if(s){g.font='700 44px Arial,sans-serif';g.fillText(s,256,176,450)}g.restore()};p(0,0,'CIDADE VELHA','Ponte Velha  ↑');p(512,0,'AUTOESTRADA','Praia do Sol  ↑');p(0,256,'SAÍDA','Parque da Cidade  ↗');p(512,256,'MONTE BRAVO','Túnel · 310 m','#1d3f7a')})});M.plv.emissiveMap=M.plv.map;
