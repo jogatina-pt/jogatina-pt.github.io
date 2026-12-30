@@ -1,5 +1,5 @@
 /* ================= Gamanço! — azulejos do mapa, feitos noutra linha de execução para o jogo nunca prender ================= */
-import {inv,alt,ponte,rioD,ilhaD,terraT,MAR,MONTE,estD,lagoD,velha,casaD,trilhoD,campoEm} from './dobra.js?v=60';
+import {inv,alt,ponte,rioD,ilhaD,terraT,MAR,MONTE,estD,lagoD,velha,casaD,trilhoD,campoEm} from './dobra.js?v=61';
 let D=null;const COR=["#ffffff","#ebe5d8","#ddd2bd","#c2dea9","#93c5e4","#aad290","#dbd6cb","#d8c49d","#f3e3b0","#e9e9e9","#c8baa2"].map(q=>[1,3,5].map(i=>parseInt(q.slice(i,i+2),16))),AUT=[250,205,110],DIA=[255,232,160],BOR=[178,168,150],BLO=[200,187,162],DES=[226,190,140],TRI=[196,164,120],CAS=[217,143,108],CAM={trigo:[232,212,132],milho:[190,206,116],vinha:[168,192,112],lavra:[186,150,112]},S=Math.sin,ram=(a,b,x)=>{x=(x-a)/(b-a);return x<=0?0:x>=1?1:x*x*(3-2*x)};
 const mata=(x,z)=>{const n=.5+.28*S(.083*x+1.7+S(z*.05))+.26*S(.097*z-.031*x+.6)+.14*S(.23*x+.19*z);const m=Math.hypot(x-MONTE.x,z-MONTE.z)/MONTE.r;return n+ram(1.25,.8,m)*.30-ram(.42,.2,m)*.8+ram(-60,-90,z)*.12-ram(-10,0,z)*ram(200,190,x)*.4};
 const TQ=new Map,fora=(x,y)=>{if(x<MAR.x0||x>MAR.x1||y>MAR.y1||y<MAR.y0)return 2;const k=(y+400)*2048+x+600;let t=TQ.get(k);if(t===undefined){if(TQ.size>250000)TQ.clear();t=terraT(x+.5,y+.5);TQ.set(k,t)}return t},tget=(x,y)=>x<0||y<0||x>=D.MW||y>=D.MH?fora(x,y):D.TL[y*D.MW+x];
