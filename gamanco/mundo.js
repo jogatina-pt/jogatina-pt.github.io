@@ -4,14 +4,14 @@ import * as T from '../lib/three.module.min.js';
 import {GLTFLoader} from '../lib/GLTFLoader.js';
 import {mergeGeometries} from '../lib/BufferGeometryUtils.js';
 import {RGBELoader} from '../lib/post/RGBELoader.js';
-import {linhaD,linhaH} from './comboio.js?v=62';
-import {F as DF,alt,rapido,mat,rioD,rioX,rioY,ponte,RCOL,PONTES,ROT,rotD,ILHAS,MAR,ilha,ilhaD,ilhaY,ESTR,PISTA,CASAST,estD,pistaD,casaD,terraD,trilhoD,lagoD,VIAS,campoEm,MONTE,zonaC,sorteEm,pteH,velha} from './dobra.js?v=62';
-import {criarCampo} from './campo.js?v=62';
-import {criarDetalhes} from './detalhes.js?v=62';
-import {niv as nivD} from './dobra.js?v=62';
-import {criarBairros} from './bairros.js?v=62';
-import {criarDeserto} from './deserto.js?v=62';
-import {criarVelha} from './velha.js?v=62';import {criarNiveis} from './niveis.js?v=62';import {criarParques} from './parques.js?v=62';
+import {linhaD,linhaH} from './comboio.js?v=63';
+import {F as DF,alt,rapido,mat,rioD,rioX,rioY,ponte,RCOL,PONTES,ROT,rotD,ILHAS,MAR,ilha,ilhaD,ilhaY,ESTR,PISTA,CASAST,estD,pistaD,casaD,terraD,trilhoD,lagoD,VIAS,campoEm,MONTE,zonaC,sorteEm,pteH,velha} from './dobra.js?v=63';
+import {criarCampo} from './campo.js?v=63';
+import {criarDetalhes} from './detalhes.js?v=63';
+import {niv as nivD} from './dobra.js?v=63';
+import {criarBairros} from './bairros.js?v=63';
+import {criarDeserto} from './deserto.js?v=63';
+import {criarVelha} from './velha.js?v=63';import {criarNiveis} from './niveis.js?v=63';import {criarParques} from './parques.js?v=63';
 const U=.25,V='?a=1';
 /* sombras com 6 amostras */
 {const k='shadowmap_pars_fragment',c=T.ShaderChunk[k],a=c.indexOf('#if defined( SHADOWMAP_TYPE_PCF )'),b=c.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )');if(a>0&&b>a&&!c.includes('mat2 rm'))T.ShaderChunk[k]=c.slice(0,a)+`#if defined( SHADOWMAP_TYPE_PCF )
