@@ -297,6 +297,27 @@ input:focus,input:focus-visible{outline:none;border-color:var(--steam);box-shado
 @media (max-width:759px){.seats.many{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.seats.many .seat{padding:4px 7px;gap:2px;border-radius:10px}.seats.many .who strong{font-size:13px}.seats.many .pots{min-height:0}#game:has(.seats.many) .log{height:44px}#game:has(.seats.many) .log p:nth-of-type(n+3){display:none}}
 
 .choices.nums .btn{min-width:44px;padding:10px 14px}
+/* telemóvel deitado: mesa à esquerda, a tua mão à direita */
+@media (min-width:600px) and (max-height:500px){
+  #game:not([hidden]){display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:auto minmax(0,1fr);gap:8px 12px}
+  #game .seats{grid-column:1/-1}#game .backs{display:none}#game .seat{padding:3px 9px;gap:1px}#game .pots{min-height:0}#game .pots:empty{display:none}
+  #game .table{display:flex;flex-direction:column;min-width:0}#game .piles{flex:1;width:auto}#game .log{height:26px;flex:none;width:auto}
+  #game .me{min-width:0;justify-content:space-between;padding:8px 10px;gap:4px}
+  #game .hand .card{--cw:84px;padding:0 6px 6px;gap:3px}#game .hand .card strong{font-size:11.5px}#game .hand .card strong~*{display:none}#game .hand{padding-top:10px}
+  #game .seats.mais{grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}#game .seats.mais .seat{padding:2px 6px;border-radius:9px}#game .seats.mais .who strong{font-size:12px}#game .seats.mais .meta{font-size:11px}
+  #game .piles{gap:14px}#game .pile{font-size:9px;letter-spacing:.04em}#deckLbl{white-space:normal;text-align:center;max-width:78px}#game .hand .card::after{display:none}
+  .wrap:has(#game:not([hidden])) .brand h1{font-size:20px!important}.wrap:has(#game:not([hidden])) header.top{flex-wrap:nowrap}.wrap:has(#game:not([hidden])) header.top .tools{order:2;width:auto;margin-left:auto}
+}
+#lobby:not([hidden]) #hostCtl{position:sticky;bottom:max(6px,env(safe-area-inset-bottom,0px));z-index:3}.roster.cheia{gap:5px}.roster.cheia li{padding:2px 10px;min-height:30px;border-radius:10px}.roster.cheia .btn{padding:2px 10px;min-height:28px;font-size:12px;box-shadow:none!important}
+/* mesas de 8 a 10: lugares mais baixos e nomes numa linha */
+.seats.mais .backs{display:none!important}
+.seats.mais .who{flex-direction:column!important;align-items:flex-start!important;gap:0!important}
+.seats.mais .nm,.seats.mais .who strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seats.mais .meta{white-space:nowrap}
+.seats.mais .pots{min-height:0}.seats.mais .pots:empty{display:none}
+@media (min-width:760px){.seats.mais{grid-template-columns:repeat(5,minmax(0,1fr))}.seats.mais .seat{padding:4px 10px;gap:1px}}
+@media (min-width:760px) and (max-height:600px){.seats.mais{grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}.seats.mais .seat{padding:2px 6px;border-radius:9px}.seats.mais .who strong{font-size:12px}.seats.mais .meta{font-size:11px}.wrap:has(.seats.mais) .brand h1{font-size:18px}}
+@media (max-width:759px) and (max-height:720px){.seats.mais .seat{padding:1px 7px;border-radius:9px}.seats.mais .who strong{font-size:12px}.seats.mais .meta{font-size:11px;line-height:1.2}}
 </style>
 
 <style>
@@ -348,7 +369,7 @@ input{border:3px solid var(--stroke);box-shadow:3px 3px 0 var(--stroke)}
     <label class="field"><span class="eyebrow">O teu nome</span><input id="myName" maxlength="14" autocomplete="nickname" placeholder="Ex.: Ivo"></label>
     <div class="modes">
       <div class="mode" id="onlineMode">
-        <div class="eyebrow">Com amigos, até 6 pessoas</div>
+        <div class="eyebrow">Com amigos, até 10 pessoas</div>
         <div class="choices"><button class="btn" id="hostBtn" type="button">Criar sala</button></div>
         <div class="join" id="joinArea"><input id="joinCode" placeholder="Código" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Código da sala"><button class="btn ghost" id="joinBtn" type="button">Entrar</button></div>
         <p class="note" id="netNote" role="status"></p>
@@ -362,6 +383,10 @@ input{border:3px solid var(--stroke);box-shadow:3px 3px 0 var(--stroke)}
           <button class="btn ghost" data-bots="3" type="button" aria-label="3 adversários">3</button>
           <button class="btn ghost" data-bots="4" type="button" aria-label="4 adversários">4</button>
           <button class="btn ghost" data-bots="5" type="button" aria-label="5 adversários">5</button>
+          <button class="btn ghost" data-bots="6" type="button" aria-label="6 adversários">6</button>
+          <button class="btn ghost" data-bots="7" type="button" aria-label="7 adversários">7</button>
+          <button class="btn ghost" data-bots="8" type="button" aria-label="8 adversários">8</button>
+          <button class="btn ghost" data-bots="9" type="button" aria-label="9 adversários">9</button>
         </div>
       </div>
     </div>
@@ -668,7 +693,7 @@ function deckCounts(n){
   const c={nem:5,hora:4,sair:4,baixo:3,espreitar:5,menu:3,mexer:4,pedir:4,mexe:3,ing_cebola:4,ing_alho:4,ing_tomate:4,ing_pimento:4};
   if(n<3)delete c.mexe;
   /* mesas grandes: mais cartas para chegar a todos */
-  const k=Math.max(0,n-4);
+  const k=n<=6?Math.max(0,n-4):Math.round(2+(n-6)*.75); /* a partir de 7 cresce mais devagar, para a partida não se arrastar */
   for(const t of ["nem","hora","sair","baixo","espreitar","menu","mexer","pedir"])c[t]+=k;
   for(const t of ["ing_cebola","ing_alho","ing_tomate","ing_pimento"])c[t]+=2*k;
   return c;
@@ -1260,7 +1285,7 @@ function render(){
   const V=UI.v;if(!V)return;
   const m=myPl(),cur=V.players[V.cur],N=V.players.length;
   const order=[];for(let i=1;i<N;i++)order.push(V.players[(V.me+i)%N]);
-  $("seats").classList.toggle("many",order.length>3);
+  $("seats").classList.toggle("many",order.length>3);$("seats").classList.toggle("mais",order.length>6);
   $("seats").innerHTML=order.map(p=>`
     <div class="seat${p===cur&&p.alive?" turn":""}${p.alive?"":" out"}" data-seat="${+p.id}">
       <div class="who"><span class="nm"><strong>${esc(p.name)}</strong>${V.thinking===p.id?'<span class="dots" role="status" aria-label="a pensar"><i></i><i></i><i></i></span>':""}</span><span class="meta">${p.alive?`${+p.n} carta${p.n===1?"":"s"}${p.off?" · sem ligação":V.online&&p.bot?" · computador":""}`:"Fora"}</span></div>
@@ -1520,8 +1545,8 @@ const FIREBASE_CONFIG={
   appId:"1:990808683809:web:7632a6ed6dcfde6ebefa60"
 };
 const ALPH="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const MAXP=6;
-const BOTNAMES=["Tia Rosa","Sr. Américo","Joana","Avó Lurdes","Tio Zé"];
+const MAXP=10;
+const BOTNAMES=["Tia Rosa","Sr. Américo","Joana","Avó Lurdes","Tio Zé","Dona Fátima","Zé Manel","Beatriz","Tio Alberto"];
 const cleanName=s=>String(s||"").replace(/[<>&"'`\\]/g,"").replace(/\s+/g," ").trim().slice(0,14);
 const cleanCode=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -1813,7 +1838,7 @@ function renderLobby(){
   const host=NET.role==="host";
   $("lbCode").textContent=L.code;
   $("roster").innerHTML=L.seats.map((s,i)=>`<li><span class="rn">${esc(s.name)}${i===L.you?' <em>(tu)</em>':""}</span><span class="rk">${i===0?"criou a sala":s.kind==="bot"?"computador":"amigo"}</span>${host&&i>0?`<button class="btn ghost sm" type="button" data-rm="${i}" aria-label="Tirar ${esc(s.name)}">Tirar</button>`:""}</li>`).join("")
-    +Array.from({length:MAXP-L.seats.length},()=>`<li class="free"><span class="rn">Lugar livre</span></li>`).join("");
+    +(L.seats.length<MAXP?`<li class="free"><span class="rn">${MAXP-L.seats.length===1?"Mais 1 lugar livre":`Mais ${MAXP-L.seats.length} lugares livres`}</span></li>`:"");$("roster").classList.toggle("cheia",L.seats.length>5);
   $("hostCtl").hidden=!host;
   $("addBot").disabled=L.seats.length>=MAXP;
   $("startBtn").disabled=L.seats.length<2;
