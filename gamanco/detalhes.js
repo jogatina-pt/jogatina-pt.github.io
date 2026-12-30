@@ -2,7 +2,7 @@
    Manchas, remendos, tampas de esgoto, lixo, grafítis, cartazes, ar condicionado e a tralha dos passeios.
    Tudo numa só textura desenhada aqui (nada copiado). Medidas em metros. */
 import * as T from '../lib/three.module.min.js';
-import {zonaC,rotD} from './dobra.js?v=65';
+import {zonaC,rotD} from './dobra.js?v=66';
 export function criarDetalhes(h){const {M,quad,box,fz,pole,torno,rnd,seed,pick,K,GS,baia,gq,MT,cvt,tl,inBand,xing,livreD,peca,W}=h,B={},PI=Math.PI,TAU=6.28319,Q=256;
 const atlas=cvt(Q*4,Q*7,g=>{const cel=(i,f)=>{g.save();g.translate((i%4)*Q,(i>>2)*Q);g.beginPath();g.rect(2,2,Q-4,Q-4);g.clip();g.translate(Q/2,Q/2);f();g.restore()},R=(a,b)=>a+rnd()*(b-a),mole=(x,y,r,c,a)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(.55,`rgba(${c},${a*.6})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)};
  const linha=(x,y,n,l,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x,y);let a=R(0,TAU);for(let i=0;i<n;i++){a+=R(-.7,.7);x+=Math.cos(a)*l;y+=Math.sin(a)*l;g.lineTo(x,y)}g.stroke()};
