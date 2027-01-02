@@ -165,8 +165,8 @@ input:focus,input:focus-visible{outline:none;border-color:var(--steam);box-shado
 .chips .think{width:16px;height:8px;border-radius:0;background:radial-gradient(circle,var(--muted) 2.2px,transparent 2.6px) 0 50%/5.3px 8px repeat-x}
 @media (prefers-reduced-motion:reduce){.gtime.crit{animation:none}}
 /* Mais Uma!: âmbar de cerveja, cartas coloridas por tipo */
-:root{--accent:#ffb627;--accent-ink:#241600;--k-mp:#ff8a3d;--k-nunca:#ff6f9c;--k-verdade:#7fb2ff;--k-desafio:#ff5a4f;--k-regra:#ffd166;--k-todos:#9ccc65;--k-rapido:#c792ea;--k-brinde:#ffb627;--k-agua:#4fc3f7}
-:root[data-pp-theme="light"]{--accent:#c27c00;--accent-ink:#fff;--k-mp:#e8731f;--k-nunca:#d23a6e;--k-verdade:#2f5fb3;--k-desafio:#c8352b;--k-regra:#b88a00;--k-todos:#4f7f23;--k-rapido:#7b4fb3;--k-brinde:#c27c00;--k-agua:#1a86b8}
+:root{--accent:#ffb627;--accent-ink:#241600;--k-mp:#ff8a3d;--k-nunca:#ff6f9c;--k-verdade:#7fb2ff;--k-desafio:#ff5a4f;--k-regra:#ffd166;--k-todos:#9ccc65;--k-rapido:#c792ea;--k-brinde:#ffb627}
+:root[data-pp-theme="light"]{--accent:#c27c00;--accent-ink:#fff;--k-mp:#e8731f;--k-nunca:#d23a6e;--k-verdade:#2f5fb3;--k-desafio:#c8352b;--k-regra:#b88a00;--k-todos:#4f7f23;--k-rapido:#7b4fb3;--k-brinde:#c27c00}
 .opts-lobby{display:flex;flex-direction:column;gap:10px;width:100%;max-width:440px}
 .optrow{display:flex;flex-direction:column;gap:6px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
@@ -187,7 +187,7 @@ input:focus,input:focus-visible{outline:none;border-color:var(--steam);box-shado
 .mucard p{margin:0;font-size:clamp(21px,6vw,30px);line-height:1.25;font-weight:800;color:var(--title);text-wrap:pretty}
 .mucard .who{font-family:var(--display);font-size:20px;color:var(--kc)}
 .mucard .who:empty{display:none}
-.k-mp{--kc:var(--k-mp)}.k-nunca{--kc:var(--k-nunca)}.k-verdade{--kc:var(--k-verdade)}.k-desafio{--kc:var(--k-desafio)}.k-regra{--kc:var(--k-regra)}.k-todos{--kc:var(--k-todos)}.k-rapido{--kc:var(--k-rapido)}.k-brinde{--kc:var(--k-brinde)}.k-agua{--kc:var(--k-agua)}
+.k-mp{--kc:var(--k-mp)}.k-nunca{--kc:var(--k-nunca)}.k-verdade{--kc:var(--k-verdade)}.k-desafio{--kc:var(--k-desafio)}.k-regra{--kc:var(--k-regra)}.k-todos{--kc:var(--k-todos)}.k-rapido{--kc:var(--k-rapido)}.k-brinde{--kc:var(--k-brinde)}
 .lead{margin:0;font-size:17px;font-weight:700}
 .lead b{color:var(--accent)}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -306,7 +306,7 @@ input{border:3px solid var(--stroke);box-shadow:3px 3px 0 var(--stroke)}
 </g></svg></div>
     <p>O jogo para beber com os amigos, cada um no seu telemóvel: Eu nunca e Quem é mais provável com respostas secretas, verdades e desafios, regras para a mesa e corridas. O jogo conta os goles de cada um.</p>
     <label class="age"><input type="checkbox" id="age18"> Tenho 18 anos ou mais</label>
-    <label class="field"><span class="eyebrow">O teu nome</span><input id="myName" maxlength="14" autocomplete="nickname" placeholder="Ex.: Ivo"></label>
+    <label class="field"><span class="eyebrow">O teu nome</span><input id="myName" maxlength="14" autocomplete="nickname" placeholder="Ex.: Ana"></label>
     <div class="mode" id="onlineMode">
       <div class="eyebrow">Para 2 a 12 pessoas na mesma mesa, cada uma com o seu telemóvel</div>
       <div class="choices"><button class="btn" id="hostBtn" type="button">Criar sala</button></div>
@@ -498,6 +498,8 @@ function uniqueName(name,except){
   while(taken())n=`${name.slice(0,12)} ${i++}`;
   return n;
 }
+/* só pode haver uma pessoa na sala com o nome a começar por «Ivo» */
+const eIvo=n=>/^ivo/.test(String(n||"").normalize("NFD").toLowerCase().replace(/[^a-z]/g,""));
 function hostData(c,d){
   if(!d||typeof d!=="object")return;
   const G=ROOM.game;
@@ -509,6 +511,7 @@ function hostData(c,d){
       c.send({t:"full",msg:"A partida já começou. Espera pela próxima e volta a entrar."});
       setTimeout(()=>c.close(),800);return;
     }
+    if(eIvo(name)&&ROOM.seats.some(x=>x!==s&&eIvo(x.name))){c.send({t:"full",msg:"Já há um Ivo nesta sala. Escolhe outro nome e volta a entrar."});if(s){ROOM.seats=ROOM.seats.filter(x=>x!==s);lobbyBroadcast()}setTimeout(()=>c.close(),800);return}
     if(!s){
       if(ROOM.seats.length>=G.maxp){
         const bot=ROOM.seats.find(x=>x.kind==="bot");
@@ -1060,11 +1063,13 @@ MU.todos.push(
    Jogo de beber em que cada um usa o seu telemóvel. Quem criou a sala corre o motor e vai
    tirando cartas: votações secretas (Quem é mais provável), Eu nunca, verdades e desafios para
    uma pessoa (que pode sempre beber em vez de cumprir), regras, cartas para a mesa e uma
-   corrida de toque. O jogo conta os goles e, de vez em quando, manda beber água. */
+   corrida de toque. O jogo conta os goles e, de vez em quando, manda fazer um brinde. */
 const T_ANS=40,T_TARGET=50,T_RACE=8000;
-const KIND={mp:"Quem é mais provável…",nunca:"Eu nunca…",verdade:"Verdade ou bebe",desafio:"Desafio ou bebe",regra:"Regra nova",todos:"Para a mesa",rapido:"Corrida!",brinde:"Brinde",agua:"Pausa para água"};
-const EMO={mp:"👉",nunca:"🙊",verdade:"🤫",desafio:"🔥",regra:"📜",todos:"🍻",rapido:"⚡",brinde:"🥂",agua:"💧"};
+const KIND={mp:"Quem é mais provável…",nunca:"Eu nunca…",verdade:"Verdade ou bebe",desafio:"Desafio ou bebe",regra:"Regra nova",todos:"Para a mesa",rapido:"Corrida!",brinde:"Brinde"};
+const EMO={mp:"👉",nunca:"🙊",verdade:"🤫",desafio:"🔥",regra:"📜",todos:"🍻",rapido:"⚡",brinde:"🥂"};
 const WEIGHTS=[["mp",28],["nunca",28],["verdade",11],["desafio",11],["regra",5],["todos",9],["rapido",6],["brinde",2]];
+
+const BRINDES=["À nossa!","À amizade!","A quem está nesta mesa!","À saúde de todos!","A quem não pôde vir!","Às histórias que não se contam!","A mais noites como esta!","A quem pagou a primeira rodada!"];
 
 /* ---------- motor (só em quem criou a sala) ---------- */
 let G=null;
@@ -1072,7 +1077,7 @@ function later(ms,fn){const g=G;const t=setTimeout(()=>{if(G===g&&!g.dead)fn()},
 const isOn=i=>G.seats[i].online!==false;
 const onIdx=()=>G.seats.map((s,i)=>i).filter(isOn);
 function deck(kind){
-  const src=MU[kind];let list=Array.isArray(src)?src.slice():src.n.concat(G.opts.spicy==="1"?src.p:[]);
+  const src=kind==="brinde"?BRINDES:MU[kind];let list=Array.isArray(src)?src.slice():src.n.concat(G.opts.spicy==="1"?src.p:[]);
   return shuffle(list);
 }
 function draw(kind){if(!G.decks[kind]||!G.decks[kind].length)G.decks[kind]=deck(kind);return G.decks[kind].pop()}
@@ -1085,7 +1090,7 @@ function muStop(){if(G){for(const t of G.timers)clearTimeout(t);G.dead=true}G=nu
 const mult=()=>G.opts.goles==="muitos"?2:1;
 function pickKind(){
   const every=G.opts.goles==="muitos"?8:10;
-  if(G.n>0&&G.n%every===0)return "agua";
+  if(G.n>0&&G.n%every===0)return "brinde";
   let tot=WEIGHTS.reduce((a,w)=>a+w[1],0),r=Math.random()*tot;
   for(const [k,w] of WEIGHTS){if((r-=w)<0)return k}
   return "mp";
@@ -1097,8 +1102,7 @@ function nextCard(){
   if((kind==="verdade"||kind==="desafio")&&onIdx().length<2)kind="mp";
   const c={kind,text:"",target:null,answers:{},result:null};
   if(kind==="mp")c.text="Quem é mais provável de "+draw("mp")+"?";
-  else if(kind==="agua")c.text="Todos bebem um copo de água. Sim, conta como jogada.";
-  else if(kind==="brinde")c.text="Todos bebem 1 gole. À nossa!";
+  else if(kind==="brinde")c.text=draw("brinde")+" Todos bebem 1 gole.";
   else if(kind==="rapido")c.text="Quando aparecer o botão, toca nele o mais depressa possível. O último a tocar (ou quem tocar antes do tempo) bebe!";
   else c.text=draw(kind);
   if(kind==="verdade"||kind==="desafio"){
@@ -1106,7 +1110,7 @@ function nextCard(){
   }
   G.c=c;G.phase="ask";
   if(kind==="regra"){G.rule=c.text;reveal();return}
-  if(kind==="todos"||kind==="agua"){reveal();return}
+  if(kind==="todos"){reveal();return}
   if(kind==="brinde"){reveal();return}
   if(kind==="rapido"){
     c.phase="race";c.goIn=TT(1500+Math.random()*3000);c.goAt=Date.now()+c.goIn;c.taps=[];c.early=[];
@@ -1195,8 +1199,8 @@ function muMsg(seat,d){
     else if(c.kind==="rapido"){if(!c.taps.includes(i)&&!c.early.includes(i)){if(Date.now()<c.goAt)c.early.push(i);else c.taps.push(i)}}
     if(allIn())reveal();else broadcast();return;
   }
-  /* qualquer pessoa passa à carta seguinte (com 2 s de espera, para ninguém saltar a carta sem querer) */
-  if(d.t==="next"&&G.phase==="reveal"&&(d.n==null||+d.n===G.n)&&(i===0||Date.now()-(G.revAt||0)>TT(2000))){nextCard();return}
+  /* só quem criou a sala passa à carta seguinte */
+  if(d.t==="next"&&i===0&&G.phase==="reveal"&&(d.n==null||+d.n===G.n)){nextCard();return}
   if(d.t==="react"){relayReact(G.seats,seat,d);return}
   if(i===0&&d.t==="endnight"&&(G.phase==="reveal"||G.phase==="ask")){endNight();return}
   if(i===0&&d.t==="again"&&G.phase==="end"){ROOM.started=false;ROOM.seats=ROOM.seats.filter(s=>s.kind!=="remote"||s.online);hostStart();return}
@@ -1210,7 +1214,7 @@ function renderOpts(el,o,host){
   const seg=(k,items)=>`<div class="seg" role="group">${items.map(([v,l])=>`<button type="button" class="${o[k]===v?"on":""}" data-k="${k}" data-v="${v}" ${host?"":"disabled"} aria-pressed="${o[k]===v}">${l}</button>`).join("")}</div>`;
   el.innerHTML=`<div class="optrow"><span class="eyebrow">Cartas</span>${seg("spicy",[["0","Normais"],["1","Com picantes 🌶"]])}</div>
     <div class="optrow"><span class="eyebrow">Goles</span>${seg("goles",[["poucos","Poucos"],["muitos","Muitos"]])}</div>
-    <p class="note">${o.goles==="muitos"?"Muitos: cada castigo vale o dobro. Pausa para água a cada 8 cartas.":"Poucos: castigos de 1 a 3 goles. Pausa para água a cada 10 cartas."}</p>`;
+    <p class="note">${o.goles==="muitos"?"Muitos: cada castigo vale o dobro. Brinde a cada 8 cartas.":"Poucos: castigos de 1 a 3 goles. Brinde a cada 10 cartas."}</p>`;
   if(host)el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const n=Object.assign({},o);n[b.dataset.k]=b.dataset.v;ROOM.opts=cleanOpts(n);lobbyBroadcast()});
   const ab=$("addBot");if(ab)ab.hidden=true;
 }
@@ -1241,7 +1245,7 @@ function render(v){
   if(fresh){playSfx(v.phase==="ask"?"round":"vote");if(v.phase==="ask"&&v.target===v.me&&navigator.vibrate)try{navigator.vibrate(200)}catch(e){}}
   {const rest=v.players.filter((p,j)=>j!==v.me&&!p.done&&!p.off).map(p=>p.name),td=v.kind==="verdade"||v.kind==="desafio";
    if(v.phase==="ask")setTask(td?(v.target===v.me?(v.mine!=null?"⏳ Feito!":v.kind==="verdade"?"🎤 Responde em voz alta… ou bebe":"🎬 Cumpre o desafio… ou bebe"):"👀 Vê se "+v.targetName+" cumpre"):v.mine!=null?waitFor(rest):v.kind==="mp"?"👉 Vota em segredo":v.kind==="nunca"?"🙊 Já fizeste ou nunca? Responde em segredo":v.kind==="rapido"?"⚡ Prepara o dedo!":"",td?(v.target===v.me&&v.mine==null?"do":"wait"):v.mine!=null?"wait":"do");
-   else setTask("🍺 Bebe quem tem de beber. Qualquer um passa à próxima carta.","wait")}
+   else setTask(v.host?"🍺 Bebe quem tem de beber. Quando estiverem prontos, passa à próxima carta.":"🍺 Bebe quem tem de beber.","wait")}
   if(v.phase==="ask")drawAsk(v,fresh);else drawReveal(v,fresh);
 }
 function drawAsk(v,fresh){
@@ -1278,10 +1282,10 @@ function drawReveal(v,fresh){
   if(v.kind==="rapido")html+=`<p class="lead">${v.order.length?"Ordem: "+v.order.map(esc).join(" → "):""}</p>${v.early.length?`<p class="mine">Queimaram a largada: ${v.early.map(esc).join(", ")}</p>`:""}${v.missing.length?`<p class="mine">Não tocaram: ${v.missing.map(esc).join(", ")}</p>`:""}`;
   if(v.kind==="regra")html+=`<p class="lead">Esta regra fica até aparecer outra. Está sempre lá em cima, no aviso amarelo.</p>`;
   if(v.kind==="todos")html+=`<p class="lead">Vocês é que sabem quem é. Sem batota!</p>`;
-  if(v.kind==="agua")html+=`<p class="lead">💧 Hidratar faz parte do jogo. Quem conduz não bebe álcool, nem hoje nem nunca.</p>`;
+  if(v.kind==="brinde")html+=`<p class="lead">🥂 Copos ao alto! Quem conduz brinda com sumo.</p>`;
   if(v.drink&&v.drink.length)html+=`<div class="drink"><div class="eyebrow">Bebem</div>${v.drink.map(d=>`<p class="${d.me?"me":""}"><b>${esc(d.name)}</b><span>🍺 ${g1(d.g)}</span></p>`).join("")}</div>`;
   else if(["mp","nunca","verdade","desafio","rapido"].includes(v.kind))html+=`<p class="wait">Ninguém bebe desta vez.</p>`;
-  html+=`<div class="choices"><button class="btn" type="button" id="nextBtn">Próxima carta ▶</button>${v.host?`<button class="btn ghost" type="button" id="endBtn">Terminar a noite</button>`:""}</div>`;
+  html+=v.host?`<div class="choices"><button class="btn" type="button" id="nextBtn">Próxima carta ▶</button><button class="btn ghost" type="button" id="endBtn">Terminar a noite</button></div>`:`<p class="wait">À espera que ${esc(v.hostName||"quem criou a sala")} passe à próxima carta.</p>`;
   P.innerHTML=html;
   if($("nextBtn"))$("nextBtn").onclick=()=>{unlockAudio();$("nextBtn").disabled=true;ROOM.send({t:"next",n:v.n});setTimeout(()=>{const b=$("nextBtn");if(b)b.disabled=false},2500)};
   if($("endBtn"))$("endBtn").onclick=()=>ROOM.send({t:"endnight"});
@@ -1292,7 +1296,7 @@ function drawEnd(v){
   $("panel").innerHTML=`<div class="win fxpop"><div class="eyebrow">Fim da noite · ${e.cards} cartas</div><h2>Mais uma? 🍻</h2></div>
     <div class="awards"><p><span>🧽 Esponja da noite</span>${esc(e.sponge)}</p><p><span>😇 Santo da noite</span>${esc(e.saint)}</p>${e.wild?`<p><span>🙊 Já fez de tudo</span>${esc(e.wild)} · ${e.wildN} «já fiz»</p>`:""}${e.chicken?`<p><span>🐔 Galinha da noite</span>${esc(e.chicken)} · fugiu ${e.chickenN} ${e.chickenN===1?"vez":"vezes"}</p>`:""}</div>
     <ol class="board">${e.rank.map(r=>`<li class="${r.me===v.me?"me":""}"><span class="cn">${esc(r.name)}</span><b>🍺 ${r.g}</b></li>`).join("")}</ol>
-    <p class="mine">Bebam água e voltem para casa em segurança. Quem bebeu não conduz.</p>
+    <p class="mine">Voltem para casa em segurança. Quem bebeu não conduz.</p>
     <div class="choices" id="endBtns"></div><p class="wait" id="endWait"></p>`;
   endButtons(v);playSfx("end");
 }
@@ -1309,8 +1313,8 @@ const RULES=`<ul>
   <li><b>Verdade ou bebe / Desafio ou bebe:</b> calha a uma pessoa, que cumpre ou bebe. Os outros são o júri.</li>
   <li><b>Regras:</b> ficam em vigor até aparecer outra. Quem falhar, bebe.</li>
   <li><b>Corrida:</b> o último a tocar no botão, ou quem tocar antes do tempo, bebe.</li>
-  <li>De vez em quando há <b>pausa para água</b>. Ninguém é obrigado a beber álcool: dá para jogar com água, sumo ou cerveja sem álcool.</li>
-  <li>Qualquer pessoa pode passar à próxima carta. Quem criou a sala termina a noite e vê os prémios.</li>
+  <li>De vez em quando há um <b>brinde</b> e bebem todos 1 gole. Ninguém é obrigado a beber álcool: dá para jogar com água, sumo ou cerveja sem álcool.</li>
+  <li>Só quem criou a sala passa à próxima carta e termina a noite.</li>
 </ul><p class="note">Só para maiores de 18. Bebe com moderação. Quem conduz não bebe.</p>`;
 ROOM.game={id:"maisuma",title:"Mais Uma!",maxp:12,minp:2,maxBots:0,botNames:[],
   lobbyHelpFew:"São precisas pelo menos 2 pessoas. Envia o link a quem está contigo.",
